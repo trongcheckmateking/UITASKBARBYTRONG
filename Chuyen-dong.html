@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lưu Ly 3.3 · Chuyển động cửa sổ</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--edge:rgba(238,246,255,.25)}
+body{font:14px/1.4 "Segoe UI Variable", "Segoe UI",system-ui,sans-serif;background:#0a1630;color:#fff;margin:0;height:100dvh;min-height:410px;display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:minmax(0,1fr);overflow-x:hidden}
+#photo,#peek span,body:before{background-image:url("Art/Alpenglow.png");background-position:center;background-size:cover}
+body:before{content:'';position:fixed;inset:-25px;filter:blur(14px) brightness(.65);z-index:-1}
+header, .opts, .head, .tools, nav, #status, .line, .brand, .meta{display:flex;align-items:center} header{padding:24px clamp(16px,3vw,65px);justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{gap:10px;font-size:17px;font-weight:600;letter-spacing:-.3px}.brand img{width:30px}.brand small{font-size:13px;color:#c3d1f2;margin-left:4px;padding:2px 0 2px 15px;border-left:1px solid var(--edge);font-weight:400}
+button{background:transparent;color:inherit;border:0;border-radius:15px;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 14px;height:40px;transition:background .18s,transform .2s}
+button:hover{background:#ffffff20}button:active{transform:scale(.95)}button:focus-visible{outline:2px solid #98ddff;outline-offset:2px}
+.opts,.tools{gap:5px} .opts{border:1px solid #ffffff24;padding:4px;border-radius:19px;background:#06133142;font-size:13px}.opts button{height:33px}.opts button[aria-pressed=true]{background:#ffffff29}.opts i{height:16px;width:1px;background:var(--edge)}
+main{min-height:0;padding:10px 16px 20px;display:grid;place-items:center;position:relative}
+#win{position:relative;width:min(80vw,840px,111vh);height:min(56vw,61vh,575px);min-height:204px;display:grid;grid-template-rows:48px 1fr 48px;overflow:hidden;border-radius:21px;border:1px solid var(--edge);box-shadow:0 35px 85px #01051966,0 3px 12px #0b0c2e30,inset 0 1px #ffffff10;background:#101932e8;transform-origin:0 0}
+#win.large{width:min(96vw,1250px);height:100%}
+.head{gap:10px;padding:0 9px 0 17px;font-weight:500;font-size:13px} .head img{width:20px}.tools{margin-left:auto}.tools button{height:31px;width:38px;padding:0;border-radius:10px}.tools button:last-child:hover{background:#e44755}
+#photo{min-height:0;position:relative} .meta{padding:0 20px;color:#b4c3df;font-size:12px;justify-content:space-between}
+.meta b{color:#f7f9ff;font-weight:500}.meta div{display:flex;gap:8px;align-items:center}
+footer{position:relative;padding:0 8px clamp(12px,3.5vh,50px);display:grid;justify-items:center;gap:13px}
+#status{font-size:13px;justify-content:center;gap:9px;color:#d6e2ff;text-shadow:0 1px 8px #030820}#status b{font-weight:550;color:#fff}#status span{font-variant-numeric:tabular-nums}
+nav{background:linear-gradient(150deg,#182949c9,#172040c9);border:1px solid var(--edge);box-shadow:0 10px 45px #04091d50,inset 0 1px #ffffff0b;backdrop-filter:blur(24px);padding:7px;gap:4px;border-radius:25px}
+nav button{height:51px;border-radius:17px;min-width:100px}nav button.active{background:#eef5ff;color:#172450}svg{height:19px;width:19px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#app{min-width:54px;padding:0;position:relative}#app img{width:42px;filter:drop-shadow(0 4px 7px #00193b55)}#app:after{content:'';height:3px;position:absolute;bottom:0;width:13px;border-radius:3px;background:#c0efff}#app.closed:after{opacity:0}
+#app:hover{transform:translateY(-4px)}nav i{height:23px;width:1px;background:var(--edge);margin:0 5px}#info{position:absolute;max-width:84vw;text-align:center;line-height:1.5;color:#edf4ff}
+#info strong{font-size:clamp(22px,4vw,36px);font-weight:500;display:block;margin-bottom:8px}
+[hidden]{display:none!important}
+@media(max-width:620px){main{padding-inline:10px}header{justify-content:center;padding:14px 10px;gap:10px}.brand{font-size:15px}.brand small{font-size:12px}.opts button{padding:0 10px}nav{width:min(100%,435px);gap:0}nav button{min-width:0;flex:1;flex-direction:column;gap:5px;padding:0;font-size:11px;white-space:nowrap}#app{min-width:40px;flex:.85}#app img{width:34px}nav i{margin:0 3px}
+#win{width:min(92vw,100%);height:min(47vh,370px);grid-template-rows:42px 1fr 41px}.head,.meta{padding:0 11px}.tools button{width:27px}.tools{gap:1px}.head{gap:6px}}
+@media(max-height:580px){header{padding:6px 10px}main{padding:6px}#win{height:min(50vh,270px);min-height:160px;grid-template-rows:36px 1fr 33px}footer{gap:5px;padding-bottom:6px}nav{padding:4px}nav button{height:42px}}
+@media(prefers-reduced-motion:reduce){button{transition:none!important;transform:none!important}}
+
+#grip{padding:0;min-width:22px;width:22px;cursor:grab;touch-action:none;flex:none}
+#grip:before{content:'';border-radius:8px;background:#d4e4fa96;width:4px;height:22px}
+#grip:active{cursor:grabbing}
+#app{isolation:isolate}
+#peek{position:absolute;background:#0f1935f5;padding:9px 10px 10px;border:1px solid #ffffff36;border-radius:18px;box-shadow:0 15px 35px #080e274d;width:206px;inset:auto auto calc(100% + 14px) -14px;transform-origin:25% 100%;transform:translateY(8px) scale(.78);opacity:0;visibility:hidden;transition:opacity .14s,transform .22s cubic-bezier(.2,.92,.3,1.21),visibility .14s;pointer-events:none;text-align:left;font-size:12px;font-weight:500;color:white}
+#peek:before{content:'';display:block;position:absolute;inset:-17px}
+#peek span{margin-top:7px;height:103px;border-radius:10px;background-position:center;background-size:cover}
+#app:not(.closed):is(:hover,:focus-visible) #peek{visibility:visible;opacity:1;transform:scale(1);transition-delay:.20s;pointer-events:auto}
+nav{z-index:2}
+body[data-edge=top]{grid-template-rows:auto auto 1fr}
+body[data-edge=top] footer{grid-row:2;display:flex;align-items:center;flex-direction:column-reverse;padding:0 9px 5px}
+body[data-edge=top] #peek{top:calc(100% + 14px);bottom:auto;transform-origin:25% 0}
+body:is([data-edge=left],[data-edge=right]) nav{position:fixed;flex-direction:column;top:50%;transform:translateY(-50%);padding:6px;gap:3px;width:86px}
+body[data-edge=left] nav{left:10px}body[data-edge=right] nav{right:10px}
+body:is([data-edge=left],[data-edge=right]) #grip{width:100%;height:22px}
+body:is([data-edge=left],[data-edge=right]) #grip:before{width:22px;height:4px}
+body:is([data-edge=left],[data-edge=right]) nav i{height:1px;width:28px}
+body:is([data-edge=left],[data-edge=right]) nav button{font-size:11px;min-width:0;width:72px;padding:0;flex-direction:column;gap:3px;flex:none;white-space:nowrap}
+body:is([data-edge=left],[data-edge=right]) #peek{top:0;left:calc(100% + 18px);transform-origin:0 20%}
+body[data-edge=right] #peek{left:auto;right:calc(100% + 18px);transform-origin:100% 20%}
+body:is([data-edge=left],[data-edge=right]) #win{max-width:calc(100vw - 234px)}
+#hint{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);padding:12px 24px;background:#0b142bef;color:white;border-radius:30px;pointer-events:none;z-index:5}
+@media(max-width:780px){body:is([data-edge=left],[data-edge=right]) #win{width:calc(100vw - 118px);max-width:none}
+body[data-edge=left] main{padding-left:105px}body[data-edge=right] main{padding-right:105px}
+body:is([data-edge=left],[data-edge=right]) #info{width:60vw;position:relative;grid-row:1;grid-column:1}
+body:is([data-edge=left],[data-edge=right]) #win{grid-row:1;grid-column:1}
+body:is([data-edge=left],[data-edge=right]) #info strong{font-size:16px}}
+@media(max-width:520px){body:is([data-edge=left],[data-edge=right]) .meta span,body:is([data-edge=left],[data-edge=right]) .head img{display:none}
+body:is([data-edge=left],[data-edge=right]) .head{font-size:10px;padding-inline:6px}
+body:is([data-edge=left],[data-edge=right]) nav{top:55%}
+#grip{min-width:17px;width:17px}}
+@media(prefers-reduced-motion:reduce){#peek{transition:none!important}}
+</style>
+<header><div class="brand"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iYSIgeDI9Ii44MyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmZmZmYiLz48c3RvcCBvZmZzZXQ9Ii41NiIgc3RvcC1jb2xvcj0iIzhiZDZmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzY4NzlmZiIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDI9Ii41MyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM0MjMxYmIiLz48c3RvcCBvZmZzZXQ9Ii42MSIgc3RvcC1jb2xvcj0iI2FkOWVmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZDFmMiIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iYyIgeDE9IjAiIHkxPSIuNSIgeDI9IjEiIHkyPSIuMiI+PHN0b3Agc3RvcC1jb2xvcj0iIzliYjRmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIvPjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPHBhdGggZD0iTTU1IDExUTYzIDQgNzIgMTFMMTA3IDM2UTExNiA0MyAxMDkgNTRMNzYgMTA4UTY1IDEyNiA1NCAxMDlMMTcgNTRRMTAgNDMgMjAgMzVaIiBmaWxsPSJ1cmwoI2IpIi8+CjxwYXRoIGQ9Ik01NSAxMVE2NCA0IDczIDEyTDEwMyAzMyA2NiA0OCA0OCA5OSAxNyA1NFExMCA0MyAyMCAzNVoiIGZpbGw9InVybCgjYSkiLz4KPHBhdGggZD0iTTY0IDggMTAzIDMzIDY2IDQ4IDE1IDQ0WiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM3Ii8+CjxwYXRoIGQ9Ik0xNSA0NCA2NiA0OCA0OCA5OVoiIGZpbGw9IiMzNDc2ZmYiIG9wYWNpdHk9Ii42MSIvPgo8cGF0aCBkPSJNNjYgNDggMTEwIDM5IDc2IDEwOFE2NiAxMjUgNTQgMTA5TDQ4IDk5WiIgZmlsbD0idXJsKCNjKSIgb3BhY2l0eT0iLjUxIi8+CjxwYXRoIGQ9Ik00OCA5OSA2NiA0OCAxMDMgMzMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBvcGFjaXR5PSIuNzQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K">Lưu Ly 3.3<small>Mô phỏng trong trình duyệt</small></div>
+<div class="opts" aria-label="Tốc độ mô phỏng"><button data-speed="0.25" aria-pressed="false">0,25×</button><button data-speed="0.5" aria-pressed="false">0,5×</button><button data-speed="1" aria-pressed="true">1×</button><i></i><button id="play"><svg viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z"/></svg><span>Chạy thử</span></button></div></header>
+<main>
+<div id="info" hidden><strong>Cửa sổ đã thu nhỏ</strong><span>Bấm biểu tượng Lưu Ly để khôi phục</span></div>
+<section id="win" aria-label="Cửa sổ minh họa">
+<div class="head"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iYSIgeDI9Ii44MyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmZmZmYiLz48c3RvcCBvZmZzZXQ9Ii41NiIgc3RvcC1jb2xvcj0iIzhiZDZmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzY4NzlmZiIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDI9Ii41MyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM0MjMxYmIiLz48c3RvcCBvZmZzZXQ9Ii42MSIgc3RvcC1jb2xvcj0iI2FkOWVmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZDFmMiIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iYyIgeDE9IjAiIHkxPSIuNSIgeDI9IjEiIHkyPSIuMiI+PHN0b3Agc3RvcC1jb2xvcj0iIzliYjRmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIvPjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPHBhdGggZD0iTTU1IDExUTYzIDQgNzIgMTFMMTA3IDM2UTExNiA0MyAxMDkgNTRMNzYgMTA4UTY1IDEyNiA1NCAxMDlMMTcgNTRRMTAgNDMgMjAgMzVaIiBmaWxsPSJ1cmwoI2IpIi8+CjxwYXRoIGQ9Ik01NSAxMVE2NCA0IDczIDEyTDEwMyAzMyA2NiA0OCA0OCA5OSAxNyA1NFExMCA0MyAyMCAzNVoiIGZpbGw9InVybCgjYSkiLz4KPHBhdGggZD0iTTY0IDggMTAzIDMzIDY2IDQ4IDE1IDQ0WiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM3Ii8+CjxwYXRoIGQ9Ik0xNSA0NCA2NiA0OCA0OCA5OVoiIGZpbGw9IiMzNDc2ZmYiIG9wYWNpdHk9Ii42MSIvPgo8cGF0aCBkPSJNNjYgNDggMTEwIDM5IDc2IDEwOFE2NiAxMjUgNTQgMTA5TDQ4IDk5WiIgZmlsbD0idXJsKCNjKSIgb3BhY2l0eT0iLjUxIi8+CjxwYXRoIGQ9Ik00OCA5OSA2NiA0OCAxMDMgMzMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBvcGFjaXR5PSIuNzQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K">Alpenglow.png<div class="tools">
+<button data-action="Minimize" aria-label="Thu nhỏ cửa sổ"><svg viewBox="0 0 24 24"><path d="M5 12H19"/></svg></button>
+<button id="zoom" aria-label="Phóng to hoặc thu về"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
+<button data-action="Close" aria-label="Đóng cửa sổ"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+<div id="photo"></div><div class="meta"><div><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 5-5 3 3 3-4 5 6"/><circle cx="9" cy="9" r="1"/></svg><b>Ảnh nền Lưu Ly</b></div><span>1.672 × 941 px</span></div></section>
+</main>
+<footer><div id="status" role="status"><b>Chuyển động cửa sổ</b><span>·</span><span>Kéo vạch để đổi cạnh</span></div>
+<nav aria-label="Thử từng chuyển động">
+<button id="grip" title="Kéo đến một cạnh hoặc bấm để đổi cạnh" aria-label="Đổi cạnh dock"></button>
+<button id="app" aria-label="Đổi trạng thái cửa sổ"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iYSIgeDI9Ii44MyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmZmZmYiLz48c3RvcCBvZmZzZXQ9Ii41NiIgc3RvcC1jb2xvcj0iIzhiZDZmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzY4NzlmZiIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDI9Ii41MyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM0MjMxYmIiLz48c3RvcCBvZmZzZXQ9Ii42MSIgc3RvcC1jb2xvcj0iI2FkOWVmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZDFmMiIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iYyIgeDE9IjAiIHkxPSIuNSIgeDI9IjEiIHkyPSIuMiI+PHN0b3Agc3RvcC1jb2xvcj0iIzliYjRmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIvPjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPHBhdGggZD0iTTU1IDExUTYzIDQgNzIgMTFMMTA3IDM2UTExNiA0MyAxMDkgNTRMNzYgMTA4UTY1IDEyNiA1NCAxMDlMMTcgNTRRMTAgNDMgMjAgMzVaIiBmaWxsPSJ1cmwoI2IpIi8+CjxwYXRoIGQ9Ik01NSAxMVE2NCA0IDczIDEyTDEwMyAzMyA2NiA0OCA0OCA5OSAxNyA1NFExMCA0MyAyMCAzNVoiIGZpbGw9InVybCgjYSkiLz4KPHBhdGggZD0iTTY0IDggMTAzIDMzIDY2IDQ4IDE1IDQ0WiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM3Ii8+CjxwYXRoIGQ9Ik0xNSA0NCA2NiA0OCA0OCA5OVoiIGZpbGw9IiMzNDc2ZmYiIG9wYWNpdHk9Ii42MSIvPgo8cGF0aCBkPSJNNjYgNDggMTEwIDM5IDc2IDEwOFE2NiAxMjUgNTQgMTA5TDQ4IDk5WiIgZmlsbD0idXJsKCNjKSIgb3BhY2l0eT0iLjUxIi8+CjxwYXRoIGQ9Ik00OCA5OSA2NiA0OCAxMDMgMzMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBvcGFjaXR5PSIuNzQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K"><span id="peek">Alpenglow.png<span style="display:block"></span></span></button><i></i>
+<button data-action="Open"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 12h8m-4-4v8"/></svg>Mở</button>
+<button data-action="Minimize"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Thu nhỏ</button>
+<button data-action="Restore"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Khôi phục</button>
+<button data-action="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Đóng</button>
+</nav></footer>
+<div id="hint" hidden></div><script>
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s),win=$('#win'),app=$('#app'),statusBox=$('#status'),info=$('#info'),play=$('#play'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const curves={"Open":{"ms":235.0,"frames":[[-0.0,-0.0,0.0,0.0,0.12],[0.010520869,0.015127859,0.009726346,0.012902974,0.17916454],[0.03961739,0.055645727,0.036816653,0.04794741,0.31813246],[0.083816394,0.114974976,0.078297555,0.10009432,0.4791151],[0.13993503,0.18743871,0.13140345,0.16488574,0.6043238],[0.2050683,0.26819193,0.19356865,0.23840678,0.64],[0.27657604,0.35315236,0.26242048,0.3172503,0.64],[0.352072,0.43893582,0.33577195,0.39848167,0.64],[0.4294102,0.52279294,0.4116149,0.47960505,0.6312879],[0.5066749,0.60254866,0.48811343,0.55853045,0.5985518],[0.58216715,0.676544,0.5635965,0.633542,0.54613477],[0.6543959,0.7435806,0.6365514,0.70326716,0.4789569],[0.72206503,0.80286777,0.7056174,0.7666471,0.4019385],[0.7840629,0.8539715,0.7695795,0.8229079,0.32000008],[0.8394534,0.89676684,0.8273616,0.8715334,0.23806144],[0.8874635,0.931392,0.8780206,0.912238,0.16104312],[0.92747456,0.95820516,0.92074007,0.9449418,0.093865275],[0.95901185,0.97774416,0.95482445,0.9697458,0.041448172],[0.98173565,0.9906878,0.979693,0.98690856,0.008712119],[0.9954311,0.99782073,0.9948743,0.99682397,0.0],[1.0,1.0,1.0,1.0,0.0]]},"Minimize":{"ms":285.0,"frames":[[0.0,0.0,-0.0,-0.0,0.7],[0.01237302,0.004354846,0.014180474,0.007661657,0.72048],[0.04610264,0.017475927,0.05237657,0.029475449,0.7685843],[0.09650613,0.039364662,0.10867367,0.063706726,0.82430905],[0.15941176,0.06990346,0.17791691,0.10864923,0.86765057],[0.23112833,0.10884476,0.25565556,0.16262524,0.88],[0.3084154,0.15580024,0.3380903,0.22398515,0.88],[0.38845375,0.21022956,0.42202154,0.29110736,0.88],[0.46881795,0.27142888,0.50479996,0.36239842,0.88],[0.54744875,0.3385187,0.58427817,0.4362919,0.88],[0.6226271,0.410432,0.65876544,0.5112491,0.88],[0.69294643,0.48590174,0.7269824,0.5857588,0.88],[0.7572908,0.56344754,0.78801966,0.65833616,0.88],[0.8148084,0.64136344,0.841296,0.7275235,0.8421875],[0.8648894,0.71770376,0.88652045,0.79188985,0.74250007],[0.9071427,0.7902697,0.9236544,0.85003024,0.6015625],[0.9413755,0.8565951,0.9528765,0.90056634,0.44],[0.9675707,0.91393197,0.9745495,0.94214535,0.2784374],[0.9858685,0.9592364,0.98918766,0.97344047,0.1375],[0.9965462,0.98915297,0.9974277,0.9931506,0.037812553],[1.0,1.0,1.0,1.0,0.0]]},"Restore":{"ms":265.0,"frames":[[-0.0,-0.0,0.0,0.0,0.12],[0.0034537937,0.01084703,0.0025722992,0.006849406,0.18826678],[0.014131497,0.04076361,0.010812341,0.026559526,0.3486144],[0.032429304,0.086068064,0.025450528,0.057854652,0.5343636],[0.058624532,0.14340493,0.047123484,0.09943366,0.6788352],[0.092857294,0.20973033,0.076345615,0.1499697,0.72],[0.1351106,0.2822962,0.113479495,0.20811014,0.72],[0.18519154,0.35863656,0.15870397,0.2724765,0.72],[0.24270922,0.43655246,0.21198028,0.34166384,0.72],[0.30705354,0.5140983,0.2730176,0.4142412,0.71931946],[0.37737295,0.5895681,0.3412346,0.48875085,0.69697523],[0.45255128,0.6614813,0.41572183,0.5637082,0.647572],[0.53118205,0.7285712,0.49520004,0.6376017,0.5772595],[0.6115463,0.78977036,0.5779784,0.7088925,0.49218753],[0.6915846,0.8441998,0.6619097,0.77601486,0.3985059],[0.76887167,0.89115524,0.7443445,0.83737475,0.3023643],[0.8405884,0.93009657,0.8220831,0.89135075,0.20991248],[0.903494,0.96063536,0.8913263,0.9362933,0.1273004],[0.95389736,0.9825241,0.94762343,0.97052455,0.06067788],[0.98762685,0.99564517,0.9858195,0.9923385,0.01619445],[1.0,1.0,1.0,1.0,0.0]]},"Close":{"ms":175.0,"frames":[[0.0,0.0,-0.0,-0.0,0.7],[0.0035487963,0.0022553476,0.00645969,0.0053572096,0.7011378],[0.014486429,0.009603685,0.025154319,0.021152347,0.7038102],[0.033169556,0.022878893,0.05502156,0.046901476,0.6934363],[0.05983502,0.042837575,0.09495169,0.08202443,0.65837646],[0.09458194,0.07012718,0.14378643,0.12584038,0.60231805],[0.13735391,0.10525107,0.20031853,0.17756322,0.53107744],[0.18791956,0.148532,0.2632905,0.23629694,0.44998372],[0.24585293,0.20007281,0.33139437,0.30103093,0.36372867],[0.31051332,0.25971493,0.40327045,0.3706352,0.27700448],[0.3810239,0.3269945,0.47750676,0.4438555,0.19450304],[0.45624974,0.401096,0.5526381,0.5193082,0.120916516],[0.5347752,0.4808042,0.6271456,0.5954757,0.060936823],[0.61487985,0.56445265,0.6994551,0.67070067,0.019256042],[0.6945159,0.6498711,0.7679375,0.7431818,0.00056614756],[0.77128214,0.7343291,0.8309067,0.8109674,0.0],[0.8423982,0.8144795,0.8866199,0.87195086,0.0],[0.9046779,0.8862967,0.93327576,0.9238653,0.0],[0.9545049,0.94501495,0.9690144,0.9642775,0.0],[0.98780096,0.98506385,0.9919159,0.99058306,0.0],[1.0,1.0,1.0,1.0,0.0]]}},labels={Open:'Mở',Minimize:'Thu nhỏ',Restore:'Khôi phục',Close:'Đóng'};
+let state='open',anim=null,speed=1,sequence=0,playing=false;
+const box=el=>{const {x,y,width:w,height:h}=el.getBoundingClientRect();return {x:x+w/2,y:y+h/2,w,h}};
+function settle(){
+ if(anim){anim.onfinish=null;anim.cancel();anim=null}
+ const hidden=state!='open';win.style.visibility=hidden?'hidden':'visible';win.inert=hidden;info.hidden=!hidden;
+ info.firstChild.textContent=state==='closed'?'Cửa sổ đã đóng':'Cửa sổ đã thu nhỏ';
+ info.lastChild.textContent='Bấm biểu tượng Lưu Ly để '+(state==='closed'?'mở lại':'khôi phục');
+}
+function move(k){
+ const inward=k==='Minimize'||k==='Close',was=anim?box(win):null,alpha=anim?+getComputedStyle(win).opacity:0;
+ if(anim){anim.onfinish=null;anim.cancel();anim=null}
+ state=inward?(k==='Close'?'closed':'min'):'open';
+ app.classList.toggle('closed',state==='closed');
+ info.hidden=true;win.inert=false;win.style.visibility='visible';
+ const full=box(win),target=box(app.querySelector('img')),q=Math.min(target.w/full.w,target.h/full.h);
+ target.w=q*full.w;target.h=q*full.h;
+ const a=was||(inward?full:target),b=inward?target:full,{frames,ms}=curves[k],duration=reduce.matches?0:Math.round(ms*(was ? .7 : 1)/speed);
+ all('nav [data-action]').forEach(btn=>btn.classList.toggle('active',btn.dataset.action===k));
+ statusBox.firstChild.textContent=labels[k];statusBox.lastChild.textContent=duration?duration+' ms · mô phỏng':'Đã giảm chuyển động';
+ if(!duration){settle();return 0}
+ const lerp=(u,v,t)=>u+(v-u)*t;
+ const keys=frames.map(([px,py,pw,ph,opacity],i)=>{
+   if(side()){[px,py]=[py,px];[pw,ph]=[ph,pw]}
+   const w=lerp(a.w,b.w,pw),h=lerp(a.h,b.h,ph),x=lerp(a.x,b.x,px)-full.x+(full.w-w)*.5,y=lerp(a.y,b.y,py)-full.y+(full.h-h)*.5;
+   const op=inward?Math.min(1,opacity/.70):Math.max(opacity,Math.min(1,i/14));
+   return {transform:'translate('+x+'px,'+y+'px) scale('+w/full.w+','+h/full.h+')',opacity:was?lerp(alpha,op,Math.min(1,i/5)):op}
+ });
+ anim=win.animate(keys,{duration,easing:'linear',fill:'both'});anim.onfinish=settle;
+ return duration;
+}
+function stop(){sequence++;playing=false;play.lastElementChild.textContent='Chạy thử';play.setAttribute('aria-pressed','false')}
+function use(k){stop();move(k)}
+all('[data-action]').forEach(btn=>btn.onclick=()=>use(btn.dataset.action));
+all('[data-speed]').forEach(btn=>btn.onclick=()=>{speed=+btn.dataset.speed;all('[data-speed]').forEach(el=>el.setAttribute('aria-pressed',el===btn))});
+app.onclick=e=>use(e.target.closest('#peek')?(state==='min'?'Restore':'Open'):state==='closed'?'Open':state==='open'?'Minimize':'Restore');
+$('#zoom').onclick=()=>{stop();settle();win.classList.toggle('large')};
+play.onclick=async()=>{
+ if(playing){stop();return}
+ const token=++sequence;playing=true;play.lastElementChild.textContent='Dừng';play.setAttribute('aria-pressed','true');
+ for(const k of ['Open','Minimize','Restore','Close','Open']){
+  if(token!==sequence)return;
+  const delay=move(k);await new Promise(r=>setTimeout(r,delay+725));
+ }
+ if(token===sequence)stop();
+};
+const grip=$('#grip'),hint=$('#hint'),edges=['bottom','left','top','right'],names=['Dưới','Trái','Trên','Phải'];
+const side=()=>['left','right'].includes(document.body.dataset.edge);
+function align(edge){
+ stop();settle();document.body.dataset.edge=edge;
+ statusBox.firstChild.textContent=names[edges.indexOf(edge)];statusBox.lastChild.textContent='Kéo vạch để đổi cạnh';
+ if(!reduce.matches)$('nav').animate([{opacity:.25,scale:'.93'},{opacity:1,scale:'1'}],{duration:220,easing:'cubic-bezier(.2,.95,.28,1.1)'});
+}
+let down=null,dragEdge=null;
+grip.onpointerdown=e=>{if(e.button!==0)return;down=[e.clientX,e.clientY];grip.setPointerCapture(e.pointerId)};
+grip.onpointermove=e=>{
+ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])<10)return;
+ const d=[innerHeight-e.clientY,e.clientX,e.clientY,innerWidth-e.clientX],i=d.indexOf(Math.min(...d));
+ hint.textContent=names[i];hint.hidden=false;dragEdge=edges[i];
+};
+function cancel(){down=null;dragEdge=null;hint.hidden=true}
+grip.onpointercancel=cancel;
+grip.onpointerup=()=>{if(down)align(dragEdge||edges[(edges.indexOf(document.body.dataset.edge||'bottom')+1)%4]);cancel()};
+grip.onclick=e=>{if(e.detail===0)align(edges[(edges.indexOf(document.body.dataset.edge||'bottom')+1)%4])};
+addEventListener('keydown',e=>{if(e.key==='Escape')cancel()});
+addEventListener('resize',settle);reduce.addEventListener('change',settle);
+addEventListener('keydown',e=>{if(e.key==='Escape'){stop();settle()}if(e.code==='Space'&&e.target===document.body){e.preventDefault();app.click()}});
+</script>
+</html>

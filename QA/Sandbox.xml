@@ -1,0 +1,21 @@
+<Configuration>
+  <Networking>Disable</Networking>
+  <ClipboardRedirection>Disable</ClipboardRedirection>
+  <AudioInput>Disable</AudioInput>
+  <VideoInput>Disable</VideoInput>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>__LL_APP__</HostFolder>
+      <SandboxFolder>C:\LuuLyQA</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+    <MappedFolder>
+      <HostFolder>__LL_OUTPUT__</HostFolder>
+      <SandboxFolder>C:\LuuLyOutput</SandboxFolder>
+      <ReadOnly>false</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>cmd.exe /d /c C:\LuuLyQA\QA\Run-Guest.cmd</Command>
+  </LogonCommand>
+</Configuration>

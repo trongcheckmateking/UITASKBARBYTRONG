@@ -1,0 +1,17 @@
+**/target/
+**/__pycache__/
+/build/
+/dist/
+/out/
+*.exe
+*.res
+*.obj
+*.pdb
+*.zip
+*.pyc
+.env
+.env.*
+.vs/
+.idea/
+.DS_Store
+Thumbs.db

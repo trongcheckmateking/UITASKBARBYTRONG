@@ -1,0 +1,103 @@
+# Luu Ly Desktop 3.0 | modified Smooth 0.6.0
+[general]
+language = "vi"
+name = "Minh"
+size = "normal"
+replace_taskbar = true
+win_key = true
+alt_tab = false
+media_keys = false
+clips_key = false
+clock = "h24"
+week_starts_monday = true
+welcomed = true
+updates = false
+
+[look]
+theme = "dark"
+glass = "live"
+tint = 0.43
+accent = "#B2CBFF"
+style = "springy"
+speed = "normal"
+marquee = true
+album_colour = true
+
+[bar]
+dock_align = 0
+edge = "bottom"
+order = ["pill", "apps", "tray", "status", "show-desktop"]
+native_start = false
+windows_buttons = true
+windows_status = true
+group_picker = true
+large_lens = true
+all_screens = true
+labels = true
+show_start = true
+show_search = true
+show_tasks = true
+show_widgets = true
+show_home = true
+show_tray = true
+show_language = true
+show_network = true
+show_sound = true
+show_battery = true
+show_time = true
+show_bell = true
+show_desktop = true
+wheel_volume = true
+wheel_guard = false
+scroll_apps = false
+horizontal_apps = true
+touchpad = false
+reorder = true
+file_hover = true
+middle_enabled = true
+animations = true
+bounce_icons = true
+window_hover = true
+window_count = true
+show_date = true
+show_pins = true
+slow_hover = false
+hover_lift = true
+middle_click_closes = false
+press_effect = true
+entry_wave = true
+light_effect = true
+show_downloads = true
+navigate = true
+floating_panels = true
+hide = "never"
+reserve_space = true
+icon_size = 29.0
+magnify = true
+
+[home]
+media = true
+timer = true
+stash = false
+todo = true
+notifications = false
+calendar = true
+focus_minutes = 25
+
+[alerts]
+in_pill = false
+codes = false
+shots = false
+agents = "off"
+
+[feeds]
+clipboard = false
+
+[ai]
+t3 = false
+claude = false
+codex = false
+warn = false
+
+[games]
+step_aside = true

@@ -1,0 +1,67 @@
+# Luu Ly Desktop 2.0 | modified Smooth 0.6.0
+[general]
+language = "vi"
+name = "Minh"
+size = "normal"
+replace_taskbar = true
+win_key = false
+alt_tab = false
+media_keys = false
+clips_key = false
+clock = "h24"
+week_starts_monday = true
+welcomed = true
+updates = false
+
+[look]
+theme = "dark"
+glass = "live"
+tint = 0.43
+accent = "#B2CBFF"
+style = "springy"
+speed = "normal"
+marquee = true
+album_colour = true
+
+[bar]
+edge = "bottom"
+order = ["pill", "apps", "tray", "status", "show-desktop"]
+native_start = true
+windows_buttons = true
+windows_status = true
+group_picker = true
+large_lens = true
+all_screens = true
+floating_panels = true
+hide = "never"
+reserve_space = true
+icon_size = 29.0
+magnify = true
+labels = true
+
+[home]
+media = true
+timer = true
+stash = false
+todo = true
+notifications = false
+calendar = true
+focus_minutes = 25
+
+[alerts]
+in_pill = false
+codes = false
+shots = false
+agents = "off"
+
+[feeds]
+clipboard = false
+
+[ai]
+t3 = false
+claude = false
+codex = false
+warn = false
+
+[games]
+step_aside = true

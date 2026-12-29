@@ -1,0 +1,192 @@
+# Lưu Ly Dock 3.3
+
+Modified version of the supplied Smooth 0.6.0 sources by the Lưu Ly Desktop project, 2026-12-29. GNU GPL v3 only. See LICENSE. Upstream credits are retained.
+
+Changes include native Windows shortcuts, desktop and tools menus, a session-only native taskbar switch, status and tray controls, window group counts and previews, drag activation, trial-mode work area placement, settings, dock animation, controller profile tests and disabling upstream updates. See Source/README.txt in the distribution for build steps.
+
+## 2.2 input handling and diagnostic overlay
+
+Modified by the Lưu Ly Desktop project, 2026-12-29. Retains GPL-3.0-only.
+Changed gesture handling, drag cancellation and modifier sampling. Hit
+testing now walks the existing layers without per-move temporary vectors.
+Added a Windows composition diagnostic based on test data and a console
+entry point for the separate unit test binary.
+
+## 2.1 input, motion and test coverage
+
+Added configurable buttons, independent clock and status items, app count
+and preview controls, a motion master switch and per-effect settings.
+The input handler limits volume to the speaker hit region and accumulates
+horizontal and vertical steps independently by target. A touchpad preset
+damps touchpad inertia, changes dwell time and raises the drag threshold.
+The --render ll-qa entry exercises synthetic offscreen checks on Windows.
+Core and motion tests can run on Linux. See Kiem-thu.txt in the distribution.
+
+## Changed code
+
+- crates/compose/src/parts.rs
+- crates/compose/src/play.rs
+- crates/core/src/config.rs
+- crates/motion/src/lib.rs
+- crates/platform/src/keys.rs
+- crates/platform/src/util.rs
+- crates/shell/build.rs
+- crates/shell/src/acts.rs
+- crates/shell/src/app.rs
+- crates/shell/src/input.rs
+- crates/shell/src/layout.rs
+- crates/shell/src/state.rs
+- crates/shell/src/surface.rs
+- crates/shell/src/ui.rs
+- crates/shell/src/views/bar.rs
+- crates/shell/src/views/menu.rs
+- crates/shell/src/views/quick.rs
+- crates/shell/src/views/settings.rs
+
+- crates/core/src/lib.rs
+- crates/core/src/pointer.rs
+- crates/core/tests/luuly.rs
+- crates/core/tests/luuly21.toml
+- crates/shell/src/overlay.rs
+- crates/shell/src/render.rs
+- crates/shell/src/win.rs
+
+- crates/core/tests/luuly22.toml
+- crates/core/tests/luuly_pointer.rs
+- crates/shell/src/diagnostics.rs
+- crates/shell/src/main.rs
+
+## 3.0 · 2026-12-29
+
+This derivative adds shared desktop commands for dock clicks and global keys,
+a persistent window overview, folder membership in Start, search without
+Vietnamese tone marks, Downloads, panel navigation, edge alignment, custom
+composition transitions, tests and diagnostic views. The trial keeps the
+system keyboard bindings. The upstream crate version is retained.
+
+Changed or added since 2.2
+
+- crates/compose/src/glass.rs
+- crates/core/src/config.rs
+- crates/core/src/desktop.rs
+- crates/core/src/lib.rs
+- crates/core/src/search.rs
+- crates/core/tests/desktop30.rs
+- crates/core/tests/luuly30.toml
+- crates/platform/src/keys.rs
+- crates/shell/build.rs
+- crates/shell/src/acts.rs
+- crates/shell/src/app.rs
+- crates/shell/src/diagnostics.rs
+- crates/shell/src/input.rs
+- crates/shell/src/layout.rs
+- crates/shell/src/overlay.rs
+- crates/shell/src/render.rs
+- crates/shell/src/search.rs
+- crates/shell/src/state.rs
+- crates/shell/src/surface.rs
+- crates/shell/src/views/bar.rs
+- crates/shell/src/views/menu.rs
+- crates/shell/src/views/mod.rs
+- crates/shell/src/views/settings.rs
+- crates/shell/src/views/start.rs
+- crates/shell/src/views/switcher.rs
+- crates/shell/src/win.rs
+
+
+## 3.1 · 2026-12-29
+
+Modified by Lưu Ly Desktop under GPL-3.0-only. New optional external window
+transitions, bounded DWM preview worker, per-effect switches, confirmed close
+and stable overview selection, isolated diagnostic window and replay tests.
+Upstream version numbers in Cargo metadata identify the original base.
+
+- crates/core/src/config.rs
+- crates/core/src/flight.rs
+- crates/core/src/lib.rs
+- crates/core/tests/flight.rs
+- crates/core/tests/window_events.rs
+- crates/motion/src/lib.rs
+- crates/platform/src/wins.rs
+- crates/shell/build.rs
+- crates/shell/src/acts.rs
+- crates/shell/src/app.rs
+- crates/shell/src/diagnostics.rs
+- crates/shell/src/input.rs
+- crates/shell/src/main.rs
+- crates/shell/src/overlay.rs
+- crates/shell/src/render.rs
+- crates/shell/src/scene.rs
+- crates/shell/src/views/settings.rs
+- crates/shell/src/window_watch.rs
+
+## 3.2 · 2026-12-29
+
+Lưu Ly Desktop modifies the supplied sources under GPL-3.0-only. This
+release adds a vertical layout, edge grip, contextual animation paths,
+recent downloads, per-page settings, grouped categories, larger previews
+and an explicit login option for the portable controller. Build and
+test instructions are in Source/README.txt of the main distribution.
+The following files changed relative to 3.1.
+
+- crates/compose/src/glass.rs
+- crates/compose/src/parts.rs
+- crates/core/src/config.rs
+- crates/core/src/desk.rs
+- crates/core/src/flight.rs
+- crates/core/src/lib.rs
+- crates/core/tests/desk32.rs
+- crates/core/tests/flight.rs
+- crates/platform/src/apps.rs
+- crates/platform/src/taskbar.rs
+- crates/shell/build.rs
+- crates/shell/src/acts.rs
+- crates/shell/src/app.rs
+- crates/shell/src/diagnostics.rs
+- crates/shell/src/input.rs
+- crates/shell/src/install.rs
+- crates/shell/src/jobs.rs
+- crates/shell/src/layout.rs
+- crates/shell/src/overlay.rs
+- crates/shell/src/render.rs
+- crates/shell/src/scene.rs
+- crates/shell/src/state.rs
+- crates/shell/src/surface.rs
+- crates/shell/src/take.rs
+- crates/shell/src/views/bar.rs
+- crates/shell/src/views/downloads.rs
+- crates/shell/src/views/mod.rs
+- crates/shell/src/views/settings.rs
+- crates/shell/src/views/start.rs
+- crates/shell/src/views/widgets.rs
+
+## 3.3 · 2026-12-29
+
+Lưu Ly Desktop modifies the supplied Smooth 0.6.0 sources under GPL-3.0-only.
+Added a per-session foreground app strip, a single-pass top-eight file
+index for each Downloads tab, a compact performance panel and additional
+host tests. The corresponding source remains in this directory. Build
+from the outer repository with tools/build.py or follow Source/README.txt
+in the portable archive. See the repository README for design references.
+
+Changed files since 3.2
+
+- crates/core/src/config.rs
+- crates/core/src/desk.rs
+- crates/core/tests/desk33.rs
+- crates/platform/src/apps.rs
+- crates/shell/build.rs
+- crates/shell/src/acts.rs
+- crates/shell/src/app.rs
+- crates/shell/src/diagnostics.rs
+- crates/shell/src/jobs.rs
+- crates/shell/src/overlay.rs
+- crates/shell/src/render.rs
+- crates/shell/src/state.rs
+- crates/shell/src/views/bar.rs
+- crates/shell/src/views/downloads.rs
+- crates/shell/src/views/menu.rs
+- crates/shell/src/views/mod.rs
+- crates/shell/src/views/pulse.rs
+- crates/shell/src/views/settings.rs
+- crates/shell/src/views/start.rs

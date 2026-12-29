@@ -1,0 +1,39 @@
+LƯU LY DESKTOP 3.3   /   KIỂM TRA WINDOWS 11 x64
+
+Đã kiểm tra phần lõi và bố cục trên Linux, biên dịch chéo cho Windows x64
+và thử chuyển động mô phỏng trong Chromium. Chưa chạy ứng dụng trên Windows 11
+hoặc Windows Sandbox. Chưa đo FPS, độ trễ touchpad hay độ mượt trên máy thật.
+
+Thử trong Windows Sandbox
+1. Giải nén toàn bộ gói vào thư mục riêng. Nếu Windows Sandbox đã được bật,
+   chạy Thu-trong-Sandbox.cmd. Tập lệnh tạo một thư mục tạm riêng và mở
+   máy ảo đã tắt mạng, clipboard, camera và micrô. Bộ ứng dụng chỉ được đọc.
+   Thư mục Ket-qua được phép ghi. Không mở tệp thực thi từ thư mục kết quả.
+2. Chờ thông báo Da xong trong máy ảo. Kiểm tra Tong-hop.txt và
+   Run-3.3\Ket-qua.txt trên máy chính. Mã thoát 0 nghĩa là các bước tự động
+   đã qua. Nếu thiếu báo cáo hoặc có FAIL, STOP hay mã khác 0, xem các tệp
+   nhật ký cùng thư mục. Bấm Esc sẽ hủy bước kiểm tra chuyển động.
+3. Khi không có Sandbox, có thể chạy Kiem-tra-Win11.cmd trên Windows 11 x64
+   để kiểm tra 4 mã SHA-256, 34 ảnh kết xuất, bố cục GDI+ và một phần
+   kiểm thử shell, phím và cửa sổ. Kiem-tra-Chuyen-dong.cmd thêm phép thử
+   chuyển động với cửa sổ riêng. Kiểm tra ẩn xuống khay chỉ chạy trong Sandbox.
+   Xem đường dẫn báo cáo hiển thị ở cuối. Mã SHA-256 phát hiện lỗi tệp hoặc
+   trộn phiên bản. Các tệp thực thi chưa được ký số.
+
+Cần kiểm tra trực tiếp với chuột, touchpad và ứng dụng thật
+• Bắt đầu bằng Chạy thử. Kéo dock qua bốn cạnh ở các mức 100%, 125%, 150%,
+  175% và 200%. Thử cả tự ẩn, toàn màn hình, nhiều màn hình và đổi DPI.
+• Mở ít nhất bốn ứng dụng có trong Start. Kiểm tra thứ tự Vừa dùng khi
+  chuyển cửa sổ, bỏ qua mục ẩn và xóa danh sách khi tắt công tắc.
+• Tạo tệp mẫu trong Downloads. Thử hơn tám tệp mỗi loại và một .crdownload.
+  Đổi thẻ khi đang làm mới, thử thư mục trống. Kéo bản sao ra Explorer rồi
+  thử Shift + kéo với tệp mẫu. Không dùng tài liệu quan trọng để thử di chuyển.
+• Mở Hiệu năng. So sánh xu hướng CPU, RAM và mạng với Task Manager. Đổi
+  xếp hạng liên tục rồi đóng bảng. Hãy chờ đủ mẫu trước khi đọc biểu đồ.
+• Rê qua một nhóm nhiều cửa sổ rồi chuyển ứng dụng. Thu nhỏ, khôi phục,
+  đóng và hủy đóng một tài liệu chưa lưu. Thử cuộn chéo, đảo hướng nhanh,
+  Back và giảm chuyển động. Kiểm tra cả bật và tắt từng hiệu ứng.
+• Khi đã sẵn sàng dùng Áp dụng dock, kiểm tra Start bằng chuột và phím Win,
+  Win + S, Win + Tab, Win + W. Đóng bảng bằng × rồi mở lại từ khay.
+  Kiểm tra tự khởi động nếu đã bật. Tắt tùy chọn đó trước khi gỡ.
+  Chọn Thoát hẳn và xác nhận thanh tác vụ Windows hiện lại.

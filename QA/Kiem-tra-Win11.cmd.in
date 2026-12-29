@@ -1,0 +1,142 @@
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+title Luu Ly Desktop 3.3 - Kiem tra Windows 11
+pushd "%~dp0" || exit /b 1
+set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
+set "RC=1"
+if not exist "Engine\smooth.exe" goto missing
+if not exist "LuuLy.exe" goto missing
+if not exist "QA\ShellTests.exe" goto missing
+if not exist "QA\PlatformTests.exe" goto missing
+if not exist "%PS%" goto missing
+if not defined TEMP goto missing
+set "RUN=%TEMP%\LuuLy-QA-%RANDOM%-%RANDOM%"
+set "LIVE=0"
+if /i "%~1"=="--live" set "LIVE=1"
+if /i "%~1"=="--sandbox" (
+  if not exist "C:\LuuLyOutput\" goto missing
+  set "RUN=C:\LuuLyOutput\Run-3.3"
+  set "LIVE=1"
+)
+if exist "%RUN%" goto missing
+mkdir "%RUN%" || goto missing
+set "REPORT=%RUN%\Ket-qua.txt"
+echo Luu Ly 3.3 Windows QA - %date% %time%>"%REPORT%"
+echo No taskbar takeover. Test data only. Live overlay requested = %LIVE%.>>"%REPORT%"
+echo Kiem tra he dieu hanh va ma bam bon tep chay...
+"%PS%" -NoLogo -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $sys=Get-CimInstance Win32_OperatingSystem; Write-Output ($sys.Caption + ' build ' + $sys.BuildNumber); if([int]$sys.BuildNumber -lt 22000 -or $sys.ProductType -ne 1 -or -not [Environment]::Is64BitOperatingSystem){Write-Output 'SKIP - Windows 11 x64 required';exit 2}; if((Get-FileHash -LiteralPath '.\QA\PlatformTests.exe' -Algorithm SHA256).Hash -ne '__HASH_PlatformTests__' -or (Get-FileHash -LiteralPath '.\Engine\smooth.exe' -Algorithm SHA256).Hash -ne '__HASH_smooth__' -or (Get-FileHash -LiteralPath '.\LuuLy.exe' -Algorithm SHA256).Hash -ne '__HASH_LuuLy__' -or (Get-FileHash -LiteralPath '.\QA\ShellTests.exe' -Algorithm SHA256).Hash -ne '__HASH_ShellTests__'){Write-Output 'FAIL - changed executable';exit 3};Write-Output 'PASS - version and executable hashes'" >>"%REPORT%" 2>&1
+if not "%errorlevel%"=="0" goto blocked
+set "SMOOTH_HOME=%TEMP%\LuuLy-Local-%RANDOM%-%RANDOM%"
+mkdir "%SMOOTH_HOME%" || goto blocked
+set /a passed=0,failed=0 >nul
+for %%V in (ll-qa ll-min ll-windows ll-tools ll-desktops ll-settings ll-motion ll-pulse ll-files ll-quick-settings ll-catalog ll-overview ll-grouped ll-folder ll-search home start search windows quick tray-quick tray-pins sound power wifi bluetooth mixer switcher menu) do call :one %%V 1.25
+for %%D in (1 1.5 1.75 2) do call :one ll-bar %%D
+call :one ll-bar 1.25 light
+echo Anh mau dat %passed% / 34. Loi %failed%. >>"%REPORT%"
+echo Dang doi chieu kich thuoc va giai ma PNG...
+"%PS%" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Drawing; $images=@(Get-ChildItem -LiteralPath $env:RUN -Filter '*.png'); if($images.Count -ne 34){throw 'Expected 34 PNGs'};foreach($png in $images){$im=[System.Drawing.Bitmap]::FromFile($png.FullName);try{if($im.Width -lt 32 -or $im.Height -lt 32){throw 'Image too small'}; if($png.Name -match '^ll-bar-([\d.]+?)(?:light)?\.png$'){ $d=[double]::Parse($Matches[1],[Globalization.CultureInfo]::InvariantCulture); if($im.Width -ne [int](1920*$d) -or $im.Height -ne [int][math]::Floor(130*$d)){throw 'Wrong dock size'}}}finally{$im.Dispose()}}; Write-Output 'PASS PNG validation'" >>"%REPORT%" 2>&1
+if not "%errorlevel%"=="0" (
+ echo FAIL PNG validation >>"%REPORT%"
+ set /a failed+=1 >nul
+)
+echo Kiem tra giao dien GDI+...
+start "" /wait "%CD%\LuuLy.exe" --check-ui
+set "C=%errorlevel%"
+if "%C%"=="0" (
+ echo PASS GDI+ 4 tabs, 4 scales, 42 hit targets >>"%REPORT%"
+) else (
+ echo FAIL GDI+ %C% >>"%REPORT%"
+ set /a failed+=1 >nul
+)
+echo Dang chay bo kiem thu giao dien Windows...
+"QA\ShellTests.exe" --test-threads=1 --skip everything_has_a_translation --skip update::tests >"%RUN%\ShellTests.txt" 2>&1
+set "C=%errorlevel%"
+if "%C%"=="0" (
+ findstr /C:"test result: ok." "%RUN%\ShellTests.txt" >>"%REPORT%"
+ if errorlevel 1 (
+   echo FAIL ShellTests empty report >>"%REPORT%"
+   set /a failed+=1 >nul
+ )
+) else (
+ echo FAIL ShellTests exit %C% >>"%REPORT%"
+ set /a failed+=1 >nul
+)
+if /i "%~1"=="--sandbox" (
+    start "" /wait "%CD%\LuuLy.exe" --check-tray
+    if errorlevel 1 (
+      echo FAIL tray hide and reopen >>"%REPORT%"
+      set /a failed+=1 >nul
+    ) else (
+      echo PASS tray hide and reopen x3 >>"%REPORT%"
+    )
+) else (
+    echo SKIP tray probe - enabled in sandbox only >>"%REPORT%"
+)
+echo Dang kiem tra xu ly phim va cua so...
+"QA\PlatformTests.exe" --test-threads=1 keys::tests wins::tests >"%RUN%\PlatformTests.txt" 2>&1
+set "C=%errorlevel%"
+if "%C%"=="0" (
+ findstr /C:"test result: ok. 28 passed" "%RUN%\PlatformTests.txt" >>"%REPORT%"
+ if errorlevel 1 (
+   echo FAIL PlatformTests missing expected cases >>"%REPORT%"
+   set /a failed+=1 >nul
+ )
+) else (
+ echo FAIL PlatformTests exit %C% >>"%REPORT%"
+ set /a failed+=1 >nul
+)
+if "%LIVE%"=="1" (
+ call :motion
+) else (
+ echo SKIP live overlay. Use Kiem-tra-Chuyen-dong.cmd to include this test. >>"%REPORT%"
+)
+echo Tong so buoc loi %failed%. >>"%REPORT%"
+echo Kiem tra tuong tac thiet bi theo Kiem-thu.txt. >>"%REPORT%"
+if "%failed%"=="0" if "%passed%"=="34" set "RC=0"
+goto finish
+:motion
+echo Dang thu hieu ung va cua so rieng. Nhan Esc de dung.
+start "" /wait "%CD%\Engine\smooth.exe" --render ll-live "%RUN%\Chuyen-dong.txt" vi
+if not "%errorlevel%"=="0" goto livefail
+findstr /C:"PASS both side docks and six vertical positions" "%RUN%\Chuyen-dong.txt" >nul 2>&1
+if errorlevel 1 goto livefail
+findstr /C:"PASS external window lifecycle" "%RUN%\Chuyen-dong.txt" >nul 2>&1
+if errorlevel 1 goto livefail
+findstr /C:"PASS runtime sequence" "%RUN%\Chuyen-dong.txt" >nul 2>&1
+if errorlevel 1 goto livefail
+type "%RUN%\Chuyen-dong.txt" >>"%REPORT%"
+exit /b 0
+:livefail
+echo FAIL or cancelled - see Chuyen-dong.txt >>"%REPORT%"
+set /a failed+=1 >nul
+exit /b 1
+:one
+set "TARGET=%RUN%\%~1-%~2%~3.png"
+echo Dang kiem tra %~1  x%~2 %~3
+start "" /wait "%CD%\Engine\smooth.exe" --render %~1 "%TARGET%" vi scale=%~2 %~3 >>"%REPORT%" 2>&1
+set "code=%errorlevel%"
+if not "%code%"=="0" goto fail
+if not exist "%TARGET%" goto fail
+for %%I in ("%TARGET%") do if %%~zI LSS 200 goto fail
+set /a passed+=1 >nul
+echo PASS %~1 x%~2 %~3 >>"%REPORT%"
+exit /b 0
+:fail
+set /a failed+=1 >nul
+echo FAIL %~1 x%~2 %~3 [exit %code%] >>"%REPORT%"
+exit /b 1
+:blocked
+echo STOP - Kiem tra phien ban, ma bam hoac quyen truy cap that bai. >>"%REPORT%"
+:finish
+type "%REPORT%"
+echo.
+echo Ket qua nam trong "%RUN%"
+echo Nhan phim bat ky de dong.
+if /i not "%~1"=="--quiet" if /i not "%~1"=="--sandbox" pause >nul
+popd
+exit /b %RC%
+:missing
+echo Khong du thanh phan. Can giai nen toan bo goi, Windows PowerShell va thu muc TEMP ghi duoc.
+if /i not "%~1"=="--quiet" if /i not "%~1"=="--sandbox" pause >nul
+popd
+exit /b 1

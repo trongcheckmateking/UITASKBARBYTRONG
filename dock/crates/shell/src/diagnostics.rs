@@ -1,0 +1,404 @@
+// Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
+// Luu Ly Desktop 3.1, 2026-12-29. Explicit --render ll-live diagnostics.
+// Render synthetic content in this process's own overlay. No global input,
+// taskbar takeover, global hooks, file enumeration or screenshots.
+use crate::overlay::{Overlay, Panel, Shown, Side, Slot};
+use crate::state::{State, What, Quick, Menu};
+use crate::surface::{Place, Poke, LEAP};
+use crate::{win, views::topic};
+use smooth_compose::Gfx;
+use smooth_core::config::Island;
+use smooth_motion::Motion;
+use smooth_platform::util;
+use std::io::Write;
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+use windows::core::{Error, Result};
+use windows::Win32::Graphics::Dwm::DwmFlush;
+use windows::Win32::UI::Input::KeyboardAndMouse::VK_ESCAPE;
+use windows::Win32::UI::WindowsAndMessaging::*;
+
+fn check(ok: bool) -> Result<()> {
+    if ok {Ok(())} else {Err(Error::new(windows::Win32::Foundation::E_FAIL, "Diagnostic assertion failed"))}
+}
+struct Probe {
+    file: std::fs::File,
+    times: Vec<u64>,
+    last: Instant,
+}
+impl Probe {
+    fn note(&mut self, s: &str) -> Result<()> {
+        writeln!(self.file, "{s}\r")?;
+        self.file.flush()?;
+        Ok(())
+    }
+    fn frame(&mut self, screen: &mut Overlay) -> Result<()> {
+        unsafe {
+            let mut m = MSG::default();
+            while PeekMessageW(&mut m,None,0,0,PM_REMOVE).as_bool() {
+                check(m.message!=WM_QUIT)?;
+                let _=TranslateMessage(&m);
+                DispatchMessageW(&m);
+            }
+            while win::next().is_some() {}
+            check(!win::held(VK_ESCAPE))?;
+            screen.tick(Instant::now());
+            // Synchronization samples include scheduler and guest delays.
+            // These are not application FPS or an input latency metric.
+            DwmFlush()?;
+        }
+        let now=Instant::now();
+        self.times.push(now.duration_since(self.last).as_micros() as u64);
+        self.last=now;
+        Ok(())
+    }
+    fn wait(&mut self, screen:&mut Overlay, ms:u64) -> Result<()> {
+        let end=Instant::now()+Duration::from_millis(ms);
+        while Instant::now()<end {self.frame(screen)?;}
+        Ok(())
+    }
+}
+
+pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
+    let mut p=Probe{file: std::fs::File::create(file)?,times:Vec::with_capacity(900),last:Instant::now()};
+    p.note("Luu Ly 3.2 | Windows composition checks. Esc cancels.")?;
+    win::register()?;
+    let mut display=util::monitors().into_iter().next().ok_or_else(Error::from_thread)?;
+    util::within_work_area(&mut display);
+    st.monitor=display.id;
+    st.main=display.id;
+    st.cfg.bar.magnify=true;
+    st.cfg.bar.large_lens=true;
+    st.cfg.bar.animations=true;
+    st.cfg.bar.show_start=true;
+    st.cfg.bar.floating_panels=true;
+    st.cfg.bar.start_pins=Some(vec!["demoA".to_string(),"demoB".to_string()]);
+    st.cfg.bar.start_groups.insert("demoA".into(),0);
+    st.cfg.bar.start_groups.insert("demoB".into(),0);
+    st.cfg.bar.show_sound=true;
+    let look=util::system_look();
+    let motion=Motion{reduced:!look.animations,..Default::default()};
+    p.note(&format!("Work area {}x{} scale {:.2} | Reduced motion {}",display.w,display.h,display.scale,motion.reduced))?;
+    if motion.reduced {p.note("SKIP animated transitions per system preference. Still checking layouts.")?;}
+    let mut screen=Overlay::new(gfx,st,&display)?;
+    let mut shown=Shown::default();
+    screen.restyle(st,motion,!look.transparency,None)?;
+    screen.refresh(st,motion,&shown,topic::ALL)?;
+    let slot=Slot::Bar(Island::Apps);
+    let r=screen.island(Island::Apps).ok_or_else(Error::from_thread)?;
+    let (k,key,centre)=screen.surface(slot).and_then(|s|s.page.out.spots.iter().enumerate()
+        .find_map(|(k,spot)|Some((k,spot.pic.clone()?,spot.r.center_point())))).ok_or_else(Error::from_thread)?;
+    let start=Place::Chrome(k);
+    p.last=Instant::now();
+    p.wait(&mut screen,440)?;
+    check(screen.hit(st,r.x+centre.0,r.y+centre.1)==Some((slot,Some(start))))?;
+    let status=screen.surface(Slot::Bar(Island::Status)).ok_or_else(Error::from_thread)?;
+    let (speaker,at)=status.page.out.spots.iter().find_map(|spot|Some((spot,spot.volume_at?))).ok_or_else(Error::from_thread)?;
+    check(at>0.0 && at<speaker.r.w)?;
+    p.note("PASS entry, dock hit testing and speaker bounds")?;
+    screen.magnify(Some(r.x+centre.0),motion);
+    if !motion.reduced {
+        let begin=Instant::now();
+        while begin.elapsed().as_millis()<1300 {
+            let phase=begin.elapsed().as_secs_f32()/1.3;
+            let x=r.cx()-(r.w*0.43)*(phase*std::f32::consts::TAU*2.0).cos();
+            screen.lens_to(x);
+            p.frame(&mut screen)?;
+        }
+    }
+    screen.magnify(None,motion);
+    screen.lift(st,Island::Status,true,motion);
+    p.wait(&mut screen,160)?;
+    screen.lift(st,Island::Status,false,motion);
+    screen.with(st,motion,slot,|cx,s|->Result<()> {
+        s.page.hover(cx,Some(start))?;
+        s.page.press(cx,start,Some(centre))?;
+        s.page.poke(cx,&key,Poke::Down)
+    }).ok_or_else(Error::from_thread)??;
+    p.wait(&mut screen,150)?;
+    screen.with(st,motion,slot,|cx,s|->Result<()>{
+        s.page.press(cx,start,None)?;
+        s.page.poke(cx,&key,Poke::Up)?;
+        s.page.poke(cx,&key,Poke::Hop(LEAP))?;
+        s.page.hover(cx,None)
+    }).ok_or_else(Error::from_thread)??;
+    p.wait(&mut screen,500)?;
+    p.note("PASS lens, hover, press, release and hop calls")?;
+    for (what,label) in [(What::Start,"Start"),(What::Start,"Folder"),(What::Start,"Search"),(What::Switcher,"Overview"),(What::Quick(Quick::Main),"Quick"),(What::Home,"Home"),(What::Downloads,"Downloads"),(What::Pulse,"Performance"),(What::Settings(crate::state::Page::General),"Quick settings"),(What::Menu(Menu::Tools),"Tools")] {
+        st.folder=(label=="Folder").then_some(0);
+        st.search_page=label=="Search";
+        st.overview=label=="Overview";
+        let panel=Panel{what:what.clone(),monitor:display.id,from:r};
+        let layer=if matches!(what,What::Menu(_)){
+            shown.menu=Some(panel); Slot::Menu
+        } else {shown.panel=Some(panel); if st.overview || matches!(what,What::Settings(_)){Slot::Sheet}else{Slot::Pop}};
+        screen.refresh(st,motion,&shown,topic::ALL)?;
+        p.wait(&mut screen,360)?;
+        check(screen.surface(layer).is_some_and(|s|s.what==what && s.rect.w>0.0 && s.rect.h>0.0))?;
+        shown=Shown::default();
+        screen.refresh(st,motion,&shown,topic::ALL)?;
+        p.wait(&mut screen,195)?;
+        check(screen.surface(layer).is_none())?;
+        p.note(&format!("PASS open and close {label}"))?;
+    }
+    screen.step_aside(st,motion,Side::Gone,Some(r.cx()));
+    p.wait(&mut screen,560)?;
+    screen.step_aside(st,motion,Side::Here,Some(r.cx()));
+    p.wait(&mut screen,560)?;
+    screen.refresh(st,motion,&shown,topic::ALL)?;
+    check(screen.side==Side::Here)?;
+    p.note("PASS hide and reveal")?;
+    for edge in [smooth_core::config::Edge::Top,smooth_core::config::Edge::Bottom]{
+        st.cfg.bar.edge=edge;
+        for align in [1,2,0]{
+            st.cfg.bar.dock_align=align;
+            screen.refresh(st,motion,&shown,topic::ALL)?;
+            p.wait(&mut screen,380)?;
+            let row=screen.island(Island::Apps).ok_or_else(Error::from_thread)?;
+            check(row.x>=0.0 && row.right()<=screen.ctx.w+1.0)?;
+        }
+    }
+    p.note("PASS six dock positions")?;
+    for rail in [2,3]{
+        st.cfg.bar.rail=rail;
+        for align in [1,0,2]{
+            st.cfg.bar.dock_align=align;
+            screen.refresh(st,motion,&shown,topic::ALL)?;
+            p.wait(&mut screen,340)?;
+            let q=screen.island(Island::Apps).ok_or_else(Error::from_thread)?;
+            check(q.h>q.w&&q.y>=0.&&q.bottom()<=screen.ctx.h+1.)?;
+            let spot=screen.surface(slot).and_then(|s|s.page.out.spots.iter().find(|s|matches!(s.act,crate::state::Act::DockHandle))).ok_or_else(Error::from_thread)?;
+            check(screen.hit(st,spot.r.cx()+q.x,spot.r.cy()+q.y).is_some())?;
+        }
+    }
+    st.cfg.bar.rail=0;
+    st.cfg.bar.dock_align=0;
+    screen.refresh(st,motion,&shown,topic::ALL)?;
+    p.wait(&mut screen,385)?;
+    p.note("PASS both side docks and six vertical positions")?;
+    external_probe(&mut p,&mut screen,st,motion)?;
+    let calm=Motion{reduced:true,..motion};
+    st.cfg.bar.animations=false;
+    screen.restyle(st,calm,true,None)?;
+    screen.refresh(st,calm,&shown,topic::ALL)?;
+    p.wait(&mut screen,160)?;
+    check(calm.hop().is_zero() && calm.follow().is_none())?;
+    p.note("PASS reduced-motion path")?;
+    p.times.sort_unstable();
+    let n=p.times.len();
+    check(n>=2)?;
+    p.note(&format!("DwmFlush loop samples {} | median {:.2} ms | p95 {:.2} ms | max {:.2} ms",n,p.times[n/2] as f64/1000.,p.times[(n-1)*95/100] as f64/1000.,p.times[n-1] as f64/1000.))?;
+    p.note("PASS runtime sequence. Check visual quality separately.")
+}
+
+// A separate, temporary top-level window. It declines the first close, just as an
+// editor could after the user cancels a save dialog. No input injection or hooks.
+pub fn fixture() -> Result<()> {
+    use windows::core::{HSTRING, w};
+    let mut display = util::monitors()
+        .into_iter()
+        .next()
+        .ok_or_else(Error::from_thread)?;
+    util::within_work_area(&mut display);
+    let caption = HSTRING::from(format!("Luu Ly QA {}", std::process::id()));
+    let start = Instant::now();
+    unsafe {
+        let h = CreateWindowExW(
+            WS_EX_APPWINDOW,
+            w!("STATIC"),
+            &caption,
+            WS_OVERLAPPEDWINDOW | WS_VISIBLE,
+            display.x + (display.w - 480) / 2,
+            display.y + (display.h - 290) / 2,
+            480,
+            290,
+            None,
+            None,
+            None,
+            None,
+        )?;
+        check(SetTimer(Some(h), 1, 250, None) != 0)?;
+        let mut msg = MSG::default();
+        let mut decline = true;
+        while IsWindow(Some(h)).as_bool() && start.elapsed() < Duration::from_secs(18) {
+            if GetMessageW(&mut msg, None, 0, 0).0 <= 0 {
+                break;
+            }
+            if decline
+                && msg.hwnd == h
+                && msg.message == WM_SYSCOMMAND
+                && msg.wParam.0 & 0xfff0 == SC_CLOSE as usize
+            {
+                decline = false;
+                SetWindowTextW(h, w!("Luu Ly QA - close declined"))?;
+                continue;
+            }
+            let _ = TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+        if IsWindow(Some(h)).as_bool() {
+            let _ = DestroyWindow(h);
+        }
+    }
+    Ok(())
+}
+fn external_probe(p: &mut Probe, screen: &mut Overlay, st: &State, motion: Motion) -> Result<()> {
+    use crate::scene::Watch;
+    use smooth_core::flight::Effect;
+    use smooth_platform::wins;
+    use windows::core::{HSTRING, w};
+    let mut watch = Watch::default();
+    let mut before = Vec::new();
+    watch.observe(&[], &[], 0);
+    p.note("BEGIN external-window probe. Only the temporary child is addressed.")?;
+    let mut child = std::process::Command::new(std::env::current_exe()?)
+        .arg("--qa-window")
+        .spawn()?;
+    let pid = child.id();
+    let title = HSTRING::from(format!("Luu Ly QA {pid}"));
+    let begin = Instant::now();
+    let h = loop {
+        p.frame(screen)?;
+        if let Ok(candidate) = unsafe { FindWindowW(w!("STATIC"), &title) } {
+            if wins::pid(candidate) == pid && wins::animation_bounds(util::id(candidate)).is_some()
+            {
+                break util::id(candidate);
+            }
+        }
+        check(begin.elapsed() < Duration::from_secs(4) && child.try_wait()?.is_none())?;
+    };
+    let own = || wins::pid(util::hwnd(h)) == pid;
+    // Query only this window, even when the user runs --live outside the Sandbox.
+    let snapshot = || {
+        use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONEAREST, MonitorFromWindow};
+        let handle = util::hwnd(h);
+        let mut list = Vec::new();
+        if own() && unsafe { IsWindowVisible(handle).as_bool() } {
+            list.push(wins::Win {
+                hwnd: h,
+                pid,
+                monitor: unsafe { MonitorFromWindow(handle, MONITOR_DEFAULTTONEAREST).0 as isize },
+                minimized: unsafe { IsIconic(handle).as_bool() },
+                title: wins::title(h),
+                exe: String::new(),
+                aumid: String::new(),
+            });
+        }
+        list
+    };
+    for effect in [
+        Effect::Open,
+        Effect::Minimize,
+        Effect::Restore,
+        Effect::Close,
+    ] {
+        p.note(&format!("BEGIN {effect:?}"))?;
+        check(own())?;
+        match effect {
+            Effect::Minimize => wins::minimize(h),
+            Effect::Restore => {
+                check(unsafe { ShowWindowAsync(util::hwnd(h), SW_RESTORE).as_bool() })?
+            }
+            Effect::Close => {
+                watch.request_close(h);
+                wins::close(h);
+                let start = Instant::now();
+                while wins::title(h) != "Luu Ly QA - close declined" {
+                    check(own() && start.elapsed() < Duration::from_secs(2))?;
+                    p.frame(screen)?;
+                }
+                let current = snapshot();
+                check(current.len() == 1 && watch.observe(&before, &current, h).is_none())?;
+                p.note("PASS declined close kept the window")?;
+                check(own())?;
+                watch.request_close(h);
+                wins::close(h);
+            }
+            Effect::Open => {}
+        }
+        let start = Instant::now();
+        let after = loop {
+            p.frame(screen)?;
+            check(start.elapsed() < Duration::from_secs(3))?;
+            if effect == Effect::Close {
+                if !wins::exists(h) && child.try_wait()?.is_some_and(|s| s.success()) {
+                    break Vec::new();
+                }
+                continue;
+            }
+            check(own())?;
+            let minimized = effect == Effect::Minimize;
+            if !minimized && wins::animation_bounds(h).is_none() {
+                continue;
+            }
+            let current = snapshot();
+            if current.len() == 1 && current[0].minimized == minimized {
+                break current;
+            }
+        };
+        // Focus changes are controlled here so the test never needs to steal focus.
+        let front = if matches!(effect, Effect::Open | Effect::Restore) {
+            h
+        } else {
+            0
+        };
+        let change = watch.observe(&before, &after, front).ok_or_else(|| {
+            Error::new(windows::Win32::Foundation::E_FAIL, "Missing window event")
+        })?;
+        check(change.effect == effect && change.pid == pid && change.hwnd == h)?;
+        check(
+            !screen.transition(
+                st,
+                Motion {
+                    reduced: true,
+                    ..motion
+                },
+                change,
+                "Notes",
+            )? && screen.external.idle(),
+        )?;
+        let frames = screen.external.frames();
+        let animated = screen.transition(st, motion, change, "Notes")?;
+        check(animated != motion.reduced)?;
+        before = after;
+        p.wait(screen, 450)?;
+        check(screen.external.idle())?;
+        let updates = screen.external.frames() - frames;
+        let mode = if motion.reduced {
+            "SKIP animation (reduced)"
+        } else if effect == Effect::Close {
+            "icon card"
+        } else if updates == 0 {
+            "SKIP live preview (card fallback)"
+        } else {
+            "thumbnail API updates"
+        };
+        p.note(&format!(
+            "PASS fixture {effect:?} | {mode} | {updates} DWM updates accepted"
+        ))?;
+    }
+    if !motion.reduced {
+        let start = screen.external.frames();
+        let bounds =
+            smooth_core::rect(screen.m.x as f32 + 60., screen.m.y as f32 + 30., 420., 280.);
+        for i in 0..12 {
+            let change = crate::scene::Change {
+                hwnd: 0,
+                pid: 0,
+                bounds,
+                monitor: screen.m.id,
+                effect: if i % 2 == 0 {
+                    Effect::Minimize
+                } else {
+                    Effect::Restore
+                },
+            };
+            check(screen.transition(st, motion, change, "Notes")?)?;
+            p.wait(screen, 32)?;
+        }
+        p.wait(screen, 360)?;
+        check(screen.external.idle() && screen.external.frames() == start)?;
+        p.note("PASS 12 rapid card transitions, cleanup and no DWM preview for invalid handles")?;
+    }
+    p.note("PASS external window lifecycle")
+}

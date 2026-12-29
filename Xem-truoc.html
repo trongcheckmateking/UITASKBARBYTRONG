@@ -1,0 +1,950 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lưu Ly Desktop 3.0 · Xem trước</title>
+<style>
+@font-face{font-family:Time;src:url(data:font/ttf;base64,AAEAAAARAQAABAAQR0RFRgAQAAwAABREAAAAFkdQT1MAGQAMAAAUXAAAABBHU1VCbIx0hQAAFGwAAAAaT1MvMnvUW44AAAh4AAAAYGNtYXAADABtAAAI2AAAACxjdnQgEusTqQAAEfQAAACqZnBnbX5hthEAAAkEAAAHtGdhc3AAHgAjAAAUNAAAABBnbHlmzKchwwAAARwAAAaSaGVhZPc7xaIAAAfsAAAANmhoZWENhAWNAAAIVAAAACRobXR4NF4F/gAACCQAAAAwbG9jYQo8CFwAAAfQAAAAGm1heHABzAH4AAAHsAAAACBuYW1lHHU18wAAEqAAAAF0cG9zdP9pAGYAABQUAAAAIHByZXDejqJdAAAQuAAAAToAAgBz/+wEHwXNAAsAFwAoQBQSAAwGBgAZGAkVTVkJBwMPTVkDGQA/KwAYPysREgE5OREzETMxMAEQAiMiAhEQEjMyEgEQEjMyEhEQAiMiAgQf6+7l7ufs5/L8wLK1va2tvb2qAt/+f/6OAX0BdgF+AXD+g/6P/qz+uwFQAUkBRAFQ/rAAAQDHAAACqgW2AAoAIEAOCQgAAQEMCwcJARgECQYAPzM/EjkREgE5ETMzMzEwISMRNDcGBgUnATMCqmIMDyD+2zkBjVYEKZGcDxzlRwEpAAABAHEAAAQEBcsAGAAyQBoHEhcCAg0SGAQaGQIXAQ8KTVkPBwEXTlkBGAA/KwAYPysREgA5ERIBFzkRMxEzMTAhITUBPgI1NCYjIgcnNjMyFhUUAgcBFSEEBPxtAYWkhD6sibenNrffv9uTw/6JAw5YAZaqtKRag6SFRZrMs5H+8cf+fwQAAAEAXv/sBAAFywAoAFFAKwQXHAATByMMAAcMFwQqKQMXGBgXTlkPGAELAxgYCiYmH01ZJgcKEE1ZChkAPysAGD8rERIAORgvX15dKxESADkREgEXOREzETMRMxI5MTABFAYHFRYWFRQEISInNRYWMzI2NTQmIyM1MzI2NTQmIyIGByc2NjMyFgPTq5CwuP7p/vrfplTRXN3e49yeoLbVrYxttHAxVfB7ytwEXoi6GgYWtJjN4VNjLDKzo5GcYK2UepM9SkNHU78AAgArAAAEdQW+AAoAEgBAQCELCQcEARIGBgEAAxQTBgEJAxIFBRJNWQUFBwMYDg8PBwYAPzMRMz8SOS8rERIAFzkREgEXOREzETMzMzMxMAEjESMRITUBMxEzIREQNyMGBwEEdfxe/RAC1Xn8/qYOCBRn/fwBdf6LAXVDBAb8DQGiAS7NJZf9HwAAAQCP/+wEEAW2ABwAOkAfEAMbFgMJFhkEHh0AE01ZAAAGFxcaTlkXBgYNTVkGGQA/KwAYPysREgA5GC8rERIBFzkRMxEzMTABMgQVFAQjIiYnNRYWMzI2NTQmIyIHJxMhFSEDNgIZ6gEN/uj2bcRCbKhfwOjiwoKOPDoCwP2eLZwDb+LG4forKGc3K8uto7onJwKdYP38HQACAIP/7AQjBc0AGAAmAE5AKhwTIwwMAAAHEwMoJw0QFhAfT1kPEH8QAgoDEBAWBAQJT1kEBxYZTVkWGQA/KwAYPysREgA5GC9fXl0rERIAORESARc5ETMRMxEzMTATEBIkMzIXFSYjIgADMzY2MzIWFRQCIyIABTI2NTQmIyIGBhUUFhaDmwEdyV5OSWf3/u0RDUzEbc3n887e/v8B36S2tJtmr2hjqQJvAR0BhbwXWBv+nP6sYmTqzuD+/QFT+86/qLxalU5vzXgAAQBtAAAEHwW2AAYAK0AVBgABBQACBQMIBwAYBQIDAwJOWQMGAD8rERIAORg/ERIBFzkRMxEzMTAhASE1IRUBAU4CWvzFA7L9pAVWYEn6kwADAHn/7AQUBc8AGAAkADEAV0AvHwkvAygVGQ8DCQ8VIiwGMzIGEhIiLCwiT1kPLAELAywsDAAAJU1ZAAcMHE1ZDBkAPysAGD8rERIAORgvX15dKxESADkRMxESARc5ETMRMxEzETMxMAEyFhUUBgcWFhUUBiMiJjU0NjcmJjU0NjYDFBYzMjY1NCYnBgYBIgYVFBYWFzY2NTQmAka6442ewJz91d3spq6hhGq/8ruopMid4LiaAWWNqz93jKOOqQXPvqJwrElPvIa12MrBg8ZGTKl2aZ9W+5mKmKGKfJtVR6wDi4t5RmtXOj+Ya3iMAAACAG//7AQMBc0AGgAoAE5AKiUNDQAeFAAHFAMqKQ4XEREhT1kAEXARAgoDEREEFxcbTVkXBwQKT1kEGQA/KwAYPysREgA5GC9fXl0rERIAORESARc5ETMRMxEzMTABEAIEIyInNRYWMzIAEyMGBiMiJjU0EjMyFhIBIgYVFBYzMjY2NTQmJgQMl/7fzWhYK3kg9wEYEAxJym7L4/nHkNh1/iOevK6iZa9nXacDSv7g/ny6GlYODwFlAVZgZ+DO3AEQl/7cAWPVua60WpVNdcxzAAACAKL/7AFEBC0ABwARADlAIgwIBAQAABMSCg9RWQ8KLwpPCm8KfwqPCgYOAwoGAlFZBhMAPysAGC9fXl0rERIBOREzEjk5MTA3NDMyFRQjIhE0MzIVFAYjIiaiUFJSUFBSLyMiLk5iYmID32JiNS4uAAAAAAEAAAAMAIoAFgBYAAUAAgAQAC8AXAAAATUA5AADAAEAAAAAAEIAagCtAREBVgGiAgcCLwKnAxADSQAAAAEAAAABGZoheDxDXw889QAJCAAAAAAAyUIU2wAAAADJ6Ev0+9X92QkfCGIAAAAJAAIAAAAAAAAEzQDBBJEAcwSRAMcEkQBxBJEAXgSRACsEkQCPBJEAgwSRAG0EkQB5BJEAbwHnAKIAAQAACI39qAAACR/71f65CR8AAQAAAAAAAAAAAAAAAAAAAAwAAwSHASwABQAIBZoFMwAAAR8FmgUzAAAD0QBmAewIAgILAwYDBQQCAgQAAAABAAAAAAAAAAAAAAAAMUFTQwAAADAAOgYf/hQAhAiNAlgAAAABAAAAAAQ/BbYAAAAgAAMAAAABAAMAAQAAAAwABAAgAAAABAAEAAEAAAA6//8AAAAw////0QABAAAAAEBHW1pZWFVUU1JRUE9OTUxLSklIR0ZFRENCQUA/Pj08Ozo5ODc2NTEwLy4tLCgnJiUkIyIhHxgUERAPDg0LCgkIBwYFBAMCAQAsILABYEWwAyUgEUZhI0UjYUgtLCBFGGhELSxFI0ZgsCBhILBGYLAEJiNISC0sRSNGI2GwIGAgsCZhsCBhsAQmI0hILSxFI0ZgsEBhILBmYLAEJiNISC0sRSNGI2GwQGAgsCZhsEBhsAQmI0hILSwBECA8ADwtLCBFIyCwzUQjILgBWlFYIyCwjUQjWSCw7VFYIyCwTUQjWSCwBCZRWCMgsA1EI1khIS0sICBFGGhEILABYCBFsEZ2aIpFYEQtLAGxCwpDI0NlCi0sALEKC0MjQwstLACwKCNwsQEoPgGwKCNwsQIoRTqxAgAIDS0sIEWwAyVFYWSwUFFYRUQbISFZLSxJsA4jRC0sIEWwAENgRC0sAbAGQ7AHQ2UKLSwgabBAYbAAiyCxLMCKjLgQAGJgKwxkI2RhXFiwA2FZLSyKA0WKioewESuwKSNEsCl65BgtLEVlsCwjREWwKyNELSxLUlhFRBshIVktLEtRWEVEGyEhWS0sAbAFJRAjIIr1ALABYCPt7C0sAbAFJRAjIIr1ALABYSPt7C0sAbAGJRD1AO3sLSywAkOwAVJYISEhISEbRiNGYIqKRiMgRopgimG4/4BiIyAQI4qxDAyKcEVgILAAUFiwAWG4/7qLG7BGjFmwEGBoATpZLSwgRbADJUZSS7ATUVtYsAIlRiBoYbADJbADJT8jITgbIRFZLSwgRbADJUZQWLACJUYgaGGwAyWwAyU/IyE4GyERWS0sALAHQ7AGQwstLCEhDGQjZIu4QABiLSwhsIBRWAxkI2SLuCAAYhuyAEAvK1mwAmAtLCGwwFFYDGQjZIu4FVViG7IAgC8rWbACYC0sDGQjZIu4QABiYCMhLSxLU1iKsAQlSWQjRWmwQIthsIBisCBharAOI0QjELAO9hshI4oSESA5L1ktLEtTWCCwAyVJZGkgsAUmsAYlSWQjYbCAYrAgYWqwDiNEsAQmELAO9ooQsA4jRLAO9rAOI0SwDu0birAEJhESIDkjIDkvL1ktLEUjRWAjRWAjRWAjdmgYsIBiIC0ssEgrLSwgRbAAVFiwQEQgRbBAYUQbISFZLSxFsTAvRSNFYWCwAWBpRC0sS1FYsC8jcLAUI0IbISFZLSxLUVggsAMlRWlTWEQbISFZGyEhWS0sRbAUQ7AAYGOwAWBpRC0ssC9FRC0sRSMgRYpgRC0sRSNFYEQtLEsjUVi5ADP/4LE0IBuzMwA0AFlERC0ssBZDWLADJkWKWGRmsB9gG2SwIGBmIFgbIbBAWbABYVkjWGVZsCkjRCMQsCngGyEhISEhWS0ssAJDVFhLUyNLUVpYOBshIVkbISEhIVktLLAWQ1iwBCVFZLAgYGYgWBshsEBZsAFhI1gbZVmwKSNEsAUlsAglCCBYAhsDWbAEJRCwBSUgRrAEJSNCPLAEJbAHJQiwByUQsAYlIEawBCWwAWAjQjwgWAEbAFmwBCUQsAUlsCngsCkgRWVEsAclELAGJbAp4LAFJbAIJQggWAIbA1mwBSWwAyVDSLAEJbAHJQiwBiWwAyWwAWBDSBshWSEhISEhISEtLAKwBCUgIEawBCUjQrAFJQiwAyVFSCEhISEtLAKwAyUgsAQlCLACJUNIISEhLSxFIyBFGCCwAFAgWCNlI1kjaCCwQFBYIbBAWSNYZVmKYEQtLEtTI0tRWlggRYpgRBshIVktLEtUWCBFimBEGyEhWS0sS1MjS1FaWDgbISFZLSywACFLVFg4GyEhWS0ssAJDVFiwRisbISEhIVktLLACQ1RYsEcrGyEhIVktLLACQ1RYsEgrGyEhISFZLSywAkNUWLBJKxshISFZLSwgiggjS1OKS1FaWCM4GyEhWS0sALACJUmwAFNYILBAOBEbIVktLAFGI0ZgI0ZhIyAQIEaKYbj/gGKKsUBAinBFYGg6LSwgiiNJZIojU1g8GyFZLSxLUlh9G3pZLSywEgBLAUtUQi0ssQIAQrEjAYhRsUABiFNaWLkQAAAgiFRYsgIBAkNgQlmxJAGIUVi5IAAAQIhUWLICAgJDYEKxJAGIVFiyAiACQ2BCAEsBS1JYsgIIAkNgQlkbuUAAAICIVFiyAgQCQ2BCWblAAACAY7gBAIhUWLICCAJDYEJZuUAAAQBjuAIAiFRYsgIQAkNgQlmxJgGIUVi5QAACAGO4BACIVFiyAkACQ2BCWblAAAQAY7gIAIhUWLICgAJDYEJZWVlZWVmxAAJDVFhACgVACEAJQAwCDQIbsQECQ1RYsgVACLoBAAAJAQCzDAENARuxgAJDUliyBUAIuAGAsQlAG7IFQAi6AYAACQFAWblAAACAiFW5QAACAGO4BACIVVpYswwADQEbswwADQFZWVlCQkJCQi0sRRhoI0tRWCMgRSBksEBQWHxZaIpgWUQtLLAAFrACJbACJQGwASM+ALACIz6xAQIGDLAKI2VCsAsjQgGwASM/ALACIz+xAQIGDLAGI2VCsAcjQrABFgEtLLCAsAJDULABsAJDVFtYISMQsCAayRuKEO1ZLSywWSstLIoQ5S1AwAlURiEfU1L/H1JGWB9QRoMfIUggVSABA1UfSANVHgP/H09NWB9OTVIfTUZRHyczJlUmDzIfJTMkVRkzGFUHMwNVBgP/H0xKTx9LSngfSkY6HxMzElUFAQNVBDMDVR8DAQ8DPwOvAwMGSUZYH0hGgh9HRpQfC0YbRgI3u0YBIzMiVRwzG1UWMxVVEQEPVRAzD1UPD08PAh8Pfw+fD88PBA8Pjw//DwMGAgEAVQEzAFVvAH8ArwDvAAQQAAGAFgEFAbgBkLFUUysrS7gH/1JLsAlQW7ABiLAlU7ABiLBAUVqwBoiwAFVaW1ixAQGOWYWNjQBCHUuwMlNYsDAdWUuwZFNYsCAdsRYAQllzcysrXnN0dSsrKysrdF5zKysrXnN0KysrKysrKysrKysrKysrKysrKysrKysYXgAABhQAFwBOBbYAFwB1BbYAGQAAAAAAAAAAAAAAAAAABD8AFQCaAAD/7AAAAAD/7AAAAAD/7AAA/hT/8gAABbYAGfyU/7v+j//g/qn/7ARfABcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAWgBeAFcAUgBeAGEAWwBZAGAAUgBWAMQAUgBSAHAAAAAAAAcAWgADAAEECQAAAHIAAAADAAEECQABAB4AcgADAAEECQACAA4AkAADAAEECQADAEgAngADAAEECQAEAB4AcgADAAEECQAFABgA5gADAAEECQAGABwA/gBEAGkAZwBpAHQAaQB6AGUAZAAgAGQAYQB0AGEAIABjAG8AcAB5AHIAaQBnAGgAdAAgAKkAIAAyADAAMQAwAC0AMgAwADEAMQAsACAARwBvAG8AZwBsAGUAIABDAG8AcgBwAG8AcgBhAHQAaQBvAG4ALgBPAHAAZQBuACAAUwBhAG4AcwAgAEwAaQBnAGgAdABSAGUAZwB1AGwAYQByAEEAcwBjAGUAbgBkAGUAcgAgAC0AIABPAHAAZQBuACAAUwBhAG4AcwAgAEwAaQBnAGgAdAAgAEIAdQBpAGwAZAAgADEAMAAwAFYAZQByAHMAaQBvAG4AIAAxAC4AMQAwAE8AcABlAG4AUwBhAG4AcwAtAEwAaQBnAGgAdAADAAAAAAAA/2YAZgAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAwAIAAoAFgAH//8ADwABAAAADAAAAAAAAAACAAEAAAALAAEAAAABAAAACgAMAA4AAAAAAAAAAQAAAAoAFgAYAAFsYXRuAAgAAAAAAAAAAAAA)}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#fff;font:14px/1.45 "Segoe UI",Arial,sans-serif;user-select:none;background:#06142f;--a:#b2cbff;--surface:rgba(12,22,52,.47);--panel:rgba(13,20,44,.82);--text:#fff;--faint:#c3cbe0;--btn:#ffffff12;--edge:#e7f3ff47;--size:clamp(30px,2.65vw,44px);--ease:cubic-bezier(.18,.93,.33,1.22);--t:240ms;--gap:clamp(16px,2.7vh,32px);--fade:0;--height:calc(var(--size) + 28px)}
+body[data-theme="1"]{--surface:#04050ada;--panel:#05070ded;--a:#8de6d3;--edge:#ffffff33;--t:165ms}
+body[data-theme="2"]{--surface:#faf7ffd6;--panel:#f2f4ffe6;--text:#131838;--faint:#5d6077;--btn:#06214a10;--a:#915076;--edge:#ffffffb8;--t:350ms}
+body[data-theme="3"]{--a:#cfbaff;--surface:#212338;--panel:#15172a;--t:0ms;--ease:linear}
+button,input,textarea,a{font:inherit;color:inherit}button,a{outline:0;border:0;background:transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:0;gap:9px;transition:background var(--t),transform var(--t) var(--ease)}button:active,a:active{transform:scale(.96)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--a);outline-offset:3px}button:hover,a:hover{background:var(--btn)}
+svg{width:20px;height:20px;flex:none}#bg{position:fixed;inset:0;background:url(Art/Alpenglow.png) 60% 50%/cover no-repeat;z-index:-2}#shade{position:fixed;inset:0;background:linear-gradient(#06123828,#06163209 39%,transparent 65%,#00071a38);z-index:-1;box-shadow:inset 0 0 0 200vw rgba(0,0,16,var(--fade))}
+header{display:flex;align-items:center;justify-content:space-between;position:absolute;left:2.3vw;right:2.3vw;top:clamp(16px,3vw,36px);pointer-events:none;z-index:2}header>*{pointer-events:auto}#brand{gap:10px;border-radius:18px;font-weight:600;font-size:17px;text-shadow:0 1px 8px #1d2e6e88;padding:5px}#brand img{width:32px}#brand span{font-size:12px;font-weight:400;border-left:1px solid #ffffff44;padding:1px 0 1px 12px;margin-left:4px;color:#f2f5ffcb}
+.glass{color:var(--text);background:linear-gradient(150deg,#ffffff10,transparent 50%,#bdd9ff09),var(--surface);box-shadow:0 12px 35px -6px #0008204d,0 2px 7px #0c19322c,inset 0 0 0 1px var(--edge),inset 0 2px 1px #fff2,inset 0 -2px 2px #0001;backdrop-filter:blur(28px) saturate(155%);transition:background var(--t),transform var(--t) var(--ease),box-shadow var(--t),opacity var(--t)}
+#tools{display:flex;gap:6px}#tools button{border-radius:50%;width:40px;height:40px;background:#14245330;box-shadow:inset 0 0 0 1px #ffffff3b}#tools button:hover{background:#ffffff27;transform:translateY(-2px)}
+#timebox{position:absolute;left:50%;top:13%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0;cursor:grab;touch-action:none;text-shadow:0 2px 20px #0d193743;min-width:max-content}#timebox.drag{cursor:grabbing}#date{font-size:clamp(12px,1.13vw,19px);font-weight:600;letter-spacing:.17em;text-transform:uppercase}#now{font:clamp(86px,min(11.7vw,17.7vh),184px)/1.12 "Segoe UI Light",Time,sans-serif;letter-spacing:-.047em;margin:-.01em .04em .12em 0;font-variant-numeric:tabular-nums;line-height:1.15}
+#focus{height:43px;min-width:206px;display:flex;align-items:center;border-radius:30px;font-weight:500;text-shadow:none;background-color:#1322487d;color:white}#focus button{height:100%;padding:0 18px;font-size:14px;border-radius:30px}#focus svg{width:16px;height:16px;color:#e5ecff}#elapsed{letter-spacing:.03em;font-variant-numeric:tabular-nums}#focus i,.sep{display:inline-block;height:16px;width:1px;background:currentColor;opacity:.28}
+#bar{position:absolute;left:0;right:0;bottom:var(--gap);display:flex;justify-content:center;align-items:center;gap:12px;pointer-events:none;z-index:4}
+#bar>*{pointer-events:auto;display:flex;align-items:center;height:var(--height);border-radius:calc(var(--height)/2)}#bar>.side{padding:0 21px;gap:11px;font-size:14px;font-weight:500}#bar>.side:hover{transform:translateY(-3px);box-shadow:0 8px 23px #0004,inset 0 0 0 1.4px #ffffff70,inset 0 0 24px #fff2}#bar .greet{display:block;white-space:nowrap}#dot{background:var(--a);border-radius:50%;width:9px;height:9px;box-shadow:0 0 14px var(--a)}
+#apps{padding:0 12px;gap:1px}#apps button{width:calc(var(--size) + 17px);height:calc(var(--height) - 9px);border-radius:20px;position:relative;background:none}#apps button img{width:var(--size);height:var(--size);transition:transform var(--t) var(--ease);filter:drop-shadow(0 3px 3px #0003)}#apps button::before{content:attr(aria-label);position:absolute;bottom:calc(100% + 17px);white-space:nowrap;background:#101828e8;border:1px solid #fff3;color:white;padding:5px 11px;border-radius:10px;font-size:12px;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity var(--t),transform var(--t)}
+#apps button:hover::before,#apps button:focus-visible::before{opacity:1;transform:none}#apps button.active::after{content:"";position:absolute;width:12px;height:3px;border-radius:2px;bottom:0;background:var(--a)}
+
+#quick svg{width:18px}#quick .power{width:24px}#smalltime{font-variant-numeric:tabular-nums;font-weight:600}#bar>.side span{display:flex;align-items:center;gap:9px}
+#pop{position:absolute;left:50%;bottom:calc(var(--gap) + var(--height) + 14px);transform:translateX(-50%);width:min(375px,calc(100vw - 24px));z-index:5;max-height:calc(100dvh - var(--gap) - var(--height) - 40px);overflow:auto;scrollbar-width:thin;padding:20px;border-radius:26px;background-color:var(--panel);transform-origin:50% bottom}
+#pop:not([hidden]){animation:in var(--t) var(--ease)}[hidden]{display:none!important}
+@keyframes in{from{opacity:0;transform:translate(-50%,var(--offset,14px)) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+body.top #bar{bottom:auto;top:var(--gap)}body.top #pop{top:calc(var(--gap) + var(--height) + 14px);bottom:auto;transform-origin:center top;--offset:-14px}body.top #apps button:before{top:calc(100% + 9px);bottom:auto}body.top #timebox{top:max(20%,108px)}body.top header{top:auto;bottom:22px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 13px}.head>button,.round{width:32px;height:32px;background:var(--btn);border-radius:50%}.head button:hover,.round:hover{box-shadow:inset 0 0 0 1px currentColor}h2{font-size:19px;letter-spacing:-.5px;font-weight:600;margin:0}.sub{color:var(--faint);font-size:13px;margin:2px 0 14px}.label{color:var(--faint);font-size:12px;margin:14px 0 7px;font-weight:500}
+.row,.cells,.switch{display:flex;align-items:center;gap:8px;justify-content:space-between}.cells{background:var(--btn);border-radius:13px;padding:4px;gap:3px}.cells button{flex:1;font-size:13px;padding:8px 6px;border-radius:10px}
+.active2{background:var(--a)!important;color:var(--panel)!important;font-weight:600}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tiles button{background:var(--btn);padding:12px 13px;justify-content:flex-start;border-radius:14px;font-size:13px}.tiles button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--a)}.tiles i{width:21px;height:21px;border-radius:50%;box-shadow:inset 2px 2px 5px #fff9,inset -3px -5px 6px #0002,0 3px 6px #0001;border:1px solid #ffffff4d}
+.switch{padding:10px 1px;width:100%;font-size:14px;border-radius:8px}.switch:after{content:"";width:36px;height:21px;background:radial-gradient(circle at 11px 50%,#fff 7px,transparent 8px) #81879b80;border-radius:12px}.switch[aria-pressed=true]:after{background:radial-gradient(circle at 25px 50%,var(--panel) 7px,transparent 8px) var(--a)}
+hr{border:0;border-bottom:1px solid var(--edge);margin:12px 0}.big{padding:12px;font-weight:600;width:100%;background:var(--a);color:var(--panel);border-radius:14px}.big:hover,.active2:hover{background:var(--a);filter:brightness(1.06)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.grid button{padding:14px 0;gap:7px;flex-direction:column;border-radius:13px;font-size:13px}.grid img{width:38px}
+input,textarea{width:100%;padding:10px 14px;border:1px solid var(--edge);background:var(--btn);border-radius:12px;outline:0;user-select:text}textarea{resize:vertical;min-height:180px}input::placeholder,textarea::placeholder{color:var(--faint)}input[type=range]{padding:0;accent-color:var(--a)}#calendar{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;text-align:center}#calendar>*{font-size:13px;line-height:33px}#calendar b{color:var(--faint);font-size:12px}#calendar i{font-style:normal;border-radius:50%;width:33px;justify-self:center}#calendar .today{background:var(--a);color:var(--panel);font-weight:700}.todo{margin:8px 0;word-break:break-word;display:flex;gap:10px;align-items:center}.todo input{width:16px;accent-color:var(--a)}.todo span{flex:1}.todo input:checked+span{text-decoration:line-through;opacity:.65}#shot{width:100%;display:block;border-radius:12px;margin-bottom:10px}.todo button{font-size:20px;width:28px}.timerbig{font:68px Time;text-align:center;display:block;margin:0 0 15px}
+@media(max-width:925px){#bar>.side{padding:0 15px}#bar .greet{display:none}#bar .side:first-child{width:var(--height)}#bar #quick .power{display:none}body{--size:31px}#dot{width:12px;height:12px}}
+@media(max-width:695px){header{left:14px;right:14px}#timebox{top:21%}#brand span{display:none}#now{font-size:23vw}body{--size:clamp(23px,6.5vw,31px);--height:54px}#bar{gap:6px}#apps{padding:0 6px}#apps button{width:calc(var(--size) + 10px)}#bar>.side{padding:0 8px;width:45px}#bar .side:first-child{display:none}#quick .sep,#quick #smalltime,#quick svg:nth-child(2){display:none}#apps button::before{display:none}#tools button{width:37px;height:37px}#bg{background-position:66% center}#pop{border-radius:21px}body.top #timebox{top:max(22%,95px)}}
+@media(max-height:500px){#now{font-size:19vh}#timebox{top:14%}#date{font-size:11px}#focus{height:36px}#bar{--height:46px;--gap:10px}#tools{display:none}#brand span{display:none}body.top #timebox{top:22%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#apps button img{transform:none!important}}
+#bar{gap:10px;--height:calc(var(--size) + 27px)}
+#apps{gap:0;padding:0 11px;border-radius:calc(var(--height)*.4)}
+#apps button{border-radius:15px;background:transparent!important;transform:none;flex:none}
+#apps button img{pointer-events:none;transition:none;transform:var(--wave,none)!important;transform-origin:center}
+#apps button::before{bottom:calc(100% + 37px);font-weight:500;transition:opacity .14s .13s,transform .18s .13s}
+body.top #apps button::before{top:calc(100% + 37px)}
+#apps button:hover{z-index:3}
+#apps button.running::after{content:"";width:4px;height:4px;position:absolute;bottom:0;border-radius:3px;background:var(--text)}
+#apps button.active::after{height:3px;width:14px;background:var(--a);bottom:0}
+#apps button.drop{box-shadow:inset 2px 0 var(--a)}
+#apps .sep{height:23px;margin:0 7px}
+body.noTips #apps button:before{display:none}
+#tray{padding:0 10px;gap:0;flex:none;white-space:nowrap}
+#tray button{border-radius:14px;height:calc(100% - 16px);padding:0 8px;font-size:13px;gap:8px}
+#tray button:hover,.line:hover,.grid button:hover,.desks button:hover,.windows button:hover{background:var(--btn)}
+#tray svg{width:17px;height:17px}#tray .power{width:22px}
+#tray #smalltime{font-size:14px;flex-direction:column;gap:1px;line-height:1.15;font-weight:500}
+#smalltime small{font-size:11px;opacity:.85}
+#tray #language{font-size:11px;font-weight:600}
+#tray .sep{height:23px;opacity:.18;margin:0 3px}
+#bar #desktop{width:var(--height);flex:none}
+#bar #desktop:hover{box-shadow:inset 0 0 0 1.5px var(--edge),inset 0 0 24px #fff2}
+#bar #desktop svg{width:21px;height:21px}
+#bar #hello{font-size:13px}
+#apps .system img{width:calc(var(--size)*.83);height:calc(var(--size)*.83)}
+body[data-theme="2"] #apps .system img{filter:brightness(.25)}
+#bar .side{padding:0 17px}
+body.top #tray #caret svg{transform:rotate(180deg)}
+#pop{overscroll-behavior:contain;scrollbar-width:thin;overflow-wrap:anywhere}
+#pop[data-panel="view"]{width:min(542px,calc(100vw - 24px))}
+#pop[data-panel="context"],#pop[data-panel="lang"]{width:min(287px,calc(100vw - 24px))}
+.head h2{flex:1}.head{gap:6px}
+.line{padding:9px 10px;border-radius:12px;display:flex;text-align:left;justify-content:space-between;width:100%}
+.line img{width:24px}.line span{flex:1}kbd{font:12px "Segoe UI",sans-serif;color:var(--faint)}
+.windows,.desks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.windows button,.desks button{background:var(--btn);display:flex;flex-direction:column;overflow:hidden;gap:8px;border-radius:15px;padding:14px 7px;font-size:13px}
+.windows img{width:32px}
+.windows small{color:var(--faint);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desks{grid-template-columns:repeat(auto-fit,minmax(91px,1fr))}
+.desks button{font-size:12px;line-height:1.1;padding:7px}
+.desks i{display:block;width:100%;height:64px;background-size:cover;border-radius:9px;background-position:center;box-shadow:inset 0 0 0 1px var(--edge)}
+.desks [aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--a)}
+.desks button.newDesk{font-size:23px;color:var(--faint);min-height:65px}
+#pop .glassCard{padding:13px;border-radius:17px;background:var(--btn);margin:10px 0}
+#pop .glassCard p{margin:4px 0 0;font-size:13px;color:var(--faint)}
+#pop .link{color:var(--a);font-size:13px}
+#pop .hint{font-size:12px;color:var(--faint);margin:14px 0 0;text-align:center}
+#bar .side:first-child{flex:none}
+#pop button:focus-visible,#bar button:focus-visible{outline-offset:-2px}
+body.noTools #apps .system,body.noStatus #tray .extra{display:none!important}
+@media(max-width:1190px){#bar .greet{display:none}#bar>.side:first-child{width:var(--height)}#tray button{padding:0 6px}#bar .side{padding:0 8px}}
+@media(max-width:1060px){#bar #desktop,#apps [data-open="widgets"]{display:none}#bar{gap:8px}#apps button{width:calc(var(--size) + 13px)}}
+@media(max-width:963px){#bar>.side:first-child,#tray #language,#tray .power{display:none}#bar{gap:8px}#apps button{width:calc(var(--size) + 12px)}}
+@media(max-width:820px){#tray #caret,#tray #bell,#tray .sep,#tray #smalltime, #apps [data-open="view"]{display:none}#tray{padding:0 7px}#apps button:before{display:none}}
+@media(max-width:695px){#bar{gap:6px}#bar #apps{padding:0 6px}#apps button{width:calc(var(--size) + 10px)}#apps [data-open="search"],#tray #quick svg:nth-child(2){display:none}#bar #tray{padding:0 5px}#apps .sep{margin:0 3px;height:15px}#pop{padding:16px}#bar #quick{padding:0 8px}}
+@media(max-width:484px){#apps button[data-open="calendar"]{display:none}#bar #apps button{width:calc(var(--size) + 9px)}}
+@media(max-width:350px){#bar #tray{display:none}#bar #apps button{width:calc(var(--size) + 6px)}}
+@media(max-width:284px){#bar #apps button[data-open="wall"],#bar #apps button[data-open="daily"]{display:none}}
+@media(max-height:500px){#bar{--height:46px;--gap:10px}}
+
+#pop[data-panel=prefs]{width:min(506px,calc(100vw - 24px));padding:20px}
+#pop[data-panel=prefs] .cells button{min-height:38px;font-size:12px}
+.prefList{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px auto}
+.prefList .switch{background:var(--btn);border-radius:15px;min-height:48px;padding:11px 12px;font-size:13px;text-align:left}
+.prefList .switch:after{flex:none;width:36px}
+.prefList .switch:hover{box-shadow:inset 0 0 0 1px var(--edge)}
+#pop .prefHelp{min-height:37px;line-height:1.55;font-size:12px;color:var(--faint);margin:12px 0 0}
+#pop .linkRow{justify-content:space-between;font-size:13px;font-weight:600;color:var(--a);width:100%;margin-top:14px}
+#pop .head h2{margin-right:auto}
+#pop .tune{background:var(--btn);border-radius:14px;width:100%;justify-content:space-between;padding:13px 14px;font-weight:600;font-size:14px;margin-bottom:12px}
+#pop .tune span{color:var(--a)}
+#bar .side:first-child span[hidden],#tray svg[hidden],#tray span[hidden],#tray small[hidden]{display:none!important}
+#volNotice{position:fixed;bottom:calc(var(--height) + var(--gap) + 22px);left:50%;transform:translateX(-50%);z-index:9;border-radius:23px;color:white;min-width:168px;background:#111826ee;padding:13px 22px;box-shadow:0 8px 50px #0003;font-size:14px;text-align:center;pointer-events:none}
+.top #volNotice{bottom:auto;top:calc(var(--height) + var(--gap) + 22px)}
+#volNotice i{height:3px;display:block;background:#fff3;border-radius:4px;margin-top:8px;overflow:hidden}
+#volNotice b{display:block;height:100%;background:#c8dafe}
+#apps button:hover:before{transition-delay:var(--wait,.31s)}
+#apps button:not(:hover):before{transition-delay:0s}
+body.off *,body.off *::before,body.off *::after{animation:none!important;transition:none!important}
+body.off #apps button img{transform:none!important}
+body.off #bar>.side:hover,body.off #tools button:hover,body.noRise #bar>.side:hover{transform:none}
+body.push #apps button:active img{transform:var(--wave,translateY(0)) scale(.87)!important}
+body.lit #apps button:active{background:radial-gradient(circle,#ffffff4a,transparent 74%)!important}
+@media(max-width:480px){.prefList{grid-template-columns:1fr}.prefList .switch{min-height:41px}#pop[data-panel=prefs] .cells button{padding:7px 3px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){*::before,*::after{transition:none!important;animation:none!important}#bar>.side:hover,#tools button:hover{transform:none!important}}
+#bar{transition:translate .29s cubic-bezier(.16,.8,.18,1),opacity .2s}
+#bar[data-align="1"]{justify-content:flex-start;padding-inline:10px}
+#bar[data-align="2"]{justify-content:flex-end;padding-inline:10px}
+#bar.tucked{translate:0 calc(100% + 70px);opacity:0}
+body.top #bar.tucked{translate:0 calc(-100% - 70px)}
+#pop:not([hidden]){animation:none;touch-action:pan-y;transform-origin:50% 50%}
+#pop[data-panel="start"],#pop[data-panel="search"]{width:min(574px,calc(100vw - 24px));padding:23px}
+#pop[data-panel="view"]{width:min(784px,calc(100vw - 24px));bottom:50%;transform:translate(-50%,50%);top:auto;transform-origin:50% 50%;max-height:calc(100dvh - 204px)}
+#pop .head{margin-bottom:16px}
+#pop .head h2{font-size:21px;letter-spacing:-.6px}
+#pop .head #goBack{font-size:20px;margin-right:5px}
+.lookup{display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--btn);border:1px solid var(--edge);border-radius:17px}
+.lookup:focus-within{border-color:var(--a);box-shadow:0 3px 18px #495b9b19}
+.lookup img{width:18px;opacity:.9}
+#pop .lookup input{border:0;background:none;box-shadow:none;outline:0;width:100%;padding:13px 0;font-size:15px}
+#pop .appLine{margin:18px 3px 11px;color:var(--faint);font-size:13px}
+.appLine img{width:28px}
+#pop .launcher{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.launcher button{min-width:0;min-height:87px;padding:10px 2px;font-size:12px}
+.launcher img,.mosaic{width:41px;height:41px;filter:drop-shadow(0 4px 7px #05071922)}
+.launcher span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.launcher .picked,.launcher button:hover{background:var(--btn);box-shadow:inset 0 0 0 1px var(--edge)}
+.mosaic{display:grid;grid-template-columns:repeat(2,15px);grid-auto-rows:15px;gap:2px;border-radius:13px;background:#a3c8fa40;border:1px solid var(--edge);padding:4px}
+.mosaic img{height:15px;width:15px}
+.shortcut,.folderBox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.folderBox{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shortcut button,.folderBox button{background:var(--btn);padding:13px 6px;font-size:13px;border-radius:14px}
+.folderBox [aria-pressed=true],.shortcut button:hover,.folderBox button:hover{box-shadow:inset 0 0 0 1px var(--a)}
+.shortcut img{width:18px}
+.winTile{position:relative;min-width:0}
+#pop .windows .shot{display:flex;align-items:center;padding:6px 6px 11px;flex-direction:column;gap:9px;width:100%;color:var(--text);font-size:12px;transition:box-shadow .16s, transform .2s var(--ease)}
+.shot[aria-current=true]{box-shadow:inset 0 0 0 2px var(--a)}
+.shot:hover{transform:translateY(-3px)}
+.scenery{height:113px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;background:linear-gradient(135deg,#344675,#212331);width:100%;border-radius:11px;font-style:normal}
+.scenery[data-color=timer]{background:linear-gradient(135deg,#94483b,#411e3d)}
+.scenery[data-color=note]{background:linear-gradient(135deg,#845e37,#492a22)}
+.scenery[data-color=daily]{background:linear-gradient(135deg,#136068,#242841)}
+#pop .scenery small{width:100%;color:#fff;font-size:12px;padding:0 10px}
+.windows .exit{background:#100e22a8;position:absolute;top:11px;right:11px;color:white;width:24px;height:24px;font-size:18px;line-height:1;padding:0;display:grid;place-items:center}
+.windows .exit:hover{background:#bc2c49}
+body[data-theme="2"] .lookup img,body[data-theme="2"] .shortcut img{filter:brightness(.36)}
+body.off #bar,body.off .shot{transition:none!important}
+@media(max-width:1240px){#apps [data-open=downloads]{display:none}}
+@media(max-width:700px){#pop .launcher{grid-template-columns:repeat(3,minmax(0,1fr))}#pop .windows{grid-template-columns:repeat(2,minmax(0,1fr))}.shortcut button{flex-direction:column;font-size:11px}.scenery{height:83px}#bar[data-align]{padding:0;justify-content:center}}
+@media(max-height:490px){#pop[data-panel="view"]{max-height:calc(100dvh - 120px)}}
+
+</style></head>
+<body class="zoom">
+<div id="bg"></div><div id="shade"></div>
+<header><button id="brand" data-open="about"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iYSIgeDI9Ii44MyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmZmZmYiLz48c3RvcCBvZmZzZXQ9Ii41NiIgc3RvcC1jb2xvcj0iIzhiZDZmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzY4NzlmZiIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDI9Ii41MyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM0MjMxYmIiLz48c3RvcCBvZmZzZXQ9Ii42MSIgc3RvcC1jb2xvcj0iI2FkOWVmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZDFmMiIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iYyIgeDE9IjAiIHkxPSIuNSIgeDI9IjEiIHkyPSIuMiI+PHN0b3Agc3RvcC1jb2xvcj0iIzliYjRmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIvPjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPHBhdGggZD0iTTU1IDExUTYzIDQgNzIgMTFMMTA3IDM2UTExNiA0MyAxMDkgNTRMNzYgMTA4UTY1IDEyNiA1NCAxMDlMMTcgNTRRMTAgNDMgMjAgMzVaIiBmaWxsPSJ1cmwoI2IpIi8+CjxwYXRoIGQ9Ik01NSAxMVE2NCA0IDczIDEyTDEwMyAzMyA2NiA0OCA0OCA5OSAxNyA1NFExMCA0MyAyMCAzNVoiIGZpbGw9InVybCgjYSkiLz4KPHBhdGggZD0iTTY0IDggMTAzIDMzIDY2IDQ4IDE1IDQ0WiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjM3Ii8+CjxwYXRoIGQ9Ik0xNSA0NCA2NiA0OCA0OCA5OVoiIGZpbGw9IiMzNDc2ZmYiIG9wYWNpdHk9Ii42MSIvPgo8cGF0aCBkPSJNNjYgNDggMTEwIDM5IDc2IDEwOFE2NiAxMjUgNTQgMTA5TDQ4IDk5WiIgZmlsbD0idXJsKCNjKSIgb3BhY2l0eT0iLjUxIi8+CjxwYXRoIGQ9Ik00OCA5OSA2NiA0OCAxMDMgMzMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBvcGFjaXR5PSIuNzQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K">Lưu Ly <span>3.0 &nbsp; · &nbsp; Xem trước</span></button><div id="tools"><button data-open="prefs" title="Thanh tác vụ" aria-label="Thanh tác vụ"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.55"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M2 14h20M9 16.4h6" stroke-linecap="round"/></svg></button><button data-open="settings" aria-label="Cá nhân hóa" title="Cá nhân hóa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h7m5 0h4M4 17h3m5 0h8"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg></button><button id="full" aria-label="Toàn màn hình" title="Toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div></header>
+<div id="timebox" title="Kéo đồng hồ để di chuyển"><div id="date"></div><div id="now"></div>
+<div id="focus" class="glass"><button id="toggle"></button><i></i><button id="elapsed" data-open="timer" title="Đặt hẹn giờ"></button></div></div>
+<div id="pop" class="glass" hidden role="dialog" aria-label="Bảng điều khiển"></div>
+<div id="volNotice" hidden role="status"></div><div id="bar"><button class="glass side" data-open="daily" aria-label="Hôm nay"><i id="dot"></i><span class="greet" id="hello"></span></button><div class="glass" id="apps"></div>
+<div class="glass" id="tray"><button id="caret" data-open="tray" class="extra" title="Khay hệ thống" aria-label="Khay hệ thống"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 15l7-7 7 7"/></svg></button><button id="language" class="extra" data-open="lang" title="Ngôn ngữ bàn phím">VI</button><button id="quick" title="Cài đặt nhanh" aria-label="Cài đặt nhanh" data-open="quick"><span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M2 8q10-9 20 0M5.5 12q6.5-6 13 0M9 16q3-3 6 0"/><circle cx="12" cy="19.3" r="1" fill="currentColor"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><svg viewBox="0 0 28 24" class="power" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="6" width="22" height="12" rx="3"/><rect x="4" y="8.5" width="15" height="7" rx="1" fill="currentColor" stroke="none"/><path d="M26 10v4"/></svg></span></button><i class="sep"></i><button id="smalltime" data-open="calendar" title="Lịch"><span id="trayTime"></span><small id="trayDate"></small></button><button id="bell" data-open="bell" class="extra" title="Thông báo và lịch" aria-label="Thông báo và lịch"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M5 16c2-2 1-3 1-7a6 6 0 0112 0c0 4-1 5 1 7l1 1H4l1-1zM10 20q2 2 4 0"/></svg></button></div><button id="desktop" class="glass" title="Hiện màn hình nền" aria-label="Hiện màn hình nền"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M12 17v3m-4 0h8"/></svg></button></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], el=document.body,pop=$('#pop'),box=$('#timebox');
+const names={start:'Bắt đầu',wall:'Hình nền',daily:'Hôm nay',timer:'Tập trung',note:'Ghi chú',calendar:'Lịch',settings:'Cá nhân hóa',quick:'Cài đặt nhanh',about:'Lưu Ly Desktop'};
+const icons={
+start:['#6ce3ff','#006bff','<path d="M4 4h26v26H4zm30 0h26v26H34zM4 34h26v26H4zm30 0h26v26H34z" fill="url(#g)"/>'],
+wall:['#ffe992','#ffae11','<path d="M2 15q0-5 5-5h16q3 0 7 6h26q5 0 5 6v29q0 5-5 5H7q-5 0-5-5z" fill="#f39e13"/><rect x="6" y="19" width="51" height="20" rx="4" fill="#fff5c6"/><path d="M2 23h25l6 4h29v23q0 7-7 7H9q-7 0-7-7z" fill="url(#g)"/><path fill="#1888ed" d="M13 47h38v7q0 6-7 6H20q-7 0-7-6z"/><path fill="#56caff" d="M13 47h38v5H13z"/>'],
+daily:['#b7bfff','#5044e6','<rect x="4" y="5" width="56" height="54" rx="15" fill="url(#g)"/><path d="M15 34l10 10 24-25" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+timer:['#fff','#bcccef','<circle cx="32" cy="32" r="29" fill="#5070ab"/><circle cx="32" cy="32" r="26" fill="url(#g)"/><circle cx="32" cy="32" r="21" stroke="#7f90ad" stroke-dasharray="1 10" fill="none" stroke-width="3"/><path d="M32 15v17l12 8" stroke="#142047" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M32 32 19 19" stroke="#ff573f" stroke-width="2"/><circle cx="32" cy="32" r="3" fill="#ee522d"/>'],
+note:['#63ebff','#158af5','<rect x="8" y="7" width="48" height="53" rx="7" fill="url(#g)"/><rect x="13" y="14" width="38" height="41" rx="3" fill="#edfcff"/><path d="M18 22h28m-28 8h28m-28 8h28m-28 8h19" stroke="#71aadc" stroke-width="2.3" stroke-linecap="round"/><path d="M18 4v7m9-7v7m10-7v7m9-7v7" stroke="#36466d" stroke-width="3.6" stroke-linecap="round"/>'],
+calendar:['#fff','#d2e6ff','<rect x="5" y="6" width="54" height="53" rx="11" fill="url(#g)"/><path d="M5 22v-6Q5 5 16 5h32q11 0 11 11v6z" fill="#ff634d"/><text x="32" y="50" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="28" fill="#273653">'+new Date().getDate()+'</text>'],
+settings:['#ecf3ff','#74849c','<path d="M25 3h14l2 7 5 2 7-3 7 12-5 6v8l5 6-7 13-8-3-5 3-2 7H25l-2-7-5-3-8 3-7-13 5-6v-8l-5-6 7-12 7 3 6-2z" fill="url(#g)"/><circle cx="32" cy="32" r="15" fill="#435877"/><circle cx="32" cy="32" r="11" fill="#49b8ff"/><circle cx="32" cy="32" r="7" fill="#287cea"/>']};
+function icon(k){const [a,b,shapes]=icons[k];return '<img alt="" src="data:image/svg+xml;charset=utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs>'+shapes+'</svg>')+'">'}
+
+const escapeText=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('luuly1.'+k))??d}catch{return d}},save=(k,d)=>{try{localStorage.setItem('luuly1.'+k,JSON.stringify(d));return true}catch{return false}};
+let o={align:0,autohide:false,theme:0,top:0,size:1,zoom:true,show:true,dim:0,mins:25,...read('prefs',{})}, tasks=read('tasks',[]),note=read('note',''),anchor=null,menu='',month=new Date(),remaining=o.mins*60,end=0,drag=null;
+function saveSettings(){
+ el.dataset.theme=o.theme;el.classList.toggle('top',!!o.top);el.classList.toggle('zoom',!!o.zoom&&o.theme!=3);box.hidden=!o.show;
+ el.style.setProperty('--fade',o.dim/100);el.style.setProperty('--size','clamp(22px, min('+(5.7+o.size*.9)+'vw, '+(29+o.size*6)+'px), 49px)');el.classList.toggle('noTips',!o.labels);el.classList.toggle('noTools',!o.tools);el.classList.toggle('noStatus',!o.status);
+ $('#language').textContent=o.lang==='EN'?'EN':'VI';syncPrefs();save('prefs',o);runLens();
+}
+function center(){box.style.left=box.style.top=box.style.transform=''}
+function fmt(t){return String(t).padStart(2,'0')}
+function update(){
+ const d=new Date(),h=d.getHours(),time=fmt(h)+':'+fmt(d.getMinutes());
+ if($('#now').textContent!==time){
+  $('#now').textContent=$('#trayTime').textContent=time;$('#trayDate').textContent=fmt(d.getDate())+'/'+fmt(d.getMonth()+1);$('#date').textContent=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][d.getDay()]+'   ·   '+d.getDate()+' tháng '+(d.getMonth()+1);
+  $('#hello').textContent=(h<5?'Ngủ ngon':h<12?'Chào buổi sáng':h<18?'Chào buổi chiều':h<23?'Chào buổi tối':'Ngủ ngon')+', bạn';
+ }
+ if(end){remaining=Math.max(0,Math.ceil((end-Date.now())/1000));if(!remaining){end=0;show('timer',null,true)}}
+ const t=fmt(Math.floor(remaining/60))+':'+fmt(remaining%60);
+ const text=end?'Tạm dừng':!remaining?'Xong rồi':'Tập trung';
+ if($('#toggle').textContent!==text)$('#toggle').innerHTML='<svg viewBox="0 0 20 20" fill="currentColor"><path d="'+(end?'M4 3h4v14H4zM12 3h4v14h-4z':'M5 3Q5 1 7 2L18 9Q20 10 18 11L7 18Q5 19 5 17Z')+'"/></svg>'+text;
+ if($('#elapsed').textContent!==t)$('#elapsed').textContent=t;if($('.timerbig')&&$('.timerbig').textContent!==t)$('.timerbig').textContent=t;
+}
+function startPause(){if(end){remaining=Math.max(0,Math.ceil((end-Date.now())/1000));end=0}else{if(!remaining)remaining=o.mins*60;end=Date.now()+remaining*1000}update();if(menu==='timer')render()}
+const tiles=['Pha lê','Hắc ngọc','Sương mai','Tĩnh lặng'],shades=['#94baff','#101621','#f7d9ea','#b79eea'];
+function choices(field,items){return '<div class="cells">'+items.map((a,i)=>'<button class="'+(o[field]===i?'active2':'')+'" data-key="'+field+'" data-val="'+i+'">'+a+'</button>').join('')+'</div>'}
+function toggle(k,text){return '<button class="switch" data-bool="'+k+'" aria-pressed="'+!!o[k]+'">'+text+'</button>'}
+function monthView(){
+ const yr=month.getFullYear(),mo=month.getMonth(),first=(new Date(yr,mo,1).getDay()+6)%7,n=new Date(yr,mo+1,0).getDate();
+ let days=['T2','T3','T4','T5','T6','T7','CN'].map(t=>'<b>'+t+'</b>').join('')+'<i></i>'.repeat(first);
+ for(let i=1;i<=n;i++)days+='<i class="'+(new Date(yr,mo,i).toDateString()===new Date().toDateString()?'today':'')+'">'+i+'</i>';
+ return '<div class="row"><button class="round" id="prev" aria-label="Tháng trước">‹</button><button id="today">Tháng '+(mo+1)+' năm '+yr+'</button><button class="round" id="next" aria-label="Tháng sau">›</button></div><div id="calendar">'+days+'</div>'
+}
+function content(){
+ switch(menu){
+ case 'assign':return assignPanel();
+ case 'downloads':return '<div class="glassCard"><b>Alpenglow.png</b><p>Hình nền núi tuyết · 1672 × 941</p><a class="big" id="dw" download="Alpenglow.png" target="_blank" rel="noopener">Tải hình nền</a></div>'+(note?'<button class="line" id="saveNote">Lưu Ghi-chú.txt</button>':'')+'<div class="hint">Trên Windows, nút này mở thư mục Tải xuống.</div>';
+ case 'prefs':return prefsPanel();
+ case 'settings':return '<button class="tune" data-open="prefs">Thanh tác vụ và hiệu ứng <span>→</span></button><div class="tiles">'+tiles.map((t,i)=>'<button data-key="theme" data-val="'+i+'" aria-pressed="'+(i===o.theme)+'"><i style="background:'+shades[i]+'"></i>'+t+'</button>').join('')+'</div><div class="label">Kích thước biểu tượng</div>'+choices('size',['Nhỏ','Vừa','Lớn'])+'<div class="label">Vị trí dock</div>'+choices('top',['Dưới','Trên'])+'<div class="label">Neo dock</div>'+choices('align',['Giữa','Trái','Phải'])+toggle('autohide','Tự ẩn, rê cạnh để mở')+'<hr>'+(o.theme===3?'<p class="sub">Tĩnh lặng đã tắt hiệu ứng phóng to.</p>':toggle('zoom','Phóng to khi rê chuột'))+(o.zoom&&o.theme!==3?toggle('lens','Phóng lớn kiểu Dock'):'')+toggle('show','Hiện đồng hồ')+'<hr><button id="center">Đưa đồng hồ về giữa</button>';
+ case 'quick':return '<p class="sub">Các tùy chọn chỉ thay đổi bản xem trước.</p>'+toggle('show','Đồng hồ')+toggle('top','Đưa dock lên trên')+'<div class="label">Làm tối hình nền</div><input type="range" id="dim" aria-label="Độ tối" value="'+o.dim+'" min="0" max="65"><hr><button data-open="settings" class="big">Cá nhân hóa</button>';
+ case 'start':case 'search':return searchPane(menu==='search');
+ case 'wall':return '<img alt="Núi tuyết lúc bình minh" id="shot"><div class="row"><span>Alpenglow</span><small>1672 × 941 · PNG</small></div><hr><a id="photo" class="big" download="Alpenglow.png" target="_blank" rel="noopener">Tải hình nền</a>';
+ case 'calendar':return monthView();
+ case 'timer':return '<div class="timerbig"></div><div class="cells">'+[15,25,50].map(m=>'<button data-min="'+m+'" class="'+(m===o.mins?'active2':'')+'">'+m+' phút</button>').join('')+'</div><hr><div class="row"><button class="big" id="timerOn">'+(end?'Tạm dừng':remaining?'Bắt đầu':'Bắt đầu lại')+'</button><button class="big" id="reset">Đặt lại</button></div>';
+ case 'note':return '<p class="sub" id="noteState">Ghi chú lưu trong trình duyệt trên máy này.</p><textarea rows="7" maxlength="20000" spellcheck="false" placeholder="Viết điều bạn muốn nhớ…">'+escapeText(note)+'</textarea>';
+ case 'daily':return '<div class="row"><button data-open="calendar">'+$('#date').textContent+'</button><button data-open="timer" class="round" title="Tập trung">◷</button></div><hr><div class="row"><b>Việc cần làm</b><span>'+tasks.filter(t=>t.done).length+' / '+tasks.length+'</span></div>'+tasks.map((t,i)=>'<label class="todo"><input type="checkbox" data-done="'+i+'" '+(t.done?'checked':'')+'><span>'+escapeText(t.text)+'</span><button data-del="'+i+'" aria-label="Xóa">×</button></label>').join('')+'<form class="row" style="margin-top:12px" id="new"><input placeholder="Thêm một việc…" maxlength="160" required><button class="round" aria-label="Thêm việc" style="flex:none">+</button></form>';
+ case 'about':return '<p>Bản xem trước mô phỏng dock trong trình duyệt. Các nút hệ thống không điều khiển máy tính.</p><p class="sub">Lướt chuột qua các biểu tượng. Kéo để sắp xếp, nhấp phải để ghim hoặc bỏ ghim. Thử thu nhỏ một tiện ích rồi mở Chế độ xem tác vụ.</p><p class="sub">Để dùng với ứng dụng thật trên Windows 11 x64, giải nén cả gói, mở LuuLy.exe và chọn Chạy thử.</p><button class="big" data-open="settings">Cá nhân hóa</button>';
+ default:return extraPanels()
+ }
+}
+function position(){
+ if(pop.hidden)return;const w=pop.offsetWidth/2,rect=anchor?.isConnected&&anchor.closest('#bar')?anchor.getBoundingClientRect():null;
+ let mid=rect?rect.left+rect.width/2:innerWidth/2;
+ if(menu==='view')mid=innerWidth/2;
+ if(menu==='settings'&&innerWidth>=950)mid=innerWidth-w-28;
+ pop.style.left=Math.min(innerWidth-w-12,Math.max(w+12,mid))+'px'
+}
+function render(){
+ const scroll=pop.dataset.panel===menu?pop.scrollTop:0;pop.dataset.panel=menu;
+ pop.innerHTML='<div class="head"><h2>'+names[menu]+'</h2>'+(apps.includes(menu)?'<button id="minimize" aria-label="Thu nhỏ">−</button>':'')+'<button aria-label="Đóng" id="close">✕</button></div>'+content();
+ if(menu==='wall')$('#shot').src=$('#photo').href=getComputedStyle($('#bg')).backgroundImage.slice(5,-2);
+ if(menu==='timer'||menu==='widgets')update();
+ if(menu==='start'||menu==='search'){filterGrid('');$('#find').focus()}
+ if(menu==='downloads')$('#dw').href=getComputedStyle($('#bg')).backgroundImage.slice(5,-2);
+ if(prior.length||folder>=0||menu==='assign'||menu==='search')$('.head').insertAdjacentHTML('afterbegin','<button id="goBack" aria-label="Quay lại">‹</button>');
+ if(menu==='start'&&folder>=0) $('.head h2').textContent=groups[folder];
+ if(menu==='view'){
+   const bg=getComputedStyle($('#bg')).backgroundImage;
+   $$('.desks i').forEach((i,n)=>{i.style.backgroundImage=bg;i.style.filter='hue-rotate('+n*34+'deg)'});
+ }
+ if(menu==='note')$('textarea').focus();
+ if(menu==='daily')$('#new').onsubmit=e=>{e.preventDefault();const text=$('#new input').value.trim();if(text){tasks.push({text,done:false});save('tasks',tasks);render();$('#new input').focus()}};
+ pop.scrollTop=scroll;position()
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,a');if(!b){if(!pop.contains(e.target))dismiss();return}
+ const d=b.dataset;
+ if(newAction(b)||action(b))return;
+ if(d.open){show(d.open,b);return}
+ if(d.key){o[d.key]=+d.val;if(d.key==='top')center();saveSettings();render();return}
+ if(d.bool){if(!prefGroups.flat().some(p=>p[0]===d.bool)&&!['top','show','zoom'].includes(d.bool))return;o[d.bool]=d.bool==='top'?+!o.top:!o[d.bool];if(d.bool==='top')center();saveSettings();render();return}
+ if(d.min){o.mins=+d.min;saveSettings();end=0;remaining=o.mins*60;render();return}
+ if(d.del!==undefined){e.preventDefault();tasks.splice(+d.del,1);save('tasks',tasks);render();return}
+ switch(b.id){
+ case 'close':hide();break;
+ case 'toggle':case 'timerOn':startPause();break;
+ case 'center':center();o.show=true;saveSettings();render();break;
+ case 'reset':end=0;remaining=o.mins*60;render();break;
+ case 'full':hide();(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>show('about'));break;
+ case 'prev':case 'next':month=new Date(month.getFullYear(),month.getMonth()+(b.id==='prev'?-1:1),1);render();break;
+ case 'today':month=new Date();render();break
+ }
+});
+document.addEventListener('input',e=>{
+ let a=e.target;
+ if(a.matches('textarea')){note=a.value;$('#noteState').textContent=save('note',note)?'Đã lưu trên trình duyệt này.':'Chưa lưu được. Hãy sao chép trước khi đóng.'}
+ if(a.id==='dim'){o.dim=+a.value;saveSettings()}
+ if(a.id==='find')filterGrid(a.value);
+ if(a.dataset.done!==undefined){tasks[+a.dataset.done].done=a.checked;save('tasks',tasks);render()}
+});
+box.onpointerdown=e=>{if(e.target.closest('button')||e.button!==0)return;let r=box.getBoundingClientRect();drag=[e.clientX-r.x,e.clientY-r.y];box.setPointerCapture(e.pointerId);box.classList.add('drag')};
+box.onpointermove=e=>{if(!drag)return;box.style.transform='none';box.style.left=Math.max(0,Math.min(innerWidth-box.offsetWidth,e.clientX-drag[0]))+'px';box.style.top=Math.max(o.top?92:0,Math.min(innerHeight-box.offsetHeight-(o.top?0:90),e.clientY-drag[1]))+'px'};
+box.onlostpointercapture=()=>{drag=null;box.classList.remove('drag')};
+window.onresize=()=>{center();measure();position()};
+// This preview never issues Windows shortcuts. It uses browser-local data.
+const dock=$('#apps'), apps=Object.keys(icons).slice(1), reduced=matchMedia('(prefers-reduced-motion:reduce)');
+Object.assign(names,{start:'Start',search:'Tìm kiếm',view:'Chế độ xem tác vụ',widgets:'Tiện ích',tray:'Khay hệ thống',lang:'Bàn phím',bell:'Thông báo và lịch',tools:'Công cụ Windows',context:'Ứng dụng',about:'Lưu Ly Desktop 3.0'});
+Object.assign(icons,{
+ search:['#fff','#d3e6fc','<g fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round"><circle cx="27" cy="27" r="18"/><path d="M40 40L57 57"/></g>'],
+ view:['#fcfdff','#d4e6fd','<rect x="4" y="9" width="43" height="34" rx="6" fill="none" stroke="#fff" stroke-width="4.4"/><rect x="18" y="23" width="44" height="33" rx="6" fill="#65749a"/><rect x="23" y="28" width="34" height="23" rx="3" fill="url(#g)"/>'],
+ widgets:['#fff','#b9d8ff','<path d="M6 16q0-9 9-9h34q9 0 9 9v32q0 9-9 9H15q-9 0-9-9z" fill="none" stroke="#f4f8ff" stroke-width="4.4"/><path d="M32 8v48M32 30h24" fill="none" stroke="#edf5ff" stroke-width="4.4"/><rect x="12" y="13" width="14" height="38" rx="3" fill="url(#g)"/>']
+});
+const systems=['search','view','widgets','downloads'],shortcuts={search:'Win + S',view:'Win + Tab',widgets:'Win + W',quick:'Win + A',bell:'Win + N',lang:'Win + Space',tray:'Win + B'};
+Object.entries({lens:true,labels:true,tools:true,status:true,lang:'VI'}).forEach(([k,v])=>{if(o[k]===undefined)o[k]=v});
+const saved=read('pins',apps);
+let pins=Array.isArray(saved)?[...new Set(saved.filter(k=>apps.includes(k)))]:[...apps];
+let desks=[new Set()],desk=0,selected='',moving='',restore='',mini;
+function mark(){
+ for(const b of dock.querySelectorAll('button')){
+  const k=b.dataset.open;
+  b.classList.toggle('active',k===menu);b.classList.toggle('running',desks[desk].has(k));b.setAttribute('aria-expanded',String(k===menu))
+ }
+ $('#desktop').title=menu?'Hiện màn hình nền':restore?'Khôi phục cửa sổ':'Màn hình '+(desk+1)
+}
+function dockButton(k){return $('#apps [data-open="'+k+'"]')}
+function redraw(){
+ const app=k=>'<button '+(apps.includes(k)?'draggable="true" ':'')+'class="'+(systems.includes(k)?'system':'')+'" data-open="'+k+'" aria-label="'+names[k]+'">'+icon(k)+'</button>';
+ const visible=[...new Set([...pins,...desks[desk]])];
+ dock.innerHTML=['start',...systems].map(app).join('')+(visible.length?'<i class="sep"></i>':'')+visible.map(app).join('');
+ mark();syncPrefs();measure()
+}
+function line(k,label=names[k]){return '<button class="line" data-open="'+k+'">'+label+'<kbd>'+(shortcuts[k]||'')+'</kbd></button>'}
+function grid(list){return '<div class="grid">'+list.map(k=>'<button data-open="'+k+'">'+icon(k)+names[k]+'</button>').join('')+'</div>'}
+function extraPanels(){
+ const pending=tasks.filter(t=>!t.done);
+ switch(menu){
+ case 'view':return overview();
+ case 'tools':return '<p class="sub">Thử các bảng mô phỏng ở đây. Phím tắt bên phải dùng trên Windows.</p>'+Object.keys(shortcuts).map(k=>line(k)).join('')+'<hr>'+line('settings')+line('about','Giới thiệu');
+ case 'tray':return '<p class="sub">Tiện ích của Lưu Ly trong bản mô phỏng.</p>'+grid(['timer','daily','note'])+'<hr>'+line('quick')+line('settings');
+ case 'widgets':return '<div class="glassCard"><div class="row"><b>Việc hôm nay</b><button class="link" data-open="daily">Mở danh sách</button></div><p>'+escapeText(pending[0]?.text||'Không còn việc nào cần làm.')+'</p></div><div class="glassCard"><div class="row"><b>Tập trung</b><button class="link" data-open="timer">Hẹn giờ</button></div><p class="timerbig"></p></div>'+line('calendar')+line('note');
+ case 'bell':return '<div class="glassCard"><div class="row"><b>'+(pending.length?pending.length+' việc cần làm':'Lưu Ly')+'</b><button class="link" data-open="daily">Hôm nay</button></div><p>'+escapeText(pending[0]?.text||'Không có thông báo mới trong bản xem trước.')+'</p></div>'+monthView();
+ case 'lang':return ['VI','EN'].map((k,i)=>'<button class="line" data-lang="'+k+'">'+(i?'English (US)':'Tiếng Việt')+'<kbd>'+(o.lang===k?'✓':k)+'</kbd></button>').join('')+'<hr><p class="sub">Chỉ đổi chỉ báo bàn phím trong bản xem trước.</p>';
+ case 'context':return '<button class="line" data-open="assign">Xếp vào nhóm…</button>'+'<button class="line" data-open="'+selected+'">'+icon(selected)+'<span>Mở '+names[selected]+'</span></button><hr><button class="line" id="pin">'+(pins.includes(selected)?'Bỏ ghim khỏi dock':'Ghim vào dock')+'</button>'+(desks[desk].has(selected)?'<button class="line" id="killApp">Đóng cửa sổ</button>':'');
+ }
+ return ''
+}
+function hide(){
+ if(mini){mini.onfinish=null;mini.cancel();mini=null;pop.style.animation='';pop.style.transformOrigin='';pop.inert=false}
+ for(const a of pop.getAnimations())a.cancel();menu='';pop.hidden=true;mark();tuckLater()
+}
+function show(k,btn,force=false,dir=0,group=-1){
+ if(!force&&menu===k&&folder<0&&!$('#find')?.value){if(apps.includes(k))foldPanel();else dismiss();return}
+ if(!dir){
+  if(menu&&btn&&pop.contains(btn)&&menu!==k){prior.push(pageState());if(prior.length>12)prior.shift();dir=1}
+  else prior=[];
+  future=[];
+ }
+ if(menu)lastPanel=menu;
+ hide();anchor=btn;menu=k;folder=group;visibleDock();
+ if(apps.includes(k)){
+  restore='';desks[desk].delete(k);desks[desk].add(k);
+  if(!dockButton(k))redraw()
+ }
+ pop.hidden=false;mark();render();slideIn(btn,dir);animateStage(dir||1)
+}
+function foldPanel(){
+ const k=menu,dest=dockButton(k)||anchor;restore=k;
+ if(!o.animations||!apps.includes(k)||reduced.matches||o.theme===3||!dest?.offsetWidth||!pop.animate){hide();return}
+ const r=dest.getBoundingClientRect(), x=r.left+r.width/2-pop.offsetLeft, y=r.top+r.height/2-(pop.offsetTop+pop.offsetHeight/2);
+ const at=(f,sx,sy,a)=>({transform:'translate(-50%,0) translate3d('+(x*f)+'px,'+(y*f)+'px,0) scale('+sx+','+sy+')',opacity:a});
+ menu='';mark();pop.inert=true;pop.style.transformOrigin='50% 50%';pop.style.animation='none';
+ mini=pop.animate([at(0,1,1,1),{...at(.22,.70,.86,.96),offset:.38},{...at(.81,.17,.39,.76),offset:.79},at(1,.06,.05,0)],{duration:[300,224,355][o.theme],easing:'cubic-bezier(.25,.04,.3,1)',fill:'forwards'});
+ mini.onfinish=()=>{if(!menu)hide()}
+}
+function changeDesk(n,stay=false){
+ desk=n;restore='';hide();redraw();const k=[...desks[n]].pop();
+ if(stay)show('view',dockButton('view'));else if(k)show(k,dockButton(k))
+}
+function action(b){
+ if(b.dataset.tab!==undefined){prefTab=Number(b.dataset.tab);render();pop.scrollTop=0;return true}
+ if(b.id==='prefReset'){for(const [k,t,v] of prefGroups.flat())o[k]=v;saveSettings();render();return true}
+ const d=b.dataset;
+ if(d.desk!==undefined){changeDesk(+d.desk);return true}
+ if(d.lang){o.lang=d.lang;saveSettings();hide();return true}
+ switch(b.id){
+ case 'addDesk':desks.push(new Set());changeDesk(desks.length-1,true);return true;
+ case 'removeDesk':if(desks.length>1){
+  const old=desks.splice(desk,1)[0];desk=Math.max(0,desk-1);old.forEach(k=>desks[desk].add(k));changeDesk(desk,true)}return true;
+ case 'desktop':if(menu){if(menu==='context')hide();else foldPanel()}else{const k=restore||[...desks[desk]].pop();if(k)show(k,b)}return true;
+ case 'minimize':foldPanel();return true;
+ case 'killApp':case 'close':{const k=b.id==='killApp'?selected:menu;
+  if(restore===k)restore='';desks[desk].delete(k);dismiss();if(!pins.includes(k)&&apps.includes(k))redraw();return true}
+ case 'pin':if(pins.includes(selected))pins=pins.filter(k=>k!==selected);else pins.push(selected);save('pins',pins);hide();redraw();return true;
+ }
+ return false
+}
+document.addEventListener('contextmenu',e=>{
+ const b=e.target.closest('#bar button,.grid button,.windows button');
+ if(!b)return;e.preventDefault();const k=b.dataset.open;
+ if(apps.includes(k)){selected=k;show('context',b,true)}
+ else show(({view:'view',search:'start',widgets:'daily',quick:'quick',calendar:'bell',bell:'bell'})[k]||'tools',b,true)
+});
+dock.addEventListener('dragstart',e=>{
+ const b=e.target.closest('button');if(!o.reorder||!b||!apps.includes(b.dataset.open)){e.preventDefault();return}
+ moving=b.dataset.open;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',names[moving]);leaveLens()
+});
+dock.addEventListener('dragover',e=>{
+ const b=e.target.closest('button');if(!moving||!b||!apps.includes(b.dataset.open))return;
+ e.preventDefault();$$('#apps .drop').forEach(v=>v.classList.remove('drop'));b.classList.add('drop')
+});
+dock.addEventListener('drop',e=>{
+ if(!moving)return;e.preventDefault();const to=e.target.closest('button')?.dataset.open;
+ if(to!==moving&&to&&apps.includes(to)){
+  const i=pins.indexOf(to);pins=pins.filter(k=>k!==moving);pins.splice(i<0?pins.length:i,0,moving);save('pins',pins)
+ }
+ moving='';redraw()
+});
+document.addEventListener('dragend',()=>{moving='';$$('#apps .drop').forEach(v=>v.classList.remove('drop'))});
+// Retargetable critically damped springs. Integrate elapsed time, not frame count.
+let slots=[],frame=0,prev=0,pointer=-1,hovered=false,launch=null;
+const px={x:0,v:0},power={x:0,v:0};
+function measure(){
+ slots=[...dock.children].filter(b=>b.tagName==='BUTTON'&&b.offsetWidth).map(b=>{const r=b.getBoundingClientRect();return {b,img:b.firstElementChild,c:r.x+r.width/2,w:r.width}})
+}
+function spring(s,t,w,dt){
+ const y=s.x-t,z=s.v+w*y,a=Math.exp(-w*dt);s.x=t+(y+z*dt)*a;s.v=(s.v-w*z*dt)*a;
+ if(Math.abs(s.x-t)<.001&&Math.abs(s.v)<.02){s.x=t;s.v=0}
+}
+function runLens(){if(!frame){prev=performance.now();frame=requestAnimationFrame(stepLens)}}
+function stepLens(now){
+ const dt=Math.max(0,Math.min(.065,(now-prev)/1000));prev=now;frame=0;
+ const motion=o.animations&&o.theme!==3&&!reduced.matches;
+ if(!motion){launch=null;hovered=false;power.x=power.v=0}
+ spring(px,pointer,68,dt);const target=+(hovered&&motion&&o.zoom);
+ spring(power,target,target?35:29,dt);
+ const t=launch?(now-launch.t)/440:1;if(t>=1)launch=null;
+ const hop=t>=1?0:Math.max(0,Math.sin(Math.PI*t*1.44))*Math.pow(1-t,1.1)*24+Math.max(0,-Math.sin(Math.PI*t*1.44))*(1-t)*6;
+ for(const {b,img,c,w} of slots){
+  const d=c-px.x,q=Math.max(0,1-Math.abs(d)/(w*(o.lens?2.28:1.74)));
+  const gain=power.x*q*q*(3-2*q)*(o.lens?.56:.30),dx=gain*d*.46,dy=(o.top?1:-1)*(gain*w*.46+(b===launch?.b?hop:0));
+  if(gain===0&&dy===0){if(img.style.length)img.style.removeProperty('--wave');continue}
+  img.style.setProperty('--wave','translate3d('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px,0) scale('+(1+gain).toFixed(4)+')')
+ }
+ if(launch||power.x!==target||(target&&px.x!==pointer))frame=requestAnimationFrame(stepLens)
+}
+function leaveLens(){hovered=false;runLens()}
+dock.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch'||moving||!o.animations||!o.zoom||o.theme===3||reduced.matches)return;
+ pointer=e.clientX;if(!hovered){measure();px.x=pointer;px.v=0}hovered=true;runLens()
+});
+dock.addEventListener('pointerleave',leaveLens);
+dock.addEventListener('click',e=>{const b=e.target.closest('button');if(o.bounce_icons&&o.animations&&b&&b.dataset.open!==menu&&o.theme!==3&&!reduced.matches){launch={b,t:performance.now()};runLens()}});
+window.addEventListener('blur',leaveLens);
+reduced.addEventListener('change',leaveLens);
+new ResizeObserver(()=>{measure();runLens()}).observe(dock);
+const prefGroups=[[["show_start", "Nút Start", true], ["tools", "Nhóm phím tắt", true], ["show_search", "Tìm kiếm", true], ["show_tasks", "Xem tác vụ", true], ["show_widgets", "Widgets", true], ["show_home", "Lời chào và tiện ích", true], ["show_desktop", "Hiện màn hình nền", true], ["reorder", "Kéo để sắp xếp", true]], [["status", "Phím tắt khay", true], ["show_tray", "Mũi tên khay", true], ["show_language", "Bàn phím", true], ["show_bell", "Thông báo", true], ["show_network", "Mạng", true], ["show_sound", "Âm lượng", true], ["show_battery", "Pin", true], ["show_date", "Ngày", true], ["show_time", "Giờ", true]], [["touchpad", "Chế độ touchpad", false], ["slow_hover", "Chờ lâu hơn khi rê", false], ["wheel_volume", "Cuộn trên loa", true], ["wheel_guard", "Cần Ctrl để chỉnh âm", false], ["scroll_apps", "Cuộn dọc đổi cửa sổ", false], ["horizontal_apps", "Vuốt ngang đổi cửa sổ", true]], [["animations", "Mọi chuyển động", true], ["lens", "Phóng lớn kiểu Dock", true], ["bounce_icons", "Biểu tượng nảy", true], ["hover_lift", "Nâng khi rê", true], ["press_effect", "Nhún khi nhấn", true], ["light_effect", "Ánh sáng khi nhấn", true], ["labels", "Nhãn khi rê chuột", true], ["entry_wave", "Sóng khi hiện dock", true]]];
+names.prefs='Thanh tác vụ';
+prefGroups[0].push(['show_downloads','Tải xuống',true],['autohide','Tự ẩn dock',false]);
+prefGroups[2].push(['navigate','Vuốt ngang và nút Back',true]);
+let prefTab=0,vol=48,lastScroll=null,noticeTimer;
+for(const [k,t,v] of prefGroups.flat())if(typeof o[k]!=='boolean')o[k]=v;
+function prefsPanel(){
+ const titles=['Nút và nhóm','Khay','Chuột và vuốt','Hiệu ứng'];
+ const hints=['Có thể tắt cả nhóm phím tắt và giữ lựa chọn của từng nút. Khi thiếu chỗ, dock tự thu gọn.', 'Phím tắt khay gồm mũi tên, bàn phím và thông báo. Pin và mạng ở đây là dữ liệu mẫu.', 'Cuộn trên loa để thử âm lượng. Mở hai ứng dụng rồi vuốt ngang trên biểu tượng để chuyển bảng. Trên Windows, cử chỉ này chuyển các cửa sổ cùng ứng dụng.', 'Tùy chọn Tĩnh lặng và cài đặt giảm chuyển động của máy được ưu tiên. Sóng xuất hiện khi mở lại trang.'];
+ return '<div class="cells">'+titles.map((t,i)=>'<button data-tab="'+i+'" class="'+(i===prefTab?'active2':'')+'" aria-pressed="'+(i===prefTab)+'">'+t+'</button>').join('')+'</div><div class="prefList">'+prefGroups[prefTab].map(([k,t])=>toggle(k,t)).join('')+'</div><p class="prefHelp">'+hints[prefTab]+'</p><hr><button id="prefReset" class="linkRow">Đặt lại các nút và hiệu ứng <span>↺</span></button><button data-open="settings" class="linkRow">Cá nhân hóa <span>→</span></button>'
+}
+function syncPrefs(){
+ const motion=o.animations&&o.theme!==3&&!reduced.matches;
+ el.classList.toggle('off',!motion);el.classList.toggle('push',motion&&o.press_effect);el.classList.toggle('lit',motion&&o.light_effect);el.classList.toggle('noRise',!o.hover_lift);
+ el.style.setProperty('--wait',(o.slow_hover?660:o.touchpad?455:310)+'ms');
+ const set=(s,v)=>{let node=$(s);if(node)node.toggleAttribute('hidden',!v)};
+ set('#bar>.side',o.show_home);set('#desktop',o.show_desktop);
+ for(const [i,k] of ['start','search','view','widgets','downloads'].entries())set('#apps [data-open="'+k+'"]',o[['show_start','show_search','show_tasks','show_widgets','show_downloads'][i]]&&(!i||o.tools));
+ for(const [i,s] of ['#caret','#language','#bell'].entries())set(s,o.status&&o[['show_tray','show_language','show_bell'][i]]);
+ for(const [i,v] of [o.show_network,o.show_sound,o.show_battery].entries())set('#quick span svg:nth-child('+(i+1)+')',v);
+ set('#smalltime',o.show_time||o.show_date);set('#trayTime',o.show_time);set('#trayDate',o.show_date);
+ $$('#apps [draggable]').forEach(b=>b.draggable=o.reorder);
+ if(!motion||!o.bounce_icons)launch=null;
+ if(!motion||!o.entry_wave)for(const a of dock.getAnimations({subtree:true}))if(a.id==='arrival')a.cancel();
+ if(!o.show_sound||!o.wheel_volume){clearTimeout(noticeTimer);$('#volNotice').hidden=true}
+ if(!motion||!o.zoom) {
+  hovered=false;power.x=power.v=0;
+  for(const b of $$('#apps img'))b.style.removeProperty('--wave');
+ }
+ lastScroll=null;layoutPrefs();applyDock();measure()
+}
+function layoutPrefs(){
+ const visible=b=>b&&!b.hasAttribute('hidden')&&getComputedStyle(b).display!=='none';
+ const show=(s,v)=>$(s).toggleAttribute('hidden',!v);
+ show('#quick',$$('#quick svg').some(visible));
+ show('#tray .sep',visible($('#quick'))&&visible($('#smalltime')));
+ show('#tray',$$('#tray button').some(visible));
+ show('#apps .sep',$$('#apps button.system,#apps button[data-open=start]').some(visible)&&$$('#apps button[draggable]').some(visible));
+ show('#apps',$$('#apps button').some(visible));
+}
+function reveal(){
+ if(!o.entry_wave||!o.animations||reduced.matches||o.theme===3)return;
+ for(const [i,b] of $$('#apps button').filter(e=>e.offsetWidth).entries()){
+  b.animate([{opacity:.15,translate:'0 '+(o.top?-13:13)+'px'},{opacity:1,translate:'0 0'}],{id:'arrival',duration:280,delay:i*18,fill:'backwards',easing:'cubic-bezier(.21,.84,.32,1.14)'})
+ }
+}
+window.addEventListener('resize',layoutPrefs);
+reduced.addEventListener('change',syncPrefs);
+function leaveScroll(){
+ if(lastScroll?.lock)lastScroll.sum=0;else lastScroll=null
+}
+$('#bar').addEventListener('pointerleave',leaveScroll);
+$('#bar').addEventListener('pointerdown',()=>lastScroll=null);
+$('#bar').addEventListener('wheel',e=>{
+ const btn=e.target.closest('button'),key=btn?.dataset.open;
+ const hor=Math.abs(e.deltaX)>Math.abs(e.deltaY),dir=hor?e.deltaX:e.deltaY;
+ const speaker=e.target.closest('svg')===$('#quick span svg:nth-child(2)')&&o.show_sound&&o.wheel_volume;
+ const sound=speaker&&!hor&&(!o.wheel_guard||e.ctrlKey);
+ const icon=apps.includes(key)&&desks[desk].size>1;
+ const group=icon&&(hor?o.horizontal_apps:o.scroll_apps);
+ if(moving||!dir||(!sound&&!group)){
+   if(!icon&&!(speaker&&hor))leaveScroll();
+   return
+ }
+ e.preventDefault();
+ const now=e.timeStamp||performance.now(),id=sound?'volume':key;
+ const idle=!lastScroll||now<lastScroll.t||now-lastScroll.t>(o.touchpad?235:180);
+ if(!idle&&lastScroll.lock){lastScroll.t=now;return}
+ if(idle||lastScroll.id!==id)lastScroll={id,hor,sum:0,used:false,until:0,sign:0,lock:false};
+ const l=lastScroll,delta=dir*(e.deltaMode===1?40:e.deltaMode===2?120:1);
+ l.t=now;
+ if(l.hor!==hor){
+   if(l.used||Math.abs(l.sum)>=40||Math.abs(l.sum)>=Math.abs(delta))return;
+   l.hor=hor;l.sum=0
+ }
+ const threshold=o.touchpad&&sound?160:100;
+ if(now<l.until&&!(Math.sign(delta)!==l.sign&&Math.abs(delta)>=threshold))return;
+ if(Math.sign(l.sum)!==Math.sign(delta)){
+    if(o.touchpad&&Math.abs(delta)<=4&&Math.abs(l.sum)>Math.abs(delta)){l.sum+=delta;return}
+    l.sum=0
+ }
+ l.sum+=delta;
+ const n=Math.trunc(l.sum/threshold);if(!n)return;
+ l.sum%=threshold;l.used=true;l.sign=Math.sign(n);l.lock=group&&(o.touchpad||hor);
+ if(sound){
+  if(o.touchpad)l.until=now+65;
+  vol=Math.min(100,Math.max(0,vol-(o.touchpad?Math.sign(n):2*Math.max(-3,Math.min(3,n)))));
+  const node=$('#volNotice');node.hidden=false;node.innerHTML='Âm lượng mẫu · '+vol+'%<i><b style="width:'+vol+'%"></b></i>';
+  clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>node.hidden=true,1150)
+ }else{
+  const order=apps.filter(k=>desks[desk].has(k)),from=order.indexOf(menu);
+  const target=order[from===-1?0:(from+Math.sign(n)+order.length)%order.length];
+  l.until=now+65;show(target,dockButton(target),true)
+ }
+},{passive:false});
+window.addEventListener('load',reveal,{once:true});
+
+const groups=['Công việc','Học tập','Sáng tạo','Giải trí','Liên lạc','Công cụ'];
+let grouped=read('folders3',{}),folder=-1,marked=-1,heldWin=false,prior=[],future=[],lastPanel='start',navDrag=null;
+if(!grouped||typeof grouped!=='object'||Array.isArray(grouped))grouped={};
+for(const k of Object.keys(grouped))if(!apps.includes(k)||!Number.isInteger(grouped[k])||!groups[grouped[k]])delete grouped[k];
+Object.assign(names,{downloads:'Tải xuống',view:'Tổng quan',start:'Bắt đầu',assign:'Xếp vào nhóm'});
+icons.downloads=['#f8fcff','#abbfff','<path d="M32 5v34m-13-12 13 13 13-13M8 40v9a7 7 0 0 0 7 7h34a7 7 0 0 0 7-7v-9" fill="none" stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>'];
+const animated=()=>o.animations&&!reduced.matches&&o.theme!==3;
+function animateStage(dir=1){
+ if(!animated())return;
+ const cards=$$('#pop .windows>div,#pop .launcher>button,#pop .desks>button,#pop .glassCard');
+ for(const [i,b] of cards.entries()){
+  b.animate([{opacity:0,translate:(dir<0?'-12px':'10px')+' 10px',scale:'.92'},{opacity:1,translate:'0 0',scale:'1'}],{duration:240,delay:Math.min(7,i)*16,fill:'backwards',easing:'cubic-bezier(.17,.88,.35,1.08)'});
+ }
+}
+function slideIn(btn,dir){
+ if(!animated())return;
+ const to=pop.getBoundingClientRect(),r=btn?.isConnected?btn.getBoundingClientRect():null;
+ const app=apps.includes(menu),overview=menu==='view';
+ let x=r?r.left+r.width/2-to.left-to.width/2:0,y=r?r.top+r.height/2-to.top-to.height/2:0;
+ if(dir){x=42*dir;y=0}else if(overview){x=0;y=25}
+ const scale=dir?.98:overview?.88:app?.15:.83;
+ pop.animate([{translate:x+'px '+y+'px',scale:String(scale),opacity:0},{translate:'0 0',scale:'1',opacity:1}],{id:'grow',duration:dir?194:app?318:258,easing:'cubic-bezier(.2,.85,.26,1.05)'});
+}
+function dismiss(){
+ if(!menu)return;
+ const was=menu;lastPanel=was;
+ const dest=dockButton(was);prior=[];future=[];
+ if(!animated()){hide();return}
+ const a=pop.getBoundingClientRect(),b=dest?.getBoundingClientRect();
+ const x=b?.width?b.left+b.width/2-a.left-a.width/2:0,y=b?.width?b.top+b.height/2-a.top-a.height/2:(o.top?-28:28);
+ for(const v of pop.getAnimations())v.cancel();
+ menu='';mark();pop.inert=true;
+ mini=pop.animate([{opacity:1,translate:'0 0',scale:'1'},{opacity:0,translate:x*.62+'px '+y*.62+'px',scale:apps.includes(was)?'.33':'.83'}],{duration:apps.includes(was)?195:155,easing:'cubic-bezier(.42,0,.5,1)',fill:'forwards'});
+ mini.onfinish=()=>{if(!menu)hide()};
+}
+function pageState(){return {k:menu,folder,q:$('#find')?.value||'',selected}}
+function resumeState(state,dir){
+ selected=state.selected;show(state.k,dockButton(state.k),true,dir,state.folder);
+ if(state.q&&$('#find')){$('#find').value=state.q;filterGrid(state.q)}
+}
+function navigate(forward){
+ if(menu==='view'&&forward){selectWindow(1);return}
+ if(!forward&&!prior.length&&menu==='search'&&!$('#find').value){show('start',dockButton('start'),true,-1);return}
+ if(!forward&&$('#find')?.value){$('#find').value='';filterGrid('');return}
+ let stack=forward?future:prior;
+ if(stack.length){
+  if(menu)(forward?prior:future).push(pageState());
+  resumeState(stack.pop(),forward?1:-1);return
+ }
+ if(forward){
+  const dest=menu==='start'?'search':menu?'view':lastPanel;
+  if(menu)prior.push(pageState());
+  show(dest,dockButton(dest),true,1);
+ }else if(menu){dismiss()}
+}
+function flexButton(k){return '<button data-open="'+k+'" '+(apps.includes(k)?'draggable="true" ':'')+'>'+icon(k)+'<span>'+names[k]+'</span></button>'}
+function groupButton(g){
+ const list=apps.filter(k=>grouped[k]===g);
+ return '<button data-folder="'+g+'" aria-label="'+groups[g]+'"><i class="mosaic">'+list.slice(0,4).map(icon).join('')+'</i><span>'+groups[g]+'</span></button>'
+}
+function launcher(){
+ const seen=new Set();let rows='';
+ for(const k of apps){
+  const g=grouped[k];
+  if(folder>=0){if(g===folder)rows+=flexButton(k)}
+  else if(g===undefined)rows+=flexButton(k);
+  else if(!seen.has(g)){rows+=groupButton(g);seen.add(g)}
+ }
+ return rows
+}
+const foldName=t=>t.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d');
+function filterGrid(q){
+ const query=foldName(q.trim()),quick=menu==='search';
+ const catalog=[...apps,'view','widgets','downloads','quick'];
+ const results=catalog.filter(k=>query.split(/\s+/).every(w=>foldName(names[k]+' '+(groups[grouped[k]]||'')+' '+k).includes(w)));
+ $('#launchTitle').textContent=query?'Kết quả · '+results.length:quick?'Truy cập nhanh':folder>=0?groups[folder]:'Ứng dụng';
+ $('#launchGrid').innerHTML=query?results.map(flexButton).join(''):quick?catalog.slice(0,6).map(flexButton).join(''):launcher();
+ $('#empty').hidden=!!$('#launchGrid button');
+ $('#suggest').hidden=!!query;
+ marked=-1;
+}
+function searchPane(quick){
+ return '<div class="lookup">'+icon('search')+'<input type="search" spellcheck="false" placeholder="Tìm ứng dụng hoặc tiện ích" aria-label="Tìm ứng dụng" id="find" autocomplete="off"></div><div class="row appLine"><b id="launchTitle"></b><button class="link" data-open="'+(quick?'start':'search')+'">'+(quick?'Bắt đầu':'Tìm kiếm')+' ›</button></div><div class="grid launcher" id="launchGrid"></div><div id="empty" hidden class="glassCard">Không có kết quả phù hợp.</div><div id="suggest"><hr>'+(quick?'<div class="shortcut">'+['downloads','widgets','view'].map(flexButton).join('')+'</div>':line('tools','Công cụ Windows')+'<div class="hint">Nhấp phải để xếp nhóm hoặc kéo hai ứng dụng lại với nhau.</div>')+'</div>'
+}
+function overview(){
+ const opened=[...desks[desk]],summary={daily:tasks.filter(t=>!t.done).length+' việc chưa xong',note:note.trim()||'Ghi chú mới',calendar:$('#date').textContent,timer:$('#elapsed').textContent,wall:'Alpenglow',settings:tiles[o.theme]};
+ return '<div class="row appLine"><b>Màn hình '+(desk+1)+'</b><span>'+opened.length+' cửa sổ</span></div>'+(opened.length?'<div class="windows">'+opened.map((k,i)=>'<div class="winTile"><button class="shot" data-open="'+k+'" aria-current="'+(i===0)+'"><i class="scenery" data-color="'+k+'">'+icon(k)+'<small>'+escapeText(summary[k].slice(0,46))+'</small></i><b>'+names[k]+'</b></button><button class="exit" data-kill="'+k+'" aria-label="Đóng '+names[k]+'">×</button></div>').join('')+'</div>':'<div class="glassCard">Chưa có cửa sổ mở. <button class="link" data-open="start">Mở Start</button></div>')+
+ '<hr><div class="row"><b>Màn hình ảo</b>'+(desks.length>1?'<button class="link" id="removeDesk">Đóng màn hình này</button>':'')+'</div><div class="desks" style="margin-top:12px">'+desks.map((_,i)=>'<button data-desk="'+i+'" aria-pressed="'+(i===desk)+'"><i></i>Màn hình '+(i+1)+'</button>').join('')+(desks.length<4?'<button class="newDesk" id="addDesk" aria-label="Thêm màn hình">+</button>':'')+'</div><div class="hint">Vuốt ngang hoặc dùng phím mũi tên và Enter</div>'
+}
+function selectWindow(step){
+ const set=$$('.windows .shot'),n=set.length;if(!n)return;
+ const j=(set.findIndex(b=>b.ariaCurrent==='true')+step+n)%n;
+ set.forEach((b,i)=>b.ariaCurrent=String(i===j));set[j].scrollIntoView({block:'nearest'});
+}
+function assignPanel(){
+ return '<div class="row appLine">'+icon(selected)+'<b>'+names[selected]+'</b></div><div class="folderBox">'+groups.map((g,i)=>'<button data-assign="'+i+'" aria-pressed="'+(grouped[selected]===i)+'">'+g+'</button>').join('')+'</div>'+(grouped[selected]!==undefined?'<hr><button data-assign="-1" class="link">Đưa ra ngoài nhóm</button>':'')
+}
+function moveTo(k,g){
+ if(!apps.includes(k))return;
+ if(g<0)delete grouped[k];else if(groups[g])grouped[k]=g;
+ save('folders3',grouped)
+}
+function newAction(b){
+ const d=b.dataset;
+ if(b.id==='goBack'){navigate(false);return true}
+ if(d.folder!==undefined){prior.push(pageState());future=[];show('start',b,true,1,+d.folder);return true}
+ if(d.assign!==undefined){moveTo(selected,+d.assign);prior=[];future=[];show('start',dockButton('start'),true,-1);return true}
+ if(d.kill){desks[desk].delete(d.kill);if(restore===d.kill)restore='';redraw();render();return true}
+ if(b.id==='saveNote'){
+  const url=URL.createObjectURL(new Blob([note],{type:'text/plain;charset=UTF-8'}));
+  const a=document.createElement('a');a.download='Ghi-chu.txt';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);return true
+ }
+ return false
+}
+let tileDrag='';
+pop.addEventListener('dragstart',e=>{
+ const k=e.target.closest('#launchGrid button')?.dataset.open;
+ if(!apps.includes(k)){e.preventDefault();return}
+ tileDrag=k;e.dataTransfer.setData('text/plain',names[k])
+});
+pop.addEventListener('dragover',e=>{if(tileDrag&&e.target.closest('#launchGrid button'))e.preventDefault()});
+pop.addEventListener('drop',e=>{
+ const d=e.target.closest('#launchGrid button')?.dataset,from=tileDrag;tileDrag='';
+ if(!d||!from||from===d.open)return;e.preventDefault();
+ if(d.folder!==undefined)moveTo(from,+d.folder);
+ else if(apps.includes(d.open)){
+  const g=grouped[d.open]??groups.findIndex((_,i)=>!Object.values(grouped).includes(i));
+  if(g<0){selected=from;show('assign',null,true);return}
+  moveTo(from,g);moveTo(d.open,g)
+ }
+ render();animateStage()
+});
+document.addEventListener('dragend',()=>tileDrag='');
+document.addEventListener('keydown',e=>{
+ const key=e.key.toLowerCase();
+ if(key==='meta'){heldWin=true;return}
+ heldWin=false;
+ let dest=e.metaKey&&!e.shiftKey&&!e.ctrlKey?({s:'search',q:'search',w:'widgets',tab:'view'})[key]:e.ctrlKey&&key===' '?'start':null;
+ if(dest){e.preventDefault();if(!e.repeat)show(dest,dockButton(dest));return}
+ if(!menu)return;
+ if(key==='escape'){e.preventDefault();navigate(false);return}
+ if(menu==='view'){
+  const step={arrowleft:-1,arrowright:1,arrowup:-3,arrowdown:3,tab:e.shiftKey?-1:1}[key];
+  if(step){e.preventDefault();selectWindow(step)}
+  if(key==='enter'){$('.shot[aria-current=true]')?.click();e.preventDefault()}
+ }else if(e.target.id==='find'){
+  const bs=$$('#launchGrid button');
+  if(key==='enter'){e.preventDefault();bs[Math.max(0,marked)]?.click()}
+  if(bs.length&&['arrowup','arrowdown'].includes(key)){
+   e.preventDefault();marked=marked<0?0:(marked+bs.length+(key==='arrowup'?-1:1))%bs.length;
+   bs.forEach((b,i)=>b.classList.toggle('picked',i===marked));bs[marked].scrollIntoView({block:'nearest'})
+  }
+ }
+});
+document.addEventListener('keyup',e=>{if(e.key==='Meta'&&heldWin){heldWin=false;show('start',dockButton('start'))}});
+window.addEventListener('blur',()=>{heldWin=false;navDrag=null});
+document.addEventListener('pointerdown',e=>{
+ if(o.navigate&&(e.button===3||e.button===4)){e.preventDefault();navigate(e.button===4)}
+ if(o.navigate&&e.pointerType==='touch'&&pop.contains(e.target)&&!e.target.closest('input,textarea'))navDrag={x:e.clientX,y:e.clientY,id:e.pointerId}
+});
+document.addEventListener('pointerup',e=>{
+ if(!navDrag||navDrag.id!==e.pointerId)return;
+ const dx=e.clientX-navDrag.x,dy=e.clientY-navDrag.y;navDrag=null;
+ if(Math.abs(dx)>Math.max(61,1.6*Math.abs(dy))){
+  if(menu==='view')selectWindow(-Math.sign(dx));else navigate(dx<0)
+ }
+});
+document.addEventListener('pointercancel',()=>navDrag=null);
+let swipe=0,stamp=-1000,lockSwipe=false;
+pop.addEventListener('wheel',e=>{
+ if(!o.navigate||e.ctrlKey||Math.abs(e.deltaX)<Math.max(1,Math.abs(e.deltaY)*1.45))return;
+ e.preventDefault();
+ if(e.timeStamp-stamp>235){swipe=0;lockSwipe=false}
+ stamp=e.timeStamp;if(lockSwipe)return;
+ swipe+=e.deltaX*(e.deltaMode===1?30:1);
+ if(Math.abs(swipe)>=94){lockSwipe=true;if(menu==='view')selectWindow(Math.sign(swipe));else navigate(swipe>0)}
+},{passive:false});
+let tuckTimer=0,edgeNear=false;
+const bar3=$('#bar');
+function visibleDock(){
+ clearTimeout(tuckTimer);
+ if(bar3.classList.contains('tucked')){bar3.classList.remove('tucked');if(o.entry_wave)reveal()}
+}
+function tuckLater(){
+ clearTimeout(tuckTimer);
+ if(!o.autohide||menu||moving||edgeNear)return;
+ tuckTimer=setTimeout(()=>{if(o.autohide&&!menu&&!moving&&!edgeNear){leaveLens();bar3.classList.add('tucked')}},o.touchpad?600:385)
+}
+function applyDock(){
+ bar3.dataset.align=String(o.align);if(!o.autohide||menu)visibleDock();else tuckLater();
+ if(!animated())for(const a of pop.getAnimations({subtree:true}))a.cancel()
+}
+document.addEventListener('pointermove',e=>{
+ if(!o.autohide)return;
+ const depth=o.top?e.clientY:innerHeight-e.clientY;
+ const near=depth<(bar3.classList.contains('tucked')?10:105);
+ if(near!==edgeNear){edgeNear=near;if(near)visibleDock();else tuckLater()}
+},{passive:true});
+document.addEventListener('pointerleave',()=>{edgeNear=false;tuckLater()});
+bar3.addEventListener('focusin',visibleDock);
+bar3.addEventListener('focusout',tuckLater);
+
+redraw();
+saveSettings();update();setInterval(update,500);
+</script>
+<!-- Open Sans Light, digit-only subset for this preview. Digitized data copyright (c) 2010–2011, Google Corporation. Modified to include only time numerals and colon.
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+-->
+</body></html>

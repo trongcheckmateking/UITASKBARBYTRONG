@@ -1,0 +1,283 @@
+LƯU LY DESKTOP 3.3     /     WINDOWS 11 x64
+
+ĐIỂM MỚI
+
+• Start hiển thị tối đa ba ứng dụng vừa dùng trong phiên hiện tại, khi bật
+  Tất cả ứng dụng. Tắt Ứng dụng vừa dùng để xóa danh sách của phiên.
+• Tải xuống có bốn thẻ. Mỗi thẻ lấy tối đa tám tệp mới nhất của loại đó.
+  Chuyển thẻ dùng lại danh sách đã quét. Chọn Làm mới để cập nhật.
+• Nhấp phải Start → Hiệu năng để xem biểu đồ CPU, RAM và tốc độ mạng.
+  Nhấn CPU hoặc RAM để xếp hạng tối đa năm tiến trình. Khi đủ chỗ,
+  bạn có thể để nút này ngay trên dock. Chờ vài mẫu để biểu đồ có dữ liệu.
+• Đổi các tùy chọn trong Cài đặt dock → Chung → Truy cập nhanh.
+
+BẮT ĐẦU VỚI 3.3
+
+• Dừng bản cũ, giải nén gói mới vào thư mục riêng và mở LuuLy.exe.
+  Khi chọn Chạy thử, bấm các nút trên dock để thử giao diện riêng.
+  Windows giữ phím tắt toàn cục trong lúc chạy thử.
+• Muốn phím Win và nút Start mở cùng menu, chọn Áp dụng dock.
+  Trong Thanh tác vụ → Nút và nhóm, để Start của Windows tắt.
+  Lần đầu cập nhật từ 2.2, ứng dụng chọn Start Lưu Ly và bật phím Win.
+  Có thể tắt lại trong Cài đặt dock → Phím tắt. Cấu hình giữ lựa chọn đó.
+• Nhấn × hoặc Alt + F4 trên bảng Lưu Ly để ẩn bảng, giữ dock và đồng hồ
+  đang chạy. Nhấp biểu tượng Lưu Ly ở khay hoặc mở lại LuuLy.exe để trở về.
+  Nếu Windows chưa tạo được biểu tượng khay, bảng sẽ thu nhỏ.
+• Muốn chạy khi đăng nhập, mở Cài đặt dock → Chung → Truy cập nhanh,
+  bật Khởi động cùng Windows. Tùy chọn này mặc định tắt. Lưu Ly sẽ dùng
+  chế độ gần nhất, gồm cả Áp dụng dock nếu bạn đã chọn chế độ đó.
+  Muốn giữ thanh Windows, chuyển sang Chạy thử trước khi đăng xuất.
+• Dừng dock chỉ dừng thanh. Thoát hẳn trên bảng hoặc menu chuột phải
+  ở khay sẽ dừng Lưu Ly và yêu cầu trả lại thanh gốc. Khi không mở được
+  bảng, có thể chạy Thoat-han.cmd. Thoát hẳn không hủy tùy chọn đăng nhập.
+  Muốn ngừng tự mở, tắt Khởi động cùng Windows trước khi thoát.
+• Nếu thư mục cài đặt thay đổi, tắt công tắc trước khi di chuyển. Mở từ
+  vị trí mới và bật lại nếu cần. Bản này dùng mục LuuLyDesktop trong
+  HKCU\Software\Microsoft\Windows\CurrentVersion\Run của tài khoản hiện tại.
+  Nếu từng bật tự chạy Smooth độc lập, kiểm tra mục Smooth trong phần ứng dụng
+  khởi động của Windows để tránh hai dock cùng chạy.
+
+DÙNG DOCK 3.3
+
+• Giữ vạch nhỏ ở đầu dock rồi kéo đến cạnh trái, phải, trên hoặc dưới.
+  Thả gần giữa hoặc về phía một đầu của cạnh đã chọn. Phím Esc giúp hủy kéo.
+  Có thể chọn cạnh và vị trí từ bảng Giao diện trước khi chạy. Dock dọc
+  dùng kiểu thu gọn, các nút khay và đồng hồ không hiển thị đủ như dock ngang.
+• Trong Cài đặt dock → Chung, ưu tiên chỉnh tự ẩn, toàn màn hình, chế độ
+  chơi game, vị trí và xem trước. Chọn tự ẩn rồi rê sát cạnh để gọi lại.
+  Có thể khóa thao tác kéo. Khi quay lại, Lưu Ly nhớ mục và vị trí cuộn
+  gần nhất của từng trang cài đặt. Bấm Chung để về phần đầu.
+• Rê lên ứng dụng đang chạy. Nhấp thẻ để chuyển đến cửa sổ đó hoặc ×
+  trên thẻ để yêu cầu đóng. Windows có thể giới hạn nội dung hoặc chỉ cho
+  hình gần nhất khi cửa sổ thu nhỏ. Lúc đó có thể thấy biểu tượng ứng dụng.
+• Tải xuống mở danh sách tối đa 8 tệp theo ngày tạo hoặc sửa gần nhất
+  trong thư mục Downloads, bỏ qua thư mục con, một số đuôi tải dở, mục ẩn
+  và mục hệ thống. Dùng nút làm mới để quét lại. Nhấp một dòng để chọn
+  trong Explorer, nhấp phải để xem lệnh cho tệp, kéo ra ngoài để sao chép.
+  Giữ Shift từ khi bắt đầu kéo đến khi thả để cho phép di chuyển. Nơi nhận
+  quyết định có hỗ trợ hay không. Thử với bản sao trước.
+• Start → Tất cả ứng dụng có các ô AI, Microsoft, Lập trình, Sáng tạo,
+  Liên lạc, Giải trí, Trình duyệt, Công cụ và Khác. Nhóm trống được ẩn.
+  Phân loại dựa trên tên và mã ứng dụng, ưu tiên AI nên Copilot nằm ở AI.
+  Chuyển sang Danh sách để tìm ứng dụng nếu phân loại chưa đúng. Nhóm ứng
+  dụng ghim vẫn chỉnh bằng chuột phải như trước.
+• Trong Giao diện, mục Bung và thu bảng điều khiển chuyển động của Start,
+  Tải xuống và các bảng nổi. Mọi chuyển động là công tắc tổng.
+
+HIỆU ỨNG CỬA SỔ ỨNG DỤNG
+
+• Chọn Chạy thử, bấm Cài đặt dock → Giao diện → Cửa sổ ứng dụng.
+  Có thể bật tắt riêng Mở cửa sổ, Thu nhỏ và khôi phục, Đóng cửa sổ,
+  Xem trước khi chuyển động. Các công tắc này nằm trong dock đang chạy.
+• Thử kiểu Nảy nhẹ và tốc độ Bình thường. Nếu thấy hình cửa sổ chồng lên
+  chuyển động gốc, tắt Xem trước khi chuyển động để chỉ dùng thẻ thu gọn.
+  Kiểu Êm dịu cũng dùng thẻ. Chọn lại chủ đề khác từ bảng chính sẽ áp dụng
+  kiểu và tốc độ của chủ đề. Bốn công tắc vẫn được giữ.
+• Mở một ứng dụng có biểu tượng trên dock. Nhấn biểu tượng để thu nhỏ,
+  nhấn lần nữa để khôi phục. Nếu có nhiều cửa sổ, nút có thể chuyển sang
+  cửa sổ kế tiếp. Thử thêm nút thu nhỏ gốc trên thanh tiêu đề ứng dụng.
+• Khi cửa sổ đang mở hoặc vừa thu nhỏ, Lưu Ly có thể dùng hình thu nhỏ
+  do Windows cung cấp. Sau khi cửa sổ đóng, hiệu ứng dùng thẻ có biểu tượng
+  hoặc hình thay thế. Không lưu ảnh cửa sổ xuống đĩa. Nút đóng trong Tổng
+  quan chờ Windows cập nhật danh sách nên bạn có thể hủy ở hộp thoại lưu.
+• Dock ẩn, game toàn màn hình, giảm chuyển động, cửa sổ bị ẩn hoặc thiếu
+  thông tin vị trí có thể làm hiệu ứng bị bỏ qua. Một số ứng dụng chỉ ẩn
+  xuống khay khi bấm ×. Tại mỗi thời điểm chỉ ưu tiên một hiệu ứng cho
+  mỗi màn hình. Ứng dụng chưa có nút riêng sẽ dùng vùng giữa cụm ứng dụng.
+
+THỬ TRƯỚC KHI ÁP DỤNG
+
+• Đã có Windows Sandbox trên Windows 11 x64, mở Thu-trong-Sandbox.cmd để
+  chạy bản 3.3 trong máy ảo. Báo cáo nằm ở Ket-qua\Run-3.3.
+  Mở Tong-hop.txt để biết mã thoát. Mã 0 là bộ kiểm tra đã chạy đạt.
+• Kiem-tra-Win11.cmd kiểm thử không hiện dock. Kiem-tra-Chuyen-dong.cmd
+  thêm dock minh họa và một cửa sổ tạm của tiến trình thử riêng.
+  Bấm Esc để dừng đoạn thử chuyển động.
+• Mở Kiem-thu.txt để xem giới hạn, trạng thái xác minh và cách đọc báo cáo.
+  Bản này chưa được chạy trong Windows 11 tại thời điểm đóng gói.
+
+DÙNG LẦN ĐẦU
+
+1. Thoát bản Lưu Ly cũ, Smooth, Hạo Thiên và các dock khác. Giải nén toàn bộ
+   gói vào một thư mục mới, ví dụ D:\LuuLy. Giữ nguyên Art và Engine cạnh
+   LuuLy.exe. Các tệp chạy chưa ký số. Chỉ chạy khi bạn tin cậy nguồn.
+   Dùng tài khoản bình thường, không cần tắt phần mềm bảo vệ.
+2. Mở LuuLy.exe. Ở Giao diện, thử Pha lê, biểu tượng Vừa, vị trí Dưới.
+   Ở Thanh tác vụ, chọn các nút cần dùng. Chọn Chạy thử để dùng dock cạnh
+   thanh tác vụ gốc. Nếu bạn cần Jump Lists thường xuyên, có thể giữ chế độ này.
+3. Muốn thay thanh tác vụ, chọn Dừng dock, bấm Áp dụng dock rồi xác nhận.
+   Nhấn × để ẩn bảng và tiếp tục dùng dock. Chọn Thoát hẳn để dừng cả hai.
+4. Đang dùng dock thay thanh tác vụ mà cần một chức năng riêng của Windows?
+   Nhấp phải Start trên dock, chọn Hiện thêm thanh Windows. Dùng Jump Lists,
+   huy hiệu hoặc thanh tiến trình trên thanh gốc. Chọn Chỉ hiện dock để quay
+   lại. Lựa chọn này chỉ áp dụng trong phiên chạy hiện tại.
+
+TÙY CHỈNH NHANH TRONG BẢN 3.3
+
+• Mục Thanh tác vụ có 42 công tắc chia thành bốn nhóm. Đặt lại nhóm chỉ
+  khôi phục các lựa chọn của nhóm đang xem. Khi dock đang chạy, dùng nút
+  Cài đặt dock hoặc dừng dock để chỉnh trong bảng chính.
+• Nút và nhóm điều khiển Start, phím tắt, lời chào và desktop. Nhóm phím
+  tắt bật hoặc ẩn Tìm kiếm, Xem tác vụ, Widgets và Tải xuống. Tắt cả nhóm vẫn
+  giữ lựa chọn từng nút. Start của Windows chọn loại menu khi nút Start hiện.
+• Khay hệ thống tách giờ, ngày, pin, mạng và âm lượng. Phím tắt khay
+  điều khiển mũi tên, bàn phím và chuông. Máy không có pin sẽ không hiện pin.
+• Chuột và vuốt cho phép tắt sắp xếp, mở cửa sổ khi giữ tệp, cuộn âm lượng,
+  cuộn đổi cửa sổ và nút giữa. Ctrl để chỉnh âm và cuộn dọc đổi cửa sổ mặc
+  định tắt. Chỉ cuộn đúng trên loa mới chỉnh âm lượng. Chuột giữa đóng nhóm
+  mặc định tắt vì có thể đóng nhiều cửa sổ của cùng ứng dụng.
+• Bản 3.3 lọc rung nhỏ khi cuộn, giữ hướng vuốt khi nhận dữ liệu chéo
+  và chặn quán tính từ biểu tượng trước truyền sang ứng dụng khác hoặc loa.
+  Khi giữ Ctrl để chỉnh âm lượng, dock xét Ctrl tại thời điểm nhận sự kiện.
+  Thao tác kéo lệch rõ rệt trên ứng dụng được hủy để tránh bấm nhầm.
+• Dùng touchpad, hãy bật Chế độ touchpad. Ngưỡng kéo cao hơn, thời gian
+  chờ xem cửa sổ tăng từ 215 lên 340 ms, nhãn từ 310 lên 455 ms. Chờ lâu
+  hơn khi rê đặt độ trễ 660 ms. Các lựa chọn này dùng chung cho chuột và
+  touchpad. Bản này chưa tự nhận diện thiết bị.
+• Vuốt hai ngón ngang trên biểu tượng có nhiều cửa sổ để chuyển cửa sổ
+  cùng ứng dụng. Một lần vuốt liên tục chỉ đổi một cửa sổ. Trình điều
+  khiển phải gửi sự kiện cuộn ngang cho ứng dụng. Cuộn dọc là lựa chọn
+  riêng. Có thể dùng Ctrl + nhấp khi máy giữ cử chỉ cho hệ điều hành.
+• Hiệu ứng có công tắc tổng Mọi chuyển động. Tắt để giảm chuyển động
+  trong dock và bảng chính, giữ lại cấu hình từng hiệu ứng. Tắt riêng
+  phóng to ở Giao diện. Tắt riêng nhãn, đếm cửa sổ và xem trước ở Hiệu ứng.
+• Mở Kiem-thu.txt để xem kết quả và các bước còn chờ thử trên máy thật.
+  Kiem-tra-Win11.cmd kiểm tra bằng dữ liệu mẫu mà vẫn giữ thanh tác vụ gốc.
+
+CÁC NÚT TRÊN DOCK
+
+• Start và phím Win mở cùng menu Lưu Ly theo mặc định. Nhấp phải Start
+  để dùng các công cụ hệ thống, mở Start gốc hoặc tìm các lệnh bị thu gọn.
+• Trong Start, nhấp phải một ứng dụng → Xếp vào nhóm… rồi chọn Công việc,
+  Học tập, Sáng tạo, Giải trí, Liên lạc hoặc Công cụ. Ứng dụng sẽ được ghim
+  vào Start. Nhấp vào nhóm để mở. Nhấp phải app → Xếp vào nhóm… → Đưa
+  ra ngoài nhóm để giữ app riêng. Nhóm hết ứng dụng sẽ tự biến mất.
+  Cách này không đổi vị trí tệp hay các biểu tượng đã ghim trên dock.
+• Nút kính lúp và Win + S mở Tìm kiếm Lưu Ly. Có thể gõ không dấu
+  như “tai xuong”, “cua so” hoặc tên một nhóm hiện có. Dùng ↑ ↓ và Enter.
+  Tìm tệp tùy thuộc vào chỉ mục của Windows. Nhấp phải kính lúp để gọi
+  Windows Search. Kết quả tìm trên web chỉ mở khi bạn chọn.
+• Nút hai cửa sổ và Win + Tab mở Tổng quan. Chọn cửa sổ bằng chuột,
+  dùng mũi tên, Tab hoặc vuốt ngang. Gõ tên để lọc, Enter để chuyển,
+  × trên từng thẻ để yêu cầu đóng cửa sổ. Lưu công việc trước khi đóng.
+  Nhấp phải nút trên dock để mở menu desktop ảo, tạo desktop, chuyển
+  trái/phải hoặc mở Task View gốc. Alt + Tab giữ hành vi gốc theo mặc định.
+• Widgets và Win + W mở bảng tiện ích của Lưu Ly. Nhấp phải để gọi
+  Widgets gốc nếu có. Nhấp phải Tải xuống để mở thẳng thư mục trong Explorer.
+  Trên màn hình hẹp, nút có thể thu gọn. Có thể dùng menu chuột phải Start.
+• Nút Back trên chuột đóng menu, quay lại từ nhóm hoặc đóng bảng.
+  Nút tiến có thể mở lại bảng gần nhất. Vuốt ngang trên bảng Start
+  để quay lại hoặc mở tìm kiếm. Trên Tổng quan, vuốt ngang để chọn cửa sổ.
+  Mục Chuột và vuốt → Vuốt và Back tắt các cử chỉ này. Dock chỉ nhận
+  thao tác gửi tới giao diện của nó. Touchpad cần gửi sự kiện cuộn ngang.
+• Mũi tên mở khay ứng dụng nền. Nhấp phải để chọn các biểu tượng ghim.
+  Chế độ Chạy thử dùng khay gốc của Windows. Khi dock chưa nhận được biểu
+  tượng, nút mũi tên gửi Win+B để chọn vùng thông báo của Windows.
+• Bàn phím chuyển ngôn ngữ nhập. Cần có nhiều bố cục đã cài. Nhấp phải
+  để mở công cụ, gồm chụp màn hình, emoji, bảng tạm và truyền màn hình.
+• Cụm loa, mạng và pin mở điều khiển nhanh của dock. Lăn chuột trên biểu
+  tượng loa để chỉnh âm lượng. Nhấp phải mở Cài đặt nhanh của Windows.
+• Giờ mở bảng Hôm nay. Chuông hoặc nhấp phải vào giờ mở thông báo và lịch
+  của Windows. Nhấp phải chuông để chỉnh cài đặt thông báo.
+• Nút cuối bên phải ẩn hoặc hiện lại các cửa sổ. Nếu thiếu chỗ, một số nút
+  được thu gọn. Nhấp phải Start để tìm các lệnh tương ứng.
+
+ỨNG DỤNG VÀ CỬA SỔ
+
+• Nhấp để mở ứng dụng, chuyển đến cửa sổ đang chạy hoặc thu nhỏ cửa sổ
+  đang được chọn. Rê chuột lên biểu tượng để xem trước cửa sổ.
+• Số nhỏ trên nhóm cho biết số cửa sổ đang mở, tối đa hiển thị 9+.
+  Nhấp để chọn cửa sổ, Ctrl + nhấp để lần lượt chuyển qua các cửa sổ.
+  Shift + nhấp hoặc nhấp nút giữa mở thêm cửa sổ nếu ứng dụng cho phép.
+• Nhấp phải ứng dụng để ghim, bỏ ghim, đổi biểu tượng hoặc đóng cửa sổ.
+  Kéo biểu tượng để sắp xếp. Dùng dấu ba chấm khi hết chỗ trên thanh.
+• Khi kéo tệp, giữ trên biểu tượng ứng dụng đang chạy khoảng nửa giây.
+  Kéo tiếp vào cửa sổ vừa được đưa lên rồi thả ở nơi nhận tệp. Thả ngay
+  trên dock không tự mở tài liệu.
+• Khi áp dụng dock, tùy chọn phím Win cũng điều khiển Win + số, Win + A
+  và Win + B của Lưu Ly. Win + N phụ thuộc tùy chọn thông báo. Chế độ trò
+  chơi, ứng dụng đang chạy nâng quyền và thiết lập của máy có thể giới hạn
+  phím tắt. Thả các phím bổ trợ trước khi nhấp lệnh gọi giao diện Windows.
+
+TÙY CHỈNH
+
+• Dừng dock để sửa trong bảng Lưu Ly. Khi dock chạy, nút Cài đặt dock mở
+  thêm tùy chọn về ứng dụng, khay, lịch, vị trí và phím tắt.
+• Pha lê dùng kính trong, Hắc ngọc dùng nền đen sâu, Sương mai dùng kính sáng.
+  Tĩnh lặng tắt phóng to và dùng nền đặc. Dock cũng tôn trọng cài đặt giảm
+  chuyển động của Windows.
+• Phóng to khi rê chuột bật hoặc tắt hiệu ứng. Bật thêm Phóng lớn kiểu Dock
+  để tăng mức tối đa từ 1,30 lên 1,56 lần. Tùy chọn Tự ẩn, rê cạnh để mở giúp
+  dành chỗ cho cửa sổ. Mục Trên mọi màn hình điều khiển hiển thị nhiều màn.
+• Windows tiếp tục vẽ chuyển động gốc. Hiệu ứng của Lưu Ly nằm trên lớp
+  hiển thị riêng, không di chuyển hay thay đổi kích thước thật của cửa sổ.
+  Jump Lists, số thông báo riêng và
+  tiến trình riêng của từng ứng dụng vẫn cần thanh tác vụ gốc.
+
+ĐỒNG HỒ VÀ HÌNH NỀN
+
+• Kéo phần chữ số để di chuyển. Bấm Tập trung để bắt đầu hoặc tạm dừng.
+  Bấm chuột phải lên đồng hồ để chọn 15, 25 hoặc 50 phút, đặt lại bộ đếm,
+  đưa đồng hồ về giữa hoặc mở bảng điều khiển. Bộ đếm của đồng hồ hoạt động
+  riêng với bộ đếm trong dock. Thoát Lưu Ly sẽ dừng bộ đếm trên desktop.
+• Nếu đồng hồ bị ẩn sau khi dùng Win+D, tắt rồi bật Đồng hồ trên desktop.
+• Đặt hình nền núi tuyết là lựa chọn riêng. Nút này hỗ trợ một màn hình đang
+  dùng một ảnh tĩnh. Hãy giữ ảnh cũ tại chỗ. Nút Khôi phục hình nền cần đường
+  dẫn ban đầu. Nếu dùng Spotlight, trình chiếu, màu nền hoặc nhiều màn hình,
+  hãy tự chọn Art\Alpenglow.png trong Cài đặt Windows > Cá nhân hóa > Nền.
+• Đóng ứng dụng giữ lại hình nền đã chọn. Đổi lại bằng nút Khôi phục hình nền
+  trước khi xóa dữ liệu của Lưu Ly nếu muốn.
+
+XEM TRƯỚC
+
+Chuyen-dong.html cho phép thử bốn chuyển động của bản 3.3 ở tốc độ
+0,25×, 0,5× và 1×. Chọn Chạy thử để phát cả chuỗi. Quỹ đạo lấy từ mã Rust.
+Kéo vạch nhỏ để đổi cạnh, bấm vào vạch để chuyển lần lượt bốn hướng.
+Cửa sổ ảnh và độ mờ được mô phỏng trong trình duyệt. Hiệu ứng DWM cho
+ứng dụng ngoài cần chạy Lưu Ly trên Windows.
+
+Xem-truoc.html giữ giao diện mô phỏng của bản 3.0.
+Mở Xem-truoc.html bằng Edge hoặc Chrome, hoặc bấm biểu tượng phóng to trên ảnh
+trong Lưu Ly. Đây là mô phỏng tương tác. Các nút và thông tin hệ thống là ví dụ.
+Bạn có thể thử đồng hồ, việc cần làm, ghi chú, lịch và các chủ đề.
+Bấm biểu tượng thanh tác vụ ở góc trên bên phải để thử 34 công tắc.
+Có thể nhấn Ctrl + Space để mở Start trong bản HTML. Trình duyệt có thể giữ
+phím Win cho hệ điều hành. Tại đây có thể kéo hai ứng dụng lại để thử gom nhóm.
+Bản Windows dùng menu nhấp phải để xếp nhóm. Trong bản HTML nút Tải xuống
+cho phép tải hình nền hoặc lưu ghi chú. Các thao tác này diễn ra trong trình duyệt.
+Chuyển động thu nhỏ và màn hình ảo ở đây chỉ minh họa giao diện. Dữ liệu trong
+trình duyệt tách biệt với ứng dụng Windows. Tệp HTML không áp dụng thay đổi lên máy.
+
+KHÔI PHỤC VÀ DỮ LIỆU
+
+• Bình thường, bấm Dừng dock hoặc Thoát hẳn.
+• Nếu không mở được bảng điều khiển, chạy Khoi-phuc.cmd trong thư mục đã giải nén.
+  Cách khác là nhấn Win+R và chạy "D:\LuuLy\LuuLy.exe" --restore, thay bằng đường
+  dẫn thật. Lệnh yêu cầu xác nhận, sau đó gọi --quit và --restore của Smooth
+  trong hồ sơ Lưu Ly. Nó không đổi hình nền.
+• Nếu tệp Smooth bị thay, hãy giải nén lại từ gói ban đầu để khôi phục bản gốc.
+  Dùng bản Lưu Ly Dock đi kèm. Không cập nhật riêng tệp trong thư mục Engine.
+• Nếu vẫn không thấy thanh tác vụ, lưu công việc rồi khởi động lại Windows.
+• Hồ sơ nằm tại %LOCALAPPDATA%\LuuLyDesktop. Hãy dán đường dẫn vào Win+R để mở.
+  settings.ini giữ tùy chọn và đường dẫn ảnh cũ. Dock\config.toml lưu cấu hình
+  Smooth. Lưu Ly sao lưu thành config.toml.bak trước khi thay kiểu trên bộ cài đã
+  có cấu hình. Nếu tệp bị sửa tay và không đọc được, dừng dock rồi đổi tên riêng
+  config.toml để giữ bản cũ và tạo cấu hình mới ở lần chạy sau.
+• Lịch sử clipboard, đọc mã thông báo, ảnh chụp tự động, báo hạn mức AI và kiểm tra
+  cập nhật Smooth được tắt trong cấu hình ban đầu. Các lựa chọn bạn bật trong
+  Smooth có thể thay đổi việc này.
+• Khi gỡ, tắt khởi động cùng Windows, khôi phục hình nền nếu muốn,
+  chọn Thoát hẳn rồi xóa thư mục đã giải nén.
+  Chỉ xóa hồ sơ riêng khi đã sao lưu việc cần làm và dữ liệu cần giữ.
+
+THÀNH PHẦN VÀ KIỂM TRA
+
+LuuLy.exe là bảng điều khiển và đồng hồ Win32 viết bằng C++.
+Engine\smooth.exe là Lưu Ly Dock 3.3, biên dịch từ mã Smooth 0.6.0 đã sửa đổi
+ngày 29/12/2026. Bản gốc của Smooth contributors phát hành theo GPL-3.0-only.
+Xem Engine\LICENSE.txt, thư mục dock và Source\README.txt.
+Không kèm Hạo Thiên. Tệp HTML chứa giấy phép bộ chữ số Open Sans Light.
+
+Đã biên dịch x64, kiểm tra phần lõi, cấu hình, bố cục, bộ đếm và mô phỏng trên
+Chromium. Chưa kiểm thử trực tiếp trên Windows 11. Chưa đo tốc độ khung hình
+thực tế, thử nhiều màn hình hay xác nhận khôi phục trên máy thật. Hãy Chạy thử trước.
