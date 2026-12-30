@@ -1,10 +1,10 @@
-# Lưu Ly Desktop 3.5.0
+# Lưu Ly Desktop 3.6.0
 
 Thanh tác vụ và trình khởi chạy cho Windows 11 x64. Có thể thử dock song song với thanh tác vụ gốc trước khi chọn thay thế. Bảng điều khiển dùng Win32 và GDI+. Dock chạy trong tiến trình Rust riêng.
 
 ## Dùng bản portable
 
-1. Thoát hẳn phiên bản cũ. Giải nén toàn bộ gói **LuuLy-Desktop-3.5.0-Win11-x64.zip** sang một thư mục mới. Gói tải mã nguồn từ GitHub cần được biên dịch theo hướng dẫn bên dưới.
+1. Thoát hẳn phiên bản cũ. Giải nén toàn bộ gói **LuuLy-Desktop-3.6.0-Win11-x64.zip** sang một thư mục mới. Gói tải mã nguồn từ GitHub cần được biên dịch theo hướng dẫn bên dưới.
 2. Mở **LuuLy.exe → Chạy thử** để giữ thanh tác vụ Windows. Trong chế độ này, hãy thử Start, Tìm kiếm và Tổng quan bằng các nút trên dock. Phím tắt toàn cục vẫn do Windows xử lý.
 3. Muốn dùng menu Lưu Ly cho cả nút Start và phím Win, chọn **Dừng dock → Áp dụng dock**, tắt **Start của Windows** trong **Thanh tác vụ → Nút và nhóm** và bật phím Win trong **Cài đặt dock → Phím tắt**.
 4. Nhấn **×** để ẩn bảng điều khiển và tiếp tục chạy nền. Mở lại từ khay hệ thống hoặc chạy lại LuuLy.exe. Chọn **Thoát hẳn** để dừng dock và trả lại thanh Windows. Nếu cần khôi phục, chạy **Khoi-phuc.cmd** trong thư mục đã giải nén.
@@ -95,7 +95,7 @@ rustup target add x86_64-pc-windows-gnu
 python tools/build.py
 ```
 
-Trên Linux có thể dùng `python3`. Đặt `WINDRES` và `RC_x86_64_pc_windows_gnu` thành `x86_64-w64-mingw32-windres` nếu cần. Bản dựng dùng Cargo.lock và sinh **dist/LuuLy-Desktop-3.5.0-Win11-x64.zip**. Script cập nhật mã SHA-256 của dock trong bản sao mã nguồn điều khiển, biên dịch hai chương trình kiểm thử Windows, kiểm tra định dạng x64 và đóng gói cùng mã nguồn. Hãy giữ LuuLy.exe và Engine/smooth.exe cùng phiên bản.
+Trên Linux có thể dùng `python3`. Đặt `WINDRES` và `RC_x86_64_pc_windows_gnu` thành `x86_64-w64-mingw32-windres` nếu cần. Bản dựng dùng Cargo.lock và sinh **dist/LuuLy-Desktop-3.6.0-Win11-x64.zip**. Script cập nhật mã SHA-256 của dock trong bản sao mã nguồn điều khiển, biên dịch hai chương trình kiểm thử Windows, kiểm tra định dạng x64 và đóng gói cùng mã nguồn. Hãy giữ LuuLy.exe và Engine/smooth.exe cùng phiên bản.
 
 ### Kiểm thử
 

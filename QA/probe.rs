@@ -76,7 +76,7 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
         let view=screen.surface(Slot::Pop).ok_or_else(Error::from_thread)?;
         let place=view.page.order().into_iter().find(|&place|view.page.spot(place).is_some_and(|s|matches!(s.act,Act::Folder(q) if q==target))).ok_or_else(Error::from_thread)?;
         let (_,spot)=screen.spot(Slot::Pop,place).ok_or_else(Error::from_thread)?;
-        let (x,y)=spot.center_point();
+        let (x,y)=if target.is_some() {(spot.cx(),spot.y+17.)} else {spot.center_point()};
         let (slot,Some(hit))=screen.hit(st,x,y).ok_or_else(Error::from_thread)? else{return check(false)};
         check(slot==Slot::Pop && hit==place)?;
         let point=(x-view.rect.x,y-view.rect.y);
@@ -190,12 +190,31 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
         p.wait(&mut screen,320)?;
         mark(&mut p,&screen,&format!("visual-{mode}"))?;
     }
+    st.cfg.look.night = true;
+    screen.refresh(st,motion,&shown,topic::ALL)?;
+    p.wait(&mut screen,400)?;
+    mark(&mut p,&screen,"warm")?;
+    st.cfg.look.night = false;
+    screen.refresh(st,motion,&shown,topic::ALL)?;
+    p.wait(&mut screen,400)?;
+    mark(&mut p,&screen,"cool")?;
     screen.restyle(st,motion,true,None)?;
     screen.refresh(st,motion,&shown,topic::ALL)?;
     p.wait(&mut screen,200)?;
     mark(&mut p,&screen,"solid")?;
     #[cfg(luuly35)] check(!screen.surface(Slot::Pop).unwrap().glass.refracting())?;
     p.note("PASS solid fallback, wallpaper and lens target")?;
+    shown.panel = None;
+    st.tasks = (1..=14).map(|i|smooth_core::tasks::Task {id:format!("App {i}"),windows:vec![],pinned:true}).collect();
+    st.cfg.bar.order.push(Island::ShowDesktop);
+    screen.restyle(st,motion,false,Some(&image))?;
+    for rail in [2,3] {
+        st.cfg.bar.rail = rail;
+        screen.refresh(st,motion,&shown,topic::ALL)?;
+        p.wait(&mut screen,650)?;
+        let path=std::path::Path::new(file).with_file_name(format!("dock-{scale}-{rail}.png"));
+        get_png(&item.borrow(),&device,&path,0,0,display.w as usize,display.h as usize,&gfx.compositor)?;
+    }
     updates.sort_unstable();sample.sort_unstable();
     let n=sample.len();
     check(n>2)?;

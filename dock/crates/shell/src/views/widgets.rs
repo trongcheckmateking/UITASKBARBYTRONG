@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
 //! The panels that open above the smaller islands.
 use super::bar::*;
@@ -37,7 +38,11 @@ pub fn size(st: &State, ctx: Ctx, w: &What) -> (f32, f32) {
             Island::Wallpaper => (440.0, 460.0f32.min(max)),
             Island::Apps => {
                 let n = st.tasks_on(ctx.monitor).len().saturating_sub(ctx.apps).max(1);
-                (n.min(5) as f32 * 84.0 + 24.0, (n.div_ceil(5) as f32 * 86.0 + 24.0).min(max))
+                {
+                    let room = (ctx.w - if st.cfg.bar.rail >= 2 { 112. } else { 40. }).max(84.);
+                    let cols = (room / 84.).floor().clamp(1., 5.) as usize;
+                    (n.min(cols) as f32 * 84. + 24., (n.div_ceil(cols) as f32 * 86. + 24.).min(max))
+                }
             }
             _ => (300.0, 200.0),
         },
@@ -143,20 +148,10 @@ pub fn draw(ui: &mut Ui, w: &What) {
             ui.out.body = Some((a, st.wallpapers.len().div_ceil(3) as f32 * 88.0));
         }
         Island::Apps => {
-            let tasks = st.tasks_on(ui.ctx.monitor);
-            let rest = &tasks[ui.ctx.apps.min(tasks.len())..];
-            for (n, t) in rest.iter().enumerate() {
-                let r = rect(12.0 + (n % 5) as f32 * 84.0, 12.0 + (n / 5) as f32 * 86.0, 84.0, 86.0).inset(2.0, 2.0);
-                let name = st.app_name(&t.id);
-                let s = ui.spot(r, &name, 14.0, Act::App(t.id.clone()));
-                s.alt = Act::Open(What::Menu(Menu::App(t.id.clone())));
-                ui.picture(&IconRef::App(t.id.clone()), rect(r.cx() - 18.0, r.y + 12.0, 36.0, 36.0));
-                ui.center(&name, rect(r.x + 4.0, r.bottom() - 26.0, r.w - 8.0, 18.0), 11.5, 400, c.text);
-                if !t.windows.is_empty() {
-                    let col = if st.alert(t) { c.warn } else { c.accent };
-                    ui.p.fill(rect(r.cx() - 3.0, r.y + 51.0, 6.0, 3.0), 1.5, col);
-                }
-            }
+            let area = ui.p.area().inset(12., 12.);
+            let count = st.tasks_on(ui.ctx.monitor).len().saturating_sub(ui.ctx.apps);
+            let cols = (area.w / 84.).floor().clamp(1., 5.) as usize;
+            ui.out.body = Some((area, count.div_ceil(cols) as f32 * 86.));
         }
         _ => {}
     }
@@ -529,6 +524,28 @@ fn preview(ui: &mut Ui, w: &Win, r: Rect, closes: bool, player: Option<&Player>)
 pub fn body(ui: &mut Ui, w: &What) {
     let st = ui.st;
     let mut a = ui.p.area();
+    if *w == What::Widget(Island::Apps) {
+        let c = ui.c;
+        let cols = (a.w / 84.).floor().clamp(1., 5.) as usize;
+        let cell = a.w / cols as f32;
+        let tasks = st.tasks_on(ui.ctx.monitor);
+        let rest = &tasks[ui.ctx.apps.min(tasks.len())..];
+        for (n, t) in rest.iter().enumerate() {
+            let r = rect((n % cols) as f32 * cell, (n / cols) as f32 * 86., cell, 86.).inset(2., 2.);
+            let name = st.app_name(&t.id);
+            let s = ui.spot(r, &name, 14.0, Act::App(t.id.clone()));
+            s.alt = Act::Open(What::Menu(Menu::App(t.id.clone())));
+            if !ui.p.sees(r) { continue; }
+            let key = st.cfg.bar.icons.get(&t.id).unwrap_or(&t.id);
+            ui.picture(&IconRef::App(key.clone()), rect(r.cx() - 18.0, r.y + 12.0, 36.0, 36.0));
+            ui.center(&name, rect(r.x + 4.0, r.bottom() - 26.0, r.w - 8.0, 18.0), 11.5, 400, c.text);
+            if !t.windows.is_empty() {
+                let col = if st.alert(t) { c.warn } else { c.accent };
+                ui.p.fill(rect(r.cx() - 3.0, r.y + 51.0, 6.0, 3.0), 1.5, col);
+            }
+        }
+        return;
+    }
     if *w == What::Widget(Island::Ai) {
         let all: Vec<_> = plans(st).cloned().collect();
         for p in &all {

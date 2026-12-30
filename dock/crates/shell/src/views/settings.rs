@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
@@ -337,20 +338,13 @@ fn rows(l: &mut List, p: Page) {
         Page::General => {
             l.section(ll("Hiển thị và vị trí", "Visibility and position"));
             dock_position(l, cfg);
-            l.section(ll("Thường dùng", "Frequently used"));
-            if !l.query.active() {
-                previews(l, cfg);
-                master(l, cfg);
-            }
+            l.section(ll("Khởi động", "Startup"));
             l.switch(ll("Khởi động cùng Windows", "Start with Windows"), ll("Chạy nền khi đăng nhập", "Start in the background when you sign in"), st.autostart, Act::Autostart(!st.autostart));
             l.section(ll("Thanh tác vụ Windows", "Windows taskbar"));
             l.toggle(tr("Replace the taskbar"), ll("Ẩn thanh Windows sau khi áp dụng dock", "Hide the Windows taskbar when the dock is applied"), cfg.general.replace_taskbar, |c| c.general.replace_taskbar ^= true);
         }
         Page::Bar => {
             l.section(ll("Bố cục và biểu tượng", "Layout and icons"));
-            if !l.query.active() {
-                edge_control(l, cfg);
-            }
             l.pick(ll("Căn dock","Alignment"),"",picks!(cfg.bar.dock_align,bar.dock_align; (if cfg.bar.rail>=2{tr("Top")}else{ll("Trái","Left")})=>1u8,ll("Giữa","Center")=>0u8,(if cfg.bar.rail>=2{tr("Bottom")}else{ll("Phải","Right")})=>2u8));
             l.toggle(ll("Kéo dock sang cạnh khác", "Drag dock to an edge"), ll("Giữ và kéo vạch nhỏ trên dock", "Drag the small grip"), cfg.bar.move_dock, |c| c.bar.move_dock ^= true);
             if let Some(q) = l.row(tr("App icon size"), "", 250.0) {
@@ -463,7 +457,10 @@ fn rows(l: &mut List, p: Page) {
             };
             l.toggle("Liquid Glass", hint, cfg.look.liquid && cfg.look.glass != Glass::Solid, |c| {
                 c.look.liquid = !c.look.liquid || c.look.glass == Glass::Solid;
-                if c.look.glass == Glass::Solid { c.look.glass = Glass::Live; }
+                if c.look.liquid {
+                    if c.look.glass == Glass::Solid { c.look.glass = Glass::Wallpaper; }
+                    if c.look.refraction == Refraction::Off { c.look.refraction = Refraction::Strong; }
+                }
             });
             if cfg.look.liquid && cfg.look.glass != Glass::Solid {
                 l.pick(ll("Khúc xạ", "Refraction"), ll("Uốn nền dọc viền kính", "Bend the background along the rim"),
@@ -488,6 +485,11 @@ fn rows(l: &mut List, p: Page) {
                 l.ui.slider(r, (cfg.look.tint - 0.3) / 0.65, None, tr("Tint"), Slide::Tint);
             }
             accent(l);
+            l.section(ll("Màu màn hình", "Screen colour"));
+            l.toggle(tr("Night light"), ll("Lớp màu ấm của Lưu Ly", "Warm screen tint by Lưu Ly"),
+                cfg.look.night, |c| c.look.night ^= true);
+            l.pick(ll("Độ ấm", "Warmth"), "", picks!(cfg.look.warmth, look.warmth;
+                ll("Nhẹ","Low") => 1, ll("Vừa","Medium") => 2, ll("Đậm","High") => 3));
             l.field(tr("Typeface"), tr("Name of an installed font; empty for the system one"), Field::Font, "Segoe UI");
             l.section(ll("Nội dung", "Content"));
             l.toggle(tr("Scroll long titles"), "", cfg.look.marquee, |c| c.look.marquee ^= true);
@@ -526,16 +528,6 @@ fn rows(l: &mut List, p: Page) {
             });
             l.toggle(ll("Trượt giữa các tab", "Slide between tabs"), ll("Ctrl + Tab trong Lưu Ly", "Ctrl + Tab in Lưu Ly"), cfg.bar.tab_slide, |c| c.bar.tab_slide ^= true);
             l.toggle(ll("Chiều sâu khi đổi màn hình ảo", "Desktop depth"), "Win + Ctrl + ← / →", cfg.bar.space_depth, |c| c.bar.space_depth ^= true);
-            l.section(ll("Cửa sổ ứng dụng", "Application windows"));
-            l.toggle(ll("Mở cửa sổ", "Open"), "", cfg.bar.external_open, |c| c.bar.external_open ^= true);
-            l.toggle(ll("Thu nhỏ và khôi phục", "Minimize and restore"), "", cfg.bar.external_minimize, |c| c.bar.external_minimize ^= true);
-            l.toggle(ll("Đóng cửa sổ", "Close"), "", cfg.bar.external_close, |c| c.bar.external_close ^= true);
-            l.toggle(
-                ll("Xem trước khi chuyển động", "Live transitions"),
-                ll("Dùng hình thu nhỏ từ Windows khi có thể", "Use DWM thumbnails when available"),
-                cfg.bar.external_live,
-                |c| c.bar.external_live ^= true,
-            );
             l.section(ll("Biểu tượng và dock", "Icons and dock"));
             l.toggle(tr("Magnify icons"), "", cfg.bar.magnify, |c| c.bar.magnify ^= true);
             l.toggle(ll("Tăng mức phóng đại", "Wide magnification"), "", cfg.bar.large_lens, |c| c.bar.large_lens ^= true);

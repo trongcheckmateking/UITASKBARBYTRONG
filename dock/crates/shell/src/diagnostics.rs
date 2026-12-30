@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
@@ -65,7 +66,7 @@ impl Probe {
 
 pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
     let mut p=Probe{file: std::fs::File::create(file)?,times:Vec::with_capacity(900),last:Instant::now()};
-    p.note("Luu Ly 3.5.0 | Windows composition checks. Esc cancels.")?;
+    p.note("Luu Ly 3.6.0 | Windows composition checks. Esc cancels.")?;
     win::register()?;
     let mut display=util::monitors().into_iter().next().ok_or_else(Error::from_thread)?;
     util::within_work_area(&mut display);
@@ -100,6 +101,24 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
     let (speaker,at)=status.page.out.spots.iter().find_map(|spot|Some((spot,spot.volume_at?))).ok_or_else(Error::from_thread)?;
     check(at>0.0 && at<speaker.r.w)?;
     p.note("PASS entry, dock hit testing and speaker bounds")?;
+    let quick = What::Quick(Quick::Main);
+    shown.panel = Some(Panel { what: quick, monitor: display.id, from: r });
+    for expected in [false, true] {
+        screen.refresh(st, motion, &shown, topic::ALL)?;
+        p.wait(&mut screen, 370)?;
+        let active = screen.surface(Slot::Pop).ok_or_else(Error::from_thread)?;
+        let tile = active.page.out.spots.iter().find(|s|s.label == smooth_core::i18n::tr("Night light"))
+            .ok_or_else(Error::from_thread)?;
+        check(tile.role == crate::ui::Role::Toggle(expected))?;
+        let crate::state::Act::Set(change) = tile.act.clone() else { return check(false) };
+        change(&mut st.cfg);
+        screen.refresh(st, motion, &shown, topic::ALL)?;
+        check(st.cfg.look.night != expected && screen.warmth == if expected {0} else {2})?;
+    }
+    shown.panel = None;
+    screen.refresh(st, motion, &shown, topic::ALL)?;
+    p.wait(&mut screen, 360)?;
+    p.note("PASS night light on and off inside Quick settings")?;
     screen.magnify(Some(r.x+centre.0),motion);
     if !motion.reduced {
         let begin=Instant::now();
@@ -171,7 +190,21 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
         p.wait(&mut screen, 350)?;
         let last = *targets.last().ok_or_else(Error::from_thread)?;
         let (_, hit) = screen.spot(Slot::Pop, last).ok_or_else(Error::from_thread)?;
-        check(screen.hit(st, hit.cx(), hit.cy()) == Some((Slot::Pop, Some(last))))?;
+        let y = if id.is_none() { hit.y + 17. } else { hit.cy() };
+        check(screen.hit(st, hit.cx(), y) == Some((Slot::Pop, Some(last))))?;
+        if id.is_none() {
+            let mut previews = 0;
+            let page = &screen.surface(Slot::Pop).unwrap().page;
+            for place in page.order() {
+                if !matches!(page.spot(place).map(|s| &s.act), Some(crate::state::Act::Launch(_))) {continue;}
+                let Some((_, pos))=screen.spot(Slot::Pop,place) else {continue};
+                if pos.cy() > hit.y && pos.cy() < hit.bottom() {
+                    check(screen.hit(st,pos.cx(),pos.cy())==Some((Slot::Pop,Some(place))))?;
+                    previews += 1;
+                }
+            }
+            check(previews >= 4)?;
+        }
     }
     shown = Shown::default();
     screen.refresh(st, motion, &shown, topic::ALL)?;
@@ -179,6 +212,7 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
     (st.cfg, st.apps, st.catalog, st.pal) = saved;
     screen.restyle(st, motion, !look.transparency, None)?;
     screen.refresh(st, motion, &shown, topic::ALL)?;
+    p.note("PASS direct app targets inside collapsed catalog cards")?;
     p.note("PASS Start same-popup round trips and last tile hit in groups of 72 and 5")?;
     screen.step_aside(st,motion,Side::Gone,Some(r.cx()));
     p.wait(&mut screen,560)?;
@@ -198,6 +232,10 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
         }
     }
     p.note("PASS six dock positions")?;
+    let tasks = std::mem::take(&mut st.tasks);
+    st.tasks = (1..=72).map(|i|smooth_core::tasks::Task {
+        id: format!("Demo {i}"), pinned: true, windows: vec![],
+    }).collect();
     for rail in [2,3]{
         st.cfg.bar.rail=rail;
         for align in [1,0,2]{
@@ -208,8 +246,37 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
             check(q.h>q.w&&q.y>=0.&&q.bottom()<=screen.ctx.h+1.)?;
             let spot=screen.surface(slot).and_then(|s|s.page.out.spots.iter().find(|s|matches!(s.act,crate::state::Act::DockHandle))).ok_or_else(Error::from_thread)?;
             check(screen.hit(st,spot.r.cx()+q.x,spot.r.cy()+q.y).is_some())?;
+            let spots = &screen.surface(slot).unwrap().page.out.spots;
+            let visible = spots.iter().filter(|s|matches!(s.act,crate::state::Act::App(_))).count();
+            check(visible == screen.ctx.apps && visible > 0 && visible < st.tasks.len())?;
+            let more = spots.iter().find(|s|matches!(s.act,crate::state::Act::Toggle(What::Widget(Island::Apps))))
+                .ok_or_else(Error::from_thread)?.r.offset(q.x,q.y);
+            for (i, tile) in spots.iter().enumerate() {
+                check(tile.r.y >= 0. && tile.r.bottom() <= q.h + 0.01)?;
+                check(screen.hit(st,tile.r.cx()+q.x,tile.r.cy()+q.y)==Some((slot,Some(Place::Chrome(i)))))?;
+            }
+            if align == 0 {
+                let widget = What::Widget(Island::Apps);
+                shown.panel = Some(Panel {what: widget.clone(), monitor:display.id, from:more});
+                screen.refresh(st,motion,&shown,topic::ALL)?;
+                p.wait(&mut screen,400)?;
+                screen.with(st,motion,Slot::Pop,|cx,s|s.page.scroll(cx,&widget,10000.)).ok_or_else(Error::from_thread)??;
+                p.wait(&mut screen,420)?;
+                let page = &screen.surface(Slot::Pop).ok_or_else(Error::from_thread)?.page;
+                let targets: Vec<_> = page.order().into_iter().filter(|p|matches!(
+                    page.spot(*p).map(|s| &s.act),Some(crate::state::Act::App(_)))).collect();
+                check(visible + targets.len() == 72)?;
+                let last = *targets.last().ok_or_else(Error::from_thread)?;
+                let (_, pos) = screen.spot(Slot::Pop,last).ok_or_else(Error::from_thread)?;
+                check(screen.hit(st,pos.cx(),pos.cy())==Some((Slot::Pop,Some(last))))?;
+                p.note(&format!("PASS rail {rail} visible={visible}, scrollable={}, last=72",targets.len()))?;
+                shown.panel = None;
+                screen.refresh(st,motion,&shown,topic::ALL)?;
+                p.wait(&mut screen,320)?;
+            }
         }
     }
+    st.tasks = tasks;
     st.cfg.bar.rail=0;
     st.cfg.bar.dock_align=0;
     screen.refresh(st,motion,&shown,topic::ALL)?;
@@ -422,59 +489,9 @@ fn external_probe(p: &mut Probe, screen: &mut Overlay, st: &mut State, motion: M
             Error::new(windows::Win32::Foundation::E_FAIL, "Missing window event")
         })?;
         check(change.effect == effect && change.pid == pid && change.hwnd == h)?;
-        check(
-            !screen.transition(
-                st,
-                Motion {
-                    reduced: true,
-                    ..motion
-                },
-                change,
-                "Notes",
-            )? && screen.external.idle(),
-        )?;
-        let frames = screen.external.frames();
-        let animated = screen.transition(st, motion, change, "Notes")?;
-        check(animated != motion.reduced)?;
         before = after;
-        p.wait(screen, 450)?;
-        check(screen.external.idle())?;
-        let updates = screen.external.frames() - frames;
-        let mode = if motion.reduced {
-            "SKIP animation (reduced)"
-        } else if effect == Effect::Close {
-            "icon card"
-        } else if updates == 0 {
-            "SKIP live preview (card fallback)"
-        } else {
-            "thumbnail API updates"
-        };
-        p.note(&format!(
-            "PASS fixture {effect:?} | {mode} | {updates} DWM updates accepted"
-        ))?;
-    }
-    if !motion.reduced {
-        let start = screen.external.frames();
-        let bounds =
-            smooth_core::rect(screen.m.x as f32 + 60., screen.m.y as f32 + 30., 420., 280.);
-        for i in 0..12 {
-            let change = crate::scene::Change {
-                hwnd: 0,
-                pid: 0,
-                bounds,
-                monitor: screen.m.id,
-                effect: if i % 2 == 0 {
-                    Effect::Minimize
-                } else {
-                    Effect::Restore
-                },
-            };
-            check(screen.transition(st, motion, change, "Notes")?)?;
-            p.wait(screen, 32)?;
-        }
-        p.wait(screen, 360)?;
-        check(screen.external.idle() && screen.external.frames() == start)?;
-        p.note("PASS 12 rapid card transitions, cleanup and no DWM preview for invalid handles")?;
+        p.wait(screen, 300)?;
+        p.note(&format!("PASS fixture {effect:?} | native only, no overlay card"))?;
     }
     p.note("PASS external window lifecycle")
 }

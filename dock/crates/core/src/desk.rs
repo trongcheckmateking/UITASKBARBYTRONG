@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 //! Catalog grouping, recent downloads and four-side docking geometry.
@@ -354,7 +355,7 @@ pub fn memory_fraction(used:u64,total:u64)->f32{
 
 /// The additional button never competes with primary controls on short docks.
 pub fn show_pulse(b:&crate::config::Bar,w:f32,h:f32)->bool{
-    b.windows_buttons && b.show_pulse && if b.rail>=2 {h>=650.} else {w>=1280.}
+    b.windows_buttons && b.show_pulse && if b.rail>=2 {h>0.} else {w>=1280.}
 }
 pub fn history(samples:&std::collections::VecDeque<f32>)->[f32;60]{
     let mut data=[0.;60];

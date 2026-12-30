@@ -1,4 +1,4 @@
-# Lưu Ly Dock 3.5.0
+# Lưu Ly Dock 3.6.0
 
 Modified version of the supplied Smooth 0.6.0 sources by the Lưu Ly Desktop project, 2026-12-29. GNU GPL v3 only. See LICENSE. Upstream credits are retained.
 

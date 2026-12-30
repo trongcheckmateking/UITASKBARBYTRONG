@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
@@ -143,7 +144,10 @@ pub struct Overlay {
     _target: DesktopWindowTarget,
     /// The islands, and what opens above them.
     pub(crate) external_root:ContainerVisual,
-    pub(crate) external:crate::scene::Stage,
+    // The display window is click-through. This tint never changes the
+    // input window's region and goes away when the dock exits.
+    night: SpriteVisual,
+    pub(crate) warmth: u8,
     // Two tiny reusable gradient textures, never a capture of the user's desktop.
     depth: Vec<Layer>,
     bars: ContainerVisual,
@@ -210,6 +214,11 @@ impl Overlay {
         root.Children()?.InsertAtTop(&touch.visual)?;
         root.Children()?.InsertAtTop(&bars)?;
         root.Children()?.InsertAtTop(&panels)?;
+        let night = c.CreateSpriteVisual()?;
+        night.SetSize(windows_numerics::Vector2 { X: m.w as f32, Y: m.h as f32 })?;
+        night.SetBrush(&c.CreateColorBrushWithColor(windows::UI::Color { A: 255, R: 255, G: 134, B: 32 })?)?;
+        night.SetOpacity(0.)?;
+        root.Children()?.InsertAtTop(&night)?;
         let o = Overlay {
             ctx: Ctx { apps: 0, monitor: m.id, w: m.w as f32 / scale, h: m.h as f32 / scale },
             m: m.clone(),
@@ -220,7 +229,7 @@ impl Overlay {
             gfx: gfx.clone(),
             _target: target,
             external_root,
-            external: Default::default(),
+            night, warmth: 0,
             depth: Vec::new(),
             bars,
             panels,
@@ -316,7 +325,6 @@ impl Overlay {
 
     /// Glass made of a blurred picture of the wallpaper; `None` for live blur or a plain colour.
     pub fn restyle(&mut self, st: &State, motion: Motion, solid: bool, wall: Option<&Rc<Bitmap>>) -> Result<()> {
-        self.external.stop(&self.external_root);
         for layer in self.depth.drain(..) {
             let _ = self.external_root.Children()?.Remove(&layer.visual);
         }
@@ -343,7 +351,7 @@ impl Overlay {
         if st.pal.liquid && !solid {
             use smooth_core::config::Refraction;
             let depth = match st.cfg.look.refraction {
-                Refraction::Off => 0., Refraction::Soft => 0.31, Refraction::Strong => 0.57,
+                Refraction::Off => 0., Refraction::Soft => 0.34, Refraction::Strong => 0.64,
             };
             // Unsupported effects may fall back to tinted glass.
             let _ = self.style.refraction(&self.gfx, self.scale, depth);
@@ -406,13 +414,20 @@ impl Overlay {
 
     /// Bring everything on this screen in line with the state.
     pub fn refresh(&mut self, st: &State, motion: Motion, shown: &Shown, dirty: u32) -> Result<()> {
+        let warmth = if st.cfg.look.night { st.cfg.look.warmth.clamp(1, 3) } else { 0 };
+        if self.warmth != warmth {
+            let opacity = [0., 0.07, 0.13, 0.20][warmth as usize];
+            let time = if motion.reduced { Duration::ZERO } else { Duration::from_millis(240) };
+            smooth_compose::glass::fade(&self.night, None, opacity, time, Duration::ZERO)?;
+            self.warmth = warmth;
+            if self.side == Side::Gone {
+                win::visible(self.show, warmth != 0);
+            }
+        }
         let sh = self.gfx.shared.clone();
         let mine = |p: &Option<Panel>| p.clone().filter(|p| p.monitor == self.m.id);
         let (panel, menu, tip) = (mine(&shown.panel), mine(&shown.menu), mine(&shown.picker).or_else(|| mine(&shown.tip)));
         let grown = panel.as_ref().and_then(|p| Some((grows_from(st, &p.what)?, views::size(st, &sh, self.ctx, &p.what))));
-        if panel.as_ref().is_some_and(|p|in_the_middle(&p.what)) && !self.external.idle() {
-            self.external.stop(&self.external_root);
-        }
         let mut places = layout::islands(st, &sh, &mut self.ctx, grown);
         // Adding a pin changes the width of the whole bar. Keep the switches under the pointer.
         if matches!(panel.as_ref().map(|p| &p.what), Some(What::Quick(Quick::Tray))) {
@@ -928,7 +943,6 @@ impl Overlay {
 
     /// Step aside, or come back. `from`: where along the bar the pointer is, if it is on this screen.
     pub fn step_aside(&mut self, st: &State, motion: Motion, side: Side, from: Option<f32>) {
-        if side!=Side::Here{self.external.stop(&self.external_root);}
         let was = std::mem::replace(&mut self.side, side);
         if was == side {
             return;
@@ -1088,7 +1102,6 @@ impl Overlay {
             self.thumbs.clear();
         }
         soon(self.gather_until);
-        soon(self.external.tick(&self.external_root,now));
         let panels = &self.panels;
         self.fading_drags.retain(|(v, t)| {
             if now >= *t {
@@ -1099,7 +1112,7 @@ impl Overlay {
         soon(self.fading_drags.iter().map(|f| f.1).min());
         if self.hide_at.is_some_and(|t| now >= t) {
             self.hide_at = None;
-            win::visible(self.show, false);
+            if self.warmth == 0 { win::visible(self.show, false); }
         }
         soon(self.hide_at);
         next
@@ -1109,6 +1122,7 @@ impl Overlay {
             win::raise(self.show);
             win::raise(self.input);
         } else if !self.kept_off {
+            if self.warmth != 0 { win::raise(self.show); }
             win::raise(self.input);
         }
     }
@@ -1116,7 +1130,6 @@ impl Overlay {
 
 impl Drop for Overlay {
     fn drop(&mut self) {
-        self.external.stop(&self.external_root);
         self.thumbs.clear();
         self.strip = None;
         crate::uia::forget(self.input);

@@ -8,7 +8,7 @@ struct Preset {
     const char *hex, *theme, *material, *tone, *curve, *speed;
 };
 static const Preset themes[] = {
-    {L"Pha lê", 0xffb2cbff, 0x76243256, "#B2CBFF", "dark", "live", "0.43", "springy", "normal"},
+    {L"Liquid Glass", 0xffb2cbff, 0x76243256, "#B2CBFF", "dark", "wallpaper", "0.43", "springy", "normal"},
     {L"Hắc ngọc", 0xff8de6d3, 0xdb030509, "#8DE6D3", "dark", "live", "0.85", "springy", "snappy"},
     {L"Sương mai", 0xfff8c6dd, 0xadeaeaff, "#95568A", "light", "live", "0.57", "springy", "relaxed"},
     {L"Tĩnh lặng", 0xffcfbaff, 0xff212338, "#CFBAFF", "dark", "solid", "0.95", "calm", "snappy"}};
@@ -204,11 +204,11 @@ static int profile(char *buf, size_t cap, const Options &o) {
     }
     return snprintf(
         buf, cap,
-        "# Luu Ly Desktop 3.5.0 | modified Smooth 0.6.0\n"
+        "# Luu Ly Desktop 3.6.0 | modified Smooth 0.6.0\n"
         "[general]\nlanguage = \"vi\"\nname = \"\"\nsize = \"normal\"\n"
         "replace_taskbar = true\nwin_key = true\nalt_tab = false\nmedia_keys = false\nclips_key = false\n"
         "clock = \"h24\"\nweek_starts_monday = true\nwelcomed = true\nupdates = false\n\n"
-        "[look]\ntheme = \"%s\"\nglass = \"%s\"\ntint = %s\naccent = \"%s\"\n"
+        "[look]\ntheme = \"%s\"\nglass = \"%s\"\ntint = %s\naccent = \"%s\"\nliquid = %s\nrefraction = \"strong\"\n"
         "style = \"%s\"\nspeed = \"%s\"\nmarquee = %s\nalbum_colour = true\n\n"
         "[bar]\ndock_align = %d\nrail = %d\nedge = \"%s\"\norder = [\"pill\", \"apps\", \"tray\", "
         "\"status\", "
@@ -219,7 +219,7 @@ static int profile(char *buf, size_t cap, const Options &o) {
         "[alerts]\nin_pill = false\ncodes = false\nshots = false\nagents = \"off\"\n\n"
         "[feeds]\nclipboard = false\n\n[ai]\nt3 = false\nclaude = false\ncodex = false\nwarn = false\n\n"
         "[games]\nstep_aside = true\n",
-        t.theme, t.material, t.tone, t.hex, t.curve, t.speed, o.theme == 3 || !o.tools[28] ? "false" : "true",
+        t.theme, t.material, t.tone, t.hex, yes(o.theme == 0), t.curve, t.speed, o.theme == 3 || !o.tools[28] ? "false" : "true",
         o.align, o.top >= 2 ? o.top : 0, o.top == 1 ? "top" : "bottom", options,
         o.autohide == 2 ? "covered"
         : o.autohide    ? "always"

@@ -6,12 +6,23 @@ on:
 permissions:
   contents: read
 jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          rustup toolchain install 1.93.1 --profile minimal --no-self-update
+          cd dock
+          cargo +1.93.1 test --locked -p smooth-core -p smooth-motion -p smooth-shapes
   start:
     if: "!contains(github.event.head_commit.message, '[portable]')"
     strategy:
       fail-fast: false
       matrix:
-        variant: [baseline, candidate]
+        variant: [candidate]
     runs-on: windows-11-arm
     timeout-minutes: 18
     defaults:
@@ -29,7 +40,7 @@ jobs:
       - name: Attach test-only Start navigation probe
         run: |
           if ('${{ matrix.variant }}' -eq 'baseline') {
-            git restore --source=ee3c44faac035e37353a81d5b667ee77fac119a5 -- dock
+            git restore --source=7123b1aff2da2a4b0554448fc91f593734c7f9f6 -- dock
             if ($LASTEXITCODE) {throw "Missing baseline"}
           }
           $envName = '${{ matrix.variant }}'
@@ -139,7 +150,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Portable-x64
-          path: dist/LuuLy-Desktop-3.5.0-Win11-x64.zip
+          path: dist/LuuLy-Desktop-3.6.0-Win11-x64.zip
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
