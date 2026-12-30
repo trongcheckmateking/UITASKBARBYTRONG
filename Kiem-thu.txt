@@ -1,21 +1,14 @@
-LƯU LY DESKTOP 3.4.3   /   KIỂM TRA WINDOWS 11 x64
+LƯU LY DESKTOP 3.5.0   /   KIỂM TRA WINDOWS 11 x64
 
-Kiểm tra Windows 11 Enterprise ARM64, bản dựng hệ điều hành 26200
-• Nhánh qa/luuly-win11 dùng GitHub Actions và mã nguồn 3.4.2 ở 6009ea9.
-  Trình kết xuất x64 được biên dịch với MSVC. Gói portable dùng GNU x64.
-• Đã kiểm tra 20 ảnh ở 100%, 125%, 150%, 175%, 200%. Qua kiểm tra vùng
-  đầu, nội dung, chân bảng và lượt đổi nhóm 72, 5 mục trong cùng một Start.
-  https://github.com/trongcheckmateking/UITASKBARBYTRONG/actions/runs/52717197879
-• So sánh mã nguồn 3.4.2 và 3.4.3 với cùng dữ liệu và thao tác. Mỗi bản có
-  20 ảnh tĩnh ở 5 tỷ lệ. Với tỷ lệ 100% và 125%, kiểm tra vùng nhận bấm,
-  mở nhóm, quay lại và chuyển nhanh 16 lượt mỗi tỷ lệ trong cùng cửa sổ.
-  Máy ảo thử nghiệm lấy hình từ lớp giao diện Start bằng Windows Graphics
-  Capture. Mã ghi ảnh thử này không đi kèm bản phát hành.
-  https://github.com/trongcheckmateking/UITASKBARBYTRONG/actions/runs/52720648092
-• Máy ảo dùng dữ liệu mẫu. Số đo vòng lặp DwmFlush gồm thời gian chờ hệ
-  điều hành. Chưa đo FPS, chuột, touchpad hay màn hình 120 Hz trên máy thật.
-  Bộ 47 ảnh tích hợp trong bản tải về là một bài kiểm tra riêng.
-• Trên Linux, 246 kiểm thử Rust đã qua. Đã biên dịch chéo cho Windows x64.
+Kiểm tra lại với cùng ảnh nền, mức sắc độ và tỷ lệ hiển thị.
+• Bật Liquid Glass trong Giao diện. Chọn nền có chi tiết, so sánh Tắt,
+  Nhẹ, Rõ ở mục Khúc xạ. Viền phải thay đổi, các chữ giữ nguyên vị trí.
+• Thử cả Hình nền và Làm mờ trực tiếp. Tắt hiệu ứng trong suốt Windows
+  để xác nhận nền đặc. Thử mở Start, đóng và bấm lại khi đang thu.
+• Chọn Microsoft hoặc Lập trình, cuộn xuống cuối rồi quay lại nhiều lần.
+  Kiểm tra ở 100% và 125% hoặc mức hiển thị thường dùng.
+• Các số đo DwmFlush bao gồm thời gian chờ hệ điều hành. Không dùng để
+  suy ra tốc độ khung hình hay độ trễ chuột và touchpad trên máy thật.
 
 Đã thử hoạt ảnh nội dung trang trên Chromium bằng sự kiện tiện ích giả lập.
 Chưa xác nhận cài và hoạt động của tiện ích trên Chrome hoặc Edge đầy đủ.
@@ -27,7 +20,7 @@ Thử trong Windows Sandbox
    máy ảo đã tắt mạng, clipboard, camera và micrô. Bộ ứng dụng chỉ được đọc.
    Thư mục Ket-qua được phép ghi. Không mở tệp thực thi từ thư mục kết quả.
 2. Chờ thông báo Da xong trong máy ảo. Kiểm tra Tong-hop.txt và
-   Run-3.4.3\Ket-qua.txt trên máy chính. Mã thoát 0 nghĩa là các bước tự động
+   Run-3.5.0\Ket-qua.txt trên máy chính. Mã thoát 0 nghĩa là các bước tự động
    đã qua. Nếu thiếu báo cáo hoặc có FAIL, STOP hay mã khác 0, xem các tệp
    nhật ký cùng thư mục. Bấm Esc sẽ hủy bước kiểm tra chuyển động.
 3. Khi không có Sandbox, có thể chạy Kiem-tra-Win11.cmd trên Windows 11 x64
@@ -51,7 +44,7 @@ Kiểm tra nhóm ứng dụng và Liquid Glass
   Windows. Bật lại, kéo Sắc độ và khởi động lại dock để kiểm tra lưu cấu hình.
 • Nhom-ung-dung.html chỉ mô phỏng thao tác, không đo tốc độ của Windows.
 
-Kiểm tra cài đặt 3.4.3 trên Windows 11
+Kiểm tra cài đặt 3.5.0 trên Windows 11
 • Mở Nhanh trước khi chạy dock. Thử cả ba chế độ ẩn, bốn vị trí, sáu
   công tắc. Chuyển thẻ bằng Ctrl + Tab và Ctrl + Shift + Tab, sau đó mở lại.
 • Trong Cài đặt dock, cuộn xuống Hiệu ứng. Bấm Ctrl + F, gõ “tu an” rồi
@@ -62,7 +55,7 @@ Kiểm tra cài đặt 3.4.3 trên Windows 11
 • Nếu nâng cấp từ 3.4, kiểm tra thẻ, vị trí cuộn, cài đặt ẩn khi toàn màn
   hình và kéo dock. Chọn Cài đặt nhanh để xem các mục thường dùng.
 
-Kiểm tra chuyển động 3.4.3 trên Windows 11
+Kiểm tra chuyển động 3.5.0 trên Windows 11
 • Dùng 1, 4, 7 rồi hơn 24 cửa sổ. Thử một cửa sổ đang thu nhỏ và hai màn
   hình khác DPI. Mở Tổng quan, nhấn Esc ngay, mở lại khi đang thu. Kiểm tra
   không còn ảnh nổi. Lọc còn 0 kết quả, xóa bộ lọc và đi đến hàng cuối

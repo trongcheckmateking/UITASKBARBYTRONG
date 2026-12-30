@@ -2,19 +2,19 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lưu Ly 3.4.3 · Nhóm ứng dụng</title>
+<title>Lưu Ly 3.5.0 · Nhóm ứng dụng</title>
 <style>
 *{box-sizing:border-box}
 :root{font:14px/1.4 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;color-scheme:dark;color:#f7faff;--tile:#ffffff10;--line:#ffffff17;--surface:#141821f7;--edge:#ffffff25;--accent:#bcd6ff}
 body{margin:0;height:100dvh;display:grid;grid-template-rows:1fr auto;justify-items:center;padding:14px;gap:15px;background:linear-gradient(150deg,#172c5636,#06081445),url(Art/Alpenglow.png) center/cover #172342;overflow:hidden}
-body.liquid{--tile:#ffffff14;--line:#ffffff32;--surface:linear-gradient(154deg,#94aacf65,#1829478c 13%,#0a132899 66%,#091327b8);--edge:#ffffff69}
+body.liquid{--tile:#ffffff14;--line:#ffffff32;--surface:linear-gradient(154deg,#94aacf54,#18294761 13%,#0a132863 66%,#09132786);--edge:#ffffff69}
 button,input{font:inherit;color:inherit;border:0;background:transparent}
 button{cursor:pointer;transition:background-color .15s,transform .17s;touch-action:manipulation}
 button:hover{background-color:#ffffff20}
 button:active{transform:scale(.955)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;flex:none}
-.glass{background:var(--surface);border:1px solid var(--edge);box-shadow:0 23px 52px #0207144d,0 6px 14px #05091622;backdrop-filter:blur(24px) saturate(1.24)}
+.glass{background:var(--surface);border:1px solid var(--edge);box-shadow:0 23px 52px #0207144d,0 6px 14px #05091622;backdrop-filter:blur(15px) saturate(1.24)}
 .liquid .glass{box-shadow:inset 0 1px 1px #ffffff5e,inset 0 -1px 1px #b9daff45,0 22px 58px #03071452,0 4px 14px #07102940}
 main{align-self:end;width:min(640px,calc(100vw - 28px));height:auto;max-height:min(656px,calc(100dvh - 104px));min-height:0;border-radius:28px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;transform-origin:50% 100%}
 header,footer,nav,.line,.search,.card>span,.icons,#profile{display:flex;align-items:center}
@@ -77,7 +77,7 @@ body.still button{transition:none}
   <button id="close" class="round" aria-label="Đóng Start"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
  </header>
  <section id="scroll"><div id="page"></div></section>
- <footer><span id="profile"><span class="avatar">T</span>Trọng</span><small>Lưu Ly 3.4.3 · Bản xem thử</small></footer>
+ <footer><span id="profile"><span class="avatar">T</span>Trọng</span><small>Lưu Ly 3.5.0 · Bản xem thử</small></footer>
 </main>
 <nav class="glass" aria-label="Điều khiển">
  <button id="start" aria-label="Start" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></svg></button>
@@ -149,7 +149,7 @@ function enter(tile){
  const a=tile.getBoundingClientRect(), b=list.getBoundingClientRect(), h=panel.offsetHeight
  group=Number(tile.dataset.i);render();resizeFrom(h)
  page.style.transformOrigin=(a.left+a.width/2-b.left)+'px '+(a.top+a.height/2-b.top)+'px'
- motion(page,[{opacity:0,transform:'scale(.76)'},{opacity:1,transform:'scale(1.012)',offset:.73},{opacity:1,transform:'scale(1)'}],325)
+ motion(page,[{opacity:0,transform:'scale(.84)'},{opacity:1,transform:'scale(1.012)',offset:.73},{opacity:1,transform:'scale(1)'}],325)
  back.focus({preventScroll:true})
 }
 function leave(){
@@ -166,20 +166,26 @@ function leave(){
    cover.style.cssText='position:absolute;overflow:hidden;pointer-events:none;left:'+(scene.left-parent.left)+'px;top:'+(scene.top-parent.top)+'px;width:'+scene.width+'px;height:'+scene.height+'px'
    departing.style.cssText='position:absolute;top:'+(box.top-scene.top)+'px;left:'+(box.left-scene.left)+'px;width:'+box.width+'px;transform-origin:'+(dest.left+dest.width/2-box.left)+'px '+(dest.top+dest.height/2-box.top)+'px'
    cover.append(departing);panel.append(cover)
-   const a=motion(departing,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.76)'}],160)
+   const a=motion(departing,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.84)'}],160)
    if(a){a.onfinish=a.oncancel=()=>cover.remove()}else cover.remove()
  }
- motion(page,[{opacity:0,transform:'scale(1.04)'},{opacity:1,transform:'scale(1)'}],230)
+ motion(page,[{opacity:0,transform:'scale(1.025)'},{opacity:1,transform:'scale(1)'}],230)
  tile.focus({preventScroll:true})
 }
+let foldAnimation
 function togglePanel(){
  opened=!opened;$('#start').setAttribute('aria-pressed',opened)
- if(opened){panel.hidden=false;motion(panel,[{opacity:0,transform:'scale(.54,.32)'},{opacity:1,transform:'scale(1.009,1.014)',offset:.74},{transform:'scale(1)'}],270)}
- else{
-   const a=motion(panel,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.54,.32)'}],165)
-   if(a)a.onfinish=()=>{if(!opened)panel.hidden=true};else panel.hidden=true
-   $('#start').focus()
- }
+ const active=foldAnimation && ['running','pending'].includes(foldAnimation.playState)
+ if(enabled&&!reduced.matches){
+   panel.hidden=false
+   if(active)foldAnimation.reverse()
+   else{
+     const frames=[{opacity:0,transform:'scale(.6,.38)'},{opacity:1,transform:'scale(1.006,1.01)',offset:.75},{opacity:1,transform:'scale(1)'}]
+     foldAnimation=motion(panel,opened?frames:[frames[2],frames[0]],opened?260:165)
+     if(foldAnimation)foldAnimation.onfinish=()=>{panel.hidden=!opened}
+   }
+ }else panel.hidden=!opened
+ if(!opened)$('#start').focus()
 }
 page.onclick=e=>{
  const t=e.target.closest('button');if(!t)return

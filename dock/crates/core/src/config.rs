@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
@@ -55,6 +56,7 @@ choice!(
     DiskShows { Free, Activity }
 );
 choice!(Glass { Live, Wallpaper, Solid });
+choice!(Refraction { Soft, Off, Strong });
 choice!(Theme { Dark, Light, Auto });
 choice!(MotionStyle { Springy, Calm });
 choice!(MotionSpeed { Normal, Relaxed, Snappy });
@@ -176,6 +178,7 @@ pub struct Look {
     pub glass: Glass,
     /// Clear tint and specular edges on every transparent surface.
     pub liquid: bool,
+    pub refraction: Refraction,
     /// 0.3 (clear) – 0.95 (nearly solid).
     pub tint: f32,
     /// `#rrggbb`; empty follows the wallpaper.
@@ -395,6 +398,7 @@ impl Default for Look {
             theme: Theme::Auto,
             glass: Glass::Live,
             liquid: false,
+            refraction: Refraction::Soft,
             tint: 0.62,
             accent: String::new(),
             font: String::new(),
@@ -681,6 +685,12 @@ mod material_tests {
     fn old_profiles_keep_their_appearance_and_liquid_round_trips() {
         let mut c: Config = toml::from_str("[look]\nglass = 'wallpaper'\ntint = 0.52").unwrap();
         assert!(!c.look.liquid);
+        assert_eq!(c.look.refraction, Refraction::Soft);
+        for value in Refraction::ALL {
+            c.look.refraction = *value;
+            let copy: Config = toml::from_str(&toml::to_string(&c).unwrap()).unwrap();
+            assert_eq!(copy.look.refraction, *value);
+        }
         c.look.liquid = true;
         let saved: Config = toml::from_str(&toml::to_string(&c).unwrap()).unwrap();
         assert!(saved.look.liquid);

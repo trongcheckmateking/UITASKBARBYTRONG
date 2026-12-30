@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
@@ -11,6 +12,7 @@ use crate::gfx::Gfx;
 use smooth_motion::{Animated, Spring};
 use smooth_shapes::color::{Color, Palette};
 use smooth_shapes::{rect, Rect};
+use smooth_shapes::optics::{self, Band};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -37,7 +39,7 @@ pub enum Backdrop {
     /// What is behind the window, blurred live by the compositor.
     Live,
     /// The wallpaper, blurred once. Placed at the origin of the overlay.
-    Wallpaper(CompositionBrush),
+    Wallpaper(CompositionSurfaceBrush, u32, u32),
     Solid,
 }
 
@@ -45,6 +47,7 @@ pub struct GlassStyle {
     pub backdrop: Backdrop,
     pub shadow: CompositionNineGridBrush,
     pub shadow_reach: f32,
+    lens: Vec<EdgeBrush>,
 }
 
 impl GlassStyle {
@@ -59,7 +62,37 @@ impl GlassStyle {
         let nine = gfx.compositor.CreateNineGridBrush()?;
         nine.SetInsets(inset)?;
         nine.SetSource(layer.brush())?;
-        Ok(GlassStyle { backdrop, shadow: nine, shadow_reach: reach })
+        Ok(GlassStyle { backdrop, shadow: nine, shadow_reach: reach, lens: Vec::new() })
+    }
+}
+
+/// One feather mask per direction and monitor.
+/// Reused by every surface. Only the narrow bands touch the backdrop twice.
+struct EdgeBrush {
+    band: Band,
+    mask: CompositionLinearGradientBrush,
+}
+
+impl GlassStyle {
+    pub fn refraction(&mut self, gfx: &Gfx, scale: f32, depth: f32) -> Result<()> {
+        self.lens.clear();
+        if depth <= 0. || matches!(self.backdrop, Backdrop::Solid) { return Ok(()); }
+        let c = &gfx.compositor;
+        let mut next = Vec::with_capacity(4);
+        for band in optics::bands(scale, depth) {
+            let mask = c.CreateLinearGradientBrush()?;
+            let a = if band.far { 1. } else { 0. };
+            let axis = |q| if band.across_x { Vector2 { X:q, Y:0. } } else { Vector2 { X:0., Y:q } };
+            mask.SetStartPoint(axis(a))?;
+            mask.SetEndPoint(axis(1.-a))?;
+            let stops = mask.ColorStops()?;
+            for (at, alpha) in [(0.,0.94),(0.18,0.9),(0.48,0.61),(0.77,0.14),(1.,0.)] {
+                stops.Append(&c.CreateColorGradientStopWithOffsetAndColor(at, ui_color(Color::WHITE.alpha(alpha)))?)?;
+            }
+            next.push(EdgeBrush { band, mask });
+        }
+        self.lens = next;
+        Ok(())
     }
 }
 
@@ -111,6 +144,7 @@ pub struct Glass {
     /// Blurs what other glass of the same window shows underneath.
     frost: RefCell<Option<SpriteVisual>>,
     highlight: RefCell<Option<CompositionLinearGradientBrush>>,
+    lens: RefCell<Option<ContainerVisual>>,
 }
 
 const NAMES: [&HSTRING; 5] = [h!("px"), h!("py"), h!("w"), h!("h"), h!("r")];
@@ -187,6 +221,7 @@ impl Glass {
             fade_until: Cell::new(None),
             frost: RefCell::new(None),
             highlight: RefCell::new(None),
+            lens: RefCell::new(None),
         })
     }
 
@@ -207,7 +242,64 @@ impl Glass {
         Ok(x)
     }
 
+    pub fn refracting(&self) -> bool { self.lens.borrow().is_some() }
+
+    // Build the complete layer detached. If an effect is unsupported, leave
+    // the normal backdrop and all input/content layers intact.
+    fn rim_lens(&self, style: &GlassStyle) -> Result<()> {
+        let c = &self.gfx.compositor;
+        let layer = c.CreateContainerVisual()?;
+        let extent = self.rim.Size()?;
+        let expr = |s: String| self.expr(&HSTRING::from(s));
+        for edge in &style.lens {
+            let Band { width, across_x, far, matrix: [xx, _, _, yy, dx, dy] } = edge.band;
+            let v = c.CreateSpriteVisual()?;
+            let x = if across_x && far { format!("g.px + g.w * (1 - g.ax) - {width}") } else { "g.px - g.w * g.ax".into() };
+            let y = if !across_x && far { format!("g.py + g.h * (1 - g.ay) - {width}") } else { "g.py - g.h * g.ay".into() };
+            let size = if across_x { format!("Vector2({width},g.h)") } else { format!("Vector2(g.w,{width})") };
+            v.StartAnimation(h!("Offset"), &expr(format!("Vector3({x},{y},0)"))?)?;
+            v.StartAnimation(h!("Size"), &expr(size)?)?;
+            let masked = c.CreateMaskBrush()?;
+            masked.SetMask(&edge.mask)?;
+            if matches!(style.backdrop, Backdrop::Live) {
+                // Redirect just the inner part of each strip from our own
+                // backdrop visual. Stretching that sample across the band
+                // yields the same mapping as the wallpaper transform. Never
+                // sample the output layer or send pixels back to the CPU.
+                let region = c.CreateVisualSurface()?;
+                region.SetSourceVisual(&self.backdrop)?;
+                let u = if across_x && far { format!("g.w - {width}") } else { format!("{}", -dx / xx) };
+                let v0 = if !across_x && far { format!("g.h - {width}") } else { format!("{}", -dy / yy) };
+                let sample = if across_x { format!("Vector2({}, Max(1,g.h))",width/xx) }
+                             else { format!("Vector2(Max(1,g.w), {})",width/yy) };
+                region.StartAnimation(h!("SourceOffset"), &expr(format!("Vector2({u},{v0})"))?)?;
+                region.StartAnimation(h!("SourceSize"), &expr(sample)?)?;
+                let b = c.CreateSurfaceBrushWithSurface(&region)?;
+                b.SetStretch(CompositionStretch::Fill)?;
+                masked.SetSource(&b)?;
+            } else if let Backdrop::Wallpaper(base, w, h) = &style.backdrop {
+                // Native pixels -> monitor pixels -> strip-local lens.
+                // The texture stays anchored to the desktop as the panel moves.
+                let b = c.CreateSurfaceBrushWithSurface(&base.Surface()?)?;
+                b.SetStretch(CompositionStretch::None)?;
+                b.SetHorizontalAlignmentRatio(0.)?;
+                b.SetVerticalAlignmentRatio(0.)?;
+                b.SetScale(Vector2 { X: extent.X * xx / *w as f32, Y: extent.Y * yy / *h as f32 })?;
+                b.StartAnimation(h!("Offset"), &expr(format!("Vector2({dx} - ({x}) * {xx}, {dy} - ({y}) * {yy})"))?)?;
+                masked.SetSource(&b)?;
+            }
+            v.SetBrush(&masked)?;
+            layer.Children()?.InsertAtTop(&v)?;
+        }
+        self.tint.Parent()?.Children()?.InsertBelow(&layer, &self.tint)?;
+        self.lens.replace(Some(layer));
+        Ok(())
+    }
+
     pub fn style(&self, s: &GlassStyle, p: &Palette) -> Result<()> {
+        if let Some(layer) = self.lens.take() {
+            self.tint.Parent()?.Children()?.Remove(&layer)?;
+        }
         let c = &self.gfx.compositor;
         match &s.backdrop {
             Backdrop::Live => {
@@ -222,7 +314,7 @@ impl Glass {
                     self.backdrop.SetBrush(&c.CreateColorBrushWithColor(ui_color(p.solid))?)?;
                 }
             }
-            Backdrop::Wallpaper(b) => self.backdrop.SetBrush(b)?,
+            Backdrop::Wallpaper(b, ..) => self.backdrop.SetBrush(b)?,
             Backdrop::Solid => self.backdrop.SetBrush(&c.CreateColorBrushWithColor(ui_color(p.solid))?)?,
         }
         if let Some(f) = &*self.frost.borrow() {
@@ -237,7 +329,7 @@ impl Glass {
         }
         // The wallpaper is drawn as if the sprite were the whole screen.
         let expr = |e: &HSTRING| self.expr(e);
-        if let Backdrop::Wallpaper(_) = s.backdrop {
+        if let Backdrop::Wallpaper(..) = s.backdrop {
             self.backdrop.StopAnimation(h!("Offset"))?;
             self.backdrop.StopAnimation(h!("Size"))?;
             self.backdrop.SetOffset(Vector3::default())?;
@@ -245,6 +337,9 @@ impl Glass {
         } else {
             self.backdrop.StartAnimation(h!("Offset"), &expr(h!("Vector3(g.px - g.w * g.ax, g.py - g.h * g.ay, 0)"))?)?;
             self.backdrop.StartAnimation(h!("Size"), &expr(h!("Vector2(g.w, g.h)"))?)?;
+        }
+        if p.liquid && !s.lens.is_empty() {
+            let _ = self.rim_lens(s);
         }
         let tint = c.CreateLinearGradientBrush()?;
         tint.SetStartPoint(Vector2 { X: 0.0, Y: 0.0 })?;
@@ -254,9 +349,10 @@ impl Glass {
         if p.liquid {
             tint.SetEndPoint(Vector2 { X: 0.28, Y: 1.0 })?;
             for (at, color) in [
-                (0., p.tint.0.mix(Color::WHITE, 0.15).alpha(p.tint.0.a)),
-                (0.11, p.tint.0),
-                (0.66, p.tint.1.alpha(p.tint.0.a)),
+                (0., p.tint.0.mix(Color::WHITE, 0.24).alpha(p.tint.0.a)),
+                (0.08, p.tint.0),
+                (0.60, p.tint.1.alpha(p.tint.0.a)),
+                (0.94, p.tint.1),
             ] {
                 tint.ColorStops()?.Append(&c.CreateColorGradientStopWithOffsetAndColor(at, ui_color(color))?)?;
             }
@@ -438,42 +534,50 @@ impl Glass {
     }
     /// The two axes settle together after first expanding at different rates.
     /// Compositor-owned transforms never change the layout or mouse targets.
-    pub fn unfold(&self,from:(f32,f32),time:Duration,side:bool)->Result<()>{
-        if time.is_zero(){return self.show();}
-        self.show()?;
+    pub fn unfold(&self, from: (f32, f32), time: Duration, side: bool) -> Result<()> {
+        if time.is_zero() { return self.show(); }
+        // Redirection inherits the compositor's current presentation value.
+        // Calling show() here would snap both axes to 1 for a frame.
+        let reverse = self.fade_until.take().is_some();
+        self.visible.set(true);
+        self.root.SetIsVisible(true)?;
+        let time = if reverse { time.mul_f32(0.72) } else { time };
         self.shine(time, true);
-        self.root.SetCenterPoint(Vector3{X:from.0,Y:from.1,Z:0.})?;
-        let c=&self.gfx.compositor;
-        let rise=c.CreateCubicBezierEasingFunction(Vector2{X:0.19,Y:0.72},Vector2{X:0.33,Y:1.0})?;
-        let land=c.CreateCubicBezierEasingFunction(Vector2{X:0.3,Y:0.},Vector2{X:0.54,Y:1.0})?;
-        for (i,key) in SIDES.iter().enumerate(){
-            let along=(i==0)^side;
-            let k=c.CreateScalarKeyFrameAnimation()?;
-            k.InsertKeyFrame(0.,if along{0.54}else{0.32})?;
-            k.InsertKeyFrameWithEasingFunction(if along{0.68}else{0.74},if along{1.009}else{1.014},&rise)?;
-            k.InsertKeyFrameWithEasingFunction(1.,1.,&land)?;
-            k.SetDuration(span(time))?;
-            self.root.StartAnimation(key,&k)?;
+        if !reverse {
+            self.root.SetCenterPoint(Vector3 { X: from.0, Y: from.1, Z: 0. })?;
         }
-        fade(&self.root,Some(0.04),1.,time.mul_f32(0.58),Duration::ZERO)
+        let c = &self.gfx.compositor;
+        let rise = c.CreateCubicBezierEasingFunction(Vector2 { X: 0.20, Y: 0.60 }, Vector2 { X: 0.27, Y: 1. })?;
+        let settle = c.CreateCubicBezierEasingFunction(Vector2 { X: 0.32, Y: 0. }, Vector2 { X: 0.55, Y: 1. })?;
+        for (i, key) in SIDES.iter().enumerate() {
+            let along = (i == 0) ^ side;
+            let k = c.CreateScalarKeyFrameAnimation()?;
+            if !reverse { k.InsertKeyFrame(0., if along { 0.60 } else { 0.38 })?; }
+            let crest = if reverse { 1.002 } else if along { 1.006 } else { 1.010 };
+            k.InsertKeyFrameWithEasingFunction(if along { 0.73 } else { 0.77 }, crest, &rise)?;
+            k.InsertKeyFrameWithEasingFunction(1., 1., &settle)?;
+            k.SetDuration(span(time))?;
+            self.root.StartAnimation(key, &k)?;
+        }
+        fade(&self.root, (!reverse).then_some(0.04), 1., time.mul_f32(0.55), Duration::ZERO)
     }
-    pub fn fold(&self,time:Duration,side:bool)->Result<()>{
-        if time.is_zero()||!self.visible(){return self.hide();}
+    pub fn fold(&self, time: Duration, side: bool) -> Result<()> {
+        if time.is_zero() || !self.visible() { return self.hide(); }
         self.visible.set(false);
         self.shine(time, false);
-        self.fade_until.set(Some(Instant::now()+time));
-        let c=&self.gfx.compositor;
-        let away=c.CreateCubicBezierEasingFunction(Vector2{X:0.33,Y:0.0},Vector2{X:0.66,Y:0.71})?;
-        for(i,key)in SIDES.iter().enumerate(){
-            let k=c.CreateScalarKeyFrameAnimation()?;
-            k.InsertKeyFrameWithEasingFunction(1.,if (i==0)^side{0.54}else{0.32},&away)?;
+        self.fade_until.set(Some(Instant::now() + time));
+        let c = &self.gfx.compositor;
+        let away = c.CreateCubicBezierEasingFunction(Vector2 { X: 0.34, Y: 0.06 }, Vector2 { X: 0.61, Y: 0.97 })?;
+        for (i, key) in SIDES.iter().enumerate() {
+            let k = c.CreateScalarKeyFrameAnimation()?;
+            k.InsertKeyFrameWithEasingFunction(1., if (i == 0) ^ side { 0.60 } else { 0.38 }, &away)?;
             k.SetDuration(span(time))?;
-            self.root.StartAnimation(key,&k)?;
+            self.root.StartAnimation(key, &k)?;
         }
-        let opacity=c.CreateScalarKeyFrameAnimation()?;
-        opacity.InsertKeyFrameWithEasingFunction(1.,0.,&away)?;
+        let opacity = c.CreateScalarKeyFrameAnimation()?;
+        opacity.InsertKeyFrameWithEasingFunction(1., 0., &away)?;
         opacity.SetDuration(span(time))?;
-        self.root.StartAnimation(h!("Opacity"),&opacity)
+        self.root.StartAnimation(h!("Opacity"), &opacity)
     }
     /// Fade and scale in from the point nearest its owner.
     pub fn pop_in(&self, from: (f32, f32), time: Duration) -> Result<()> {

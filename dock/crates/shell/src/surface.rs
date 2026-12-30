@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
@@ -991,7 +992,7 @@ impl Surface {
             };
             if let Some((q, source)) = card {
                 let opening = next.folder.is_some();
-                out = out.mul_f32(if opening { 1.55 } else { 1.85 });
+                out = out.mul_f32(if opening { 1.25 } else { 1.40 });
                 // Scale inside the viewport clip. Search, account controls and
                 // scroll indicators never inherit the tile transform.
                 for (page, target, incoming) in [(&next, r, true), (&self.page, self.rect, false)] {
@@ -1002,9 +1003,9 @@ impl Surface {
                         let v = &body.scroller;
                         v.SetCenterPoint(Vector3 { X: x, Y: y, Z: 0. })?;
                         if incoming {
-                            scale(v, Some(if opening { 0.79 } else { 1.035 }), 1., cx.motion.folder(), Duration::ZERO)?;
+                            scale(v, Some(if opening { 0.84 } else { 1.025 }), 1., cx.motion.folder(), Duration::ZERO)?;
                         } else {
-                            smooth_compose::glass::recede(v, if opening { 1.035 } else { 0.79 }, out)?;
+                            smooth_compose::glass::recede(v, if opening { 1.025 } else { 0.84 }, out)?;
                         }
                     }
                 }
@@ -1047,6 +1048,19 @@ impl Surface {
         self.rect = r;
         self.glass.move_to(self.shape(cx, r), spring)
     }
+    /// Reuse the material when a user reverses a closing panel. Rebuild its
+    /// page so search text, hover, press, scroll and focus never leak through.
+    pub fn reopen(&mut self, cx: &Cx) -> Result<()> {
+        let mut next = Page::new(cx, &self.glass)?;
+        next.paint(cx, &self.glass, &self.what, self.rect, false)?;
+        std::mem::replace(&mut self.page, next).remove(&self.glass);
+        for (p, _) in self.old.drain(..) { p.remove(&self.glass); }
+        self.swapped = false;
+        self.home_scroll = 0.;
+        self.key = views::key(cx.st, &self.what);
+        Ok(())
+    }
+
     /// Colours or sizes changed: start over, without a transition.
     pub fn redo(&mut self, cx: &Cx, style: &GlassStyle) -> Result<()> {
         self.glass.style(style, &cx.st.pal)?;

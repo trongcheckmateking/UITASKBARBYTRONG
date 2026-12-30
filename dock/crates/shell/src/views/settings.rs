@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
@@ -64,7 +65,7 @@ pub fn draw(ui: &mut Ui, p: Page) {
         if !compact {
             top.cut_left(10.);
             ui.text("Lưu Ly", top, 17., 600, c.text);
-            ui.right("3.4.3", top, 11., 500, c.faint);
+            ui.right("3.5.0", top, 11., 500, c.faint);
         }
     }
     for (index, x) in Page::NAV.into_iter().enumerate() {
@@ -464,6 +465,10 @@ fn rows(l: &mut List, p: Page) {
                 c.look.liquid = !c.look.liquid || c.look.glass == Glass::Solid;
                 if c.look.glass == Glass::Solid { c.look.glass = Glass::Live; }
             });
+            if cfg.look.liquid && cfg.look.glass != Glass::Solid {
+                l.pick(ll("Khúc xạ", "Refraction"), ll("Uốn nền dọc viền kính", "Bend the background along the rim"),
+                    picks!(cfg.look.refraction, look.refraction; ll("Tắt","Off") => Refraction::Off, ll("Nhẹ","Soft") => Refraction::Soft, ll("Rõ","Strong") => Refraction::Strong));
+            }
             l.pick(tr("Theme"), "", picks!(cfg.look.theme, look.theme; tr("Dark") => Theme::Dark, tr("Light") => Theme::Light, tr("Like Windows") => Theme::Auto));
             l.pick(
                 tr("Background"),
@@ -724,7 +729,7 @@ fn rows(l: &mut List, p: Page) {
         }
         Page::About => {
             l.section("Lưu Ly");
-            l.note(&format!("Lưu Ly Dock 3.4.3 · Smooth {}", Version::own()));
+            l.note(&format!("Lưu Ly Dock 3.5.0 · Smooth {}", Version::own()));
             l.note(ll("Cập nhật bằng gói Lưu Ly.", "Update using the Lưu Ly package."));
             l.note(tr("Free software under the GPL 3.0 licence. An independent project, not connected with Microsoft."));
             l.button(tr("Quit"), tr("The Windows taskbar comes back at once"), tr("Quit"), Act::Quit);

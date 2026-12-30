@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
@@ -325,13 +326,28 @@ impl Overlay {
                 let l = self.gfx.layer()?;
                 l.paint(b.w as f32, b.h as f32, 1.0, |p| p.image(b, p.area(), 0.0, 1.0))?;
                 l.stretch()?;
-                let brush = l.brush().cast()?;
+                let brush = l.brush().clone();
                 self.wall = Some(l);
-                Backdrop::Wallpaper(brush)
+                Backdrop::Wallpaper(brush, b.w, b.h)
             }
             None => Backdrop::Live,
         };
+        // A closing popup must never return with obsolete wallpaper or theme.
+        self.leaving.retain(|(s, carrier)| {
+            if carrier.is_some() { return true; }
+            let _ = self.panels.Children().and_then(|v| v.Remove(&s.glass.root));
+            false
+        });
         self.style = GlassStyle::new(&self.gfx, backdrop, self.scale, Self::shadow(st))?;
+        if wall.is_none() || solid { self.wall = None; }
+        if st.pal.liquid && !solid {
+            use smooth_core::config::Refraction;
+            let depth = match st.cfg.look.refraction {
+                Refraction::Off => 0., Refraction::Soft => 0.31, Refraction::Strong => 0.57,
+            };
+            // Unsupported effects may fall back to tinted glass.
+            let _ = self.style.refraction(&self.gfx, self.scale, depth);
+        }
         let cx = Cx { gfx: &self.gfx, st, motion, ctx: self.ctx, scale: self.scale, lens: &self.lens };
         for s in self.bar.iter_mut().map(|b| &mut b.1).chain([&mut self.pop, &mut self.sheet, &mut self.menu, &mut self.tip, &mut self.cargo].into_iter().flatten()) {
             s.redo(&cx, &self.style)?;
@@ -507,7 +523,22 @@ impl Overlay {
                 }
                 (None, Some(p)) => {
                     let r = rect_of(&p);
-                    let s = Surface::new(&cx, &self.style, size, &p.what, r, anchor)?;
+                    // If a second click arrives during fold, reverse that same
+                    // surface instead of drawing two superimposed popups.
+                    let reverse = if foldable(st, motion, &p.what) {
+                        self.leaving.iter().rposition(|(s, carrier)| {
+                            carrier.is_none() && s.what == p.what && s.rect == r &&
+                                s.glass.anchor() == anchor && s.glass.leaving()
+                        })
+                    } else { None };
+                    let s = if let Some(i) = reverse {
+                        let (mut closing, _) = self.leaving.remove(i);
+                        self.panels.Children()?.Remove(&closing.glass.root)?;
+                        closing.reopen(&cx)?;
+                        closing
+                    } else {
+                        Surface::new(&cx, &self.style, size, &p.what, r, anchor)?
+                    };
                     self.panels.Children()?.InsertAtTop(&s.glass.root)?;
                     let at = match &p.what {
                         What::Menu(_) => (p.from.x, p.from.y),
@@ -530,7 +561,7 @@ impl Overlay {
                 (Some(_), None) => {
                     let s = slot.take().unwrap();
                     if foldable(st,motion,&s.what){
-                        s.glass.fold(motion.popover().mul_f32(1.04),st.cfg.bar.rail>=2)?;
+                        s.glass.fold(motion.popover().mul_f32(1.18),st.cfg.bar.rail>=2)?;
                     }else{s.glass.pop_out(motion.popover().mul_f32(0.8))?;}
                     self.leaving.push((s, None));
                 }

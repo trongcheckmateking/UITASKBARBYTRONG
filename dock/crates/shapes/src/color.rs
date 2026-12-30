@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 //! Colours: the accent taken from the wallpaper and the palettes built from it.
 use serde::{Deserialize, Serialize};
@@ -156,14 +157,14 @@ impl Palette {
         let t = ((strength - 0.3) / 0.65).clamp(0., 1.);
         p.liquid = true;
         let (top, bottom, alpha) = if dark {
-            (rgb(0x192337), rgb(0x080e1c), 0.39 + 0.36 * t)
+            (rgb(0x192337), rgb(0x080e1c), 0.20 + 0.57 * t * t.sqrt())
         } else {
-            (rgb(0xffffff), rgb(0xdceaff), 0.49 + 0.32 * t)
+            (rgb(0xffffff), rgb(0xdceaff), 0.30 + 0.53 * t * t.sqrt())
         };
         p.tint = (top.alpha(alpha), bottom.mix(accent, 0.035).alpha(alpha + 0.08));
-        p.rim = Color::WHITE.alpha(if dark { 0.54 } else { 0.92 });
+        p.rim = Color::WHITE.alpha(if dark { 0.67 } else { 0.94 });
         p.line = Color::WHITE.alpha(if dark { 0.20 } else { 0.58 });
-        p.card = Color::WHITE.alpha(if dark { 0.085 } else { 0.25 });
+        p.card = if dark { rgb(0xa1bceb).alpha(0.13) } else { Color::WHITE.alpha(0.32) };
         p.track = Color::WHITE.alpha(if dark { 0.15 } else { 0.38 });
         p.well = if dark { Color::BLACK.alpha(0.14) } else { Color::WHITE.alpha(0.32) };
         p.raised = Color::WHITE.alpha(if dark { 0.22 } else { 0.68 });
@@ -236,6 +237,21 @@ impl Palette {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn liquid_clear_range_and_legible_options() {
+        for dark in [true,false] {
+            let glass = |t| Palette::material(dark,rgb(0x7492cc),t,true);
+            assert!(glass(0.45).tint.0.a < 0.37);
+            assert!(glass(0.95).tint.0.a >= 0.75);
+            let mut last = 0.;
+            for k in 30..=95 {
+                let a=glass(k as f32/100.).tint.0.a;
+                assert!(a > last && a <= 1.);
+                last=a;
+            }
+        }
+    }
 
     #[test]
     fn liquid_preserves_opaque_fallback_and_tint_control() {
