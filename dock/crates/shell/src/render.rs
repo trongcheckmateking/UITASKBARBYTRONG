@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
@@ -144,7 +145,7 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
         }
         "ll-pulse"=>What::Pulse,
         "ll-files"=>{
-            for (i,name) in ["Lưu Ly 3.4.2.zip","Alpenglow.png","Ghi chú.txt","Bản thiết kế.pdf"].iter().enumerate(){
+            for (i,name) in ["Lưu Ly 3.4.3.zip","Alpenglow.png","Ghi chú.txt","Bản thiết kế.pdf"].iter().enumerate(){
                 st.downloads.add(smooth_core::desk::FileEntry{path:name.to_string(),name:name.to_string(),stamp:0,bytes:5301*(i+1)as u64});
             }
             What::Downloads

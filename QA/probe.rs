@@ -25,6 +25,17 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
     let mut screen=Overlay::new(gfx,st,&display)?;
     let mut shown=Shown::default();
     screen.restyle(st,motion,false,None)?;
+    let root=screen.external_root.Parent()?;
+    root.SetSize(windows_numerics::Vector2{X:display.w as f32,Y:display.h as f32})?;
+    let bg=smooth_platform::image::load("Art/Alpenglow.png",1600)?;
+    let image=smooth_compose::Bitmap::new(bg.w,bg.h,bg.bgra);
+    let wall=gfx.layer()?;
+    wall.paint(display.w as f32,display.h as f32,1.,|q|q.image(&image,q.area(),0.,1.))?;
+    root.Children()?.InsertAtBottom(&wall.visual)?;
+    p.note("QA test background attached. Starting visual capture.")?;
+    let device=capture_device()?;
+    let item=GraphicsCaptureItem::CreateFromVisual(&root)?;
+    p.note(&format!("Visual size {} x {}",item.Size()?.Width,item.Size()?.Height))?;
     screen.refresh(st,motion,&shown,topic::ALL)?;
     let from=screen.island(Island::Apps).ok_or_else(Error::from_thread)?;
     p.wait(&mut screen,400)?;
@@ -34,6 +45,11 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
         let pop=s.surface(Slot::Pop).ok_or_else(Error::from_thread)?;
         let r=crate::surface::px(pop.rect,s.scale);
         check(r.x>=0. && r.y>=0. && r.right()<=s.m.w as f32 && r.bottom()<=s.m.h as f32)?;
+        let path=std::path::Path::new(file).with_file_name(format!("actual-{scale}-{label}.png"));
+        if let Err(e)=get_png(&item,&device,&path,r.x as usize,r.y as usize,r.w as usize,r.h as usize){
+            p.note(&format!("ERROR {label}: {e:?}"))?;
+            return Err(e)
+        }
         p.note(&format!("FRAME {label} {} {} {} {}",r.x as i32+s.m.x,r.y as i32+s.m.y,r.w as i32,r.h as i32))
     };
     p.wait(&mut screen,540)?;
@@ -91,4 +107,55 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
     check(n>2)?;
     p.note(&format!("PASS 16 group navigation hits. Refresh CPU us median={} max={}. DwmFlush loop n={} median_us={} p95_us={} max_us={}",
         updates[8],updates[15],n,sample[n/2],sample[(n-1)*95/100],sample[n-1]))
+}
+
+// Capture this test's composition surface only. Never read the desktop or other windows.
+use windows::Graphics::Capture::*;
+use windows::Graphics::DirectX::Direct3D11::IDirect3DDevice;
+use windows::Graphics::DirectX::DirectXPixelFormat;
+use windows::core::Interface;
+use windows::Win32::Graphics::Direct3D11::*;
+use windows::Win32::Graphics::Direct3D::D3D_DRIVER_TYPE_WARP;
+use windows::Win32::Graphics::Dxgi::IDXGIDevice;
+use windows::Win32::System::WinRT::Direct3D11::CreateDirect3D11DeviceFromDXGIDevice;
+use windows::Graphics::Imaging::SoftwareBitmap;
+use windows::Storage::Streams::{Buffer, DataReader};
+
+fn capture_device()->Result<IDirect3DDevice> {
+    unsafe {
+        let mut dev = None;
+        D3D11CreateDevice(None, D3D_DRIVER_TYPE_WARP, windows::Win32::Foundation::HMODULE::default(),
+            D3D11_CREATE_DEVICE_BGRA_SUPPORT, None, D3D11_SDK_VERSION, Some(&mut dev), None, None)?;
+        let dxgi = dev.ok_or_else(Error::empty)?.cast::<IDXGIDevice>()?;
+        CreateDirect3D11DeviceFromDXGIDevice(&dxgi)?.cast()
+    }
+}
+fn get_png(item:&GraphicsCaptureItem, device:&IDirect3DDevice, path:&std::path::Path, x:usize,y:usize,w:usize,h:usize)->Result<()> {
+    let size=item.Size()?;
+    let pool=Direct3D11CaptureFramePool::CreateFreeThreaded(device,DirectXPixelFormat::B8G8R8A8UIntNormalized,2,size)?;
+    let session=pool.CreateCaptureSession(item)?;
+    session.StartCapture()?;
+    let end=Instant::now()+Duration::from_secs(3);
+    let frame=loop {
+        if let Ok(f)=pool.TryGetNextFrame(){break f}
+        check(Instant::now()<end)?;
+        std::thread::sleep(Duration::from_millis(2));
+    };
+    let bit=SoftwareBitmap::CreateCopyFromSurfaceAsync(&frame.Surface()?)?.join()?;
+    frame.Close()?;
+    session.Close()?;
+    pool.Close()?;
+    let (width,height)=(bit.PixelWidth()? as usize,bit.PixelHeight()? as usize);
+    check(x+w<=width && y+h<=height)?;
+    let buffer=Buffer::Create((4*width*height) as u32)?;
+    bit.CopyToBuffer(&buffer)?;
+    let mut pixels=vec![0;4*width*height];
+    DataReader::FromBuffer(&buffer)?.ReadBytes(&mut pixels)?;
+    bit.Close()?;
+    let mut bgra=Vec::with_capacity(4*w*h);
+    for j in y..y+h {
+        let start=4*(j*width+x);
+        bgra.extend_from_slice(&pixels[start..start+4*w]);
+    }
+    smooth_platform::image::save_png(path,&smooth_platform::image::Pixels{w:w as u32,h:h as u32,bgra})
 }

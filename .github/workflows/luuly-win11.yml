@@ -31,6 +31,8 @@ jobs:
             git restore --source=6009ea9fb55f4e141c792487180d77edd29ea1b3 -- dock
             if ($LASTEXITCODE) {throw "Missing baseline"}
           }
+          $cargo=Get-Content -Raw "dock/Cargo.toml"
+          Set-Content -Path "dock/Cargo.toml" -Value $cargo.Replace('"Graphics",','"Graphics_Capture", "Win32_System_WinRT_Direct3D11", "Graphics",') -Encoding utf8NoBOM
           $src="dock/crates/shell/src"
           Add-Content -Path "$src/diagnostics.rs" -Value (Get-Content QA/probe.rs -Raw)
           $code=Get-Content -Raw "$src/render.rs"
@@ -85,7 +87,7 @@ jobs:
               Write-Host "PASS $file $($i.Width)x$($i.Height) marks $marks"
             } finally {$i.Dispose()}
           }
-      - name: Check real panel bounds and animate Start on a synthetic desktop
+      - name: Capture only Start composition visuals with a synthetic background
         if: always()
         run: ./QA/probe.ps1
       - name: Exercise transitions in the same popup
