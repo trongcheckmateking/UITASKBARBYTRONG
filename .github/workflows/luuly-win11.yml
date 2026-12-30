@@ -23,18 +23,19 @@ jobs:
       - name: Check guest and build x64 renderer
         working-directory: dock
         run: |
+          Write-Host "Client session $((Get-Process -Id $PID).SessionId)"
           $os = Get-CimInstance Win32_OperatingSystem
           Write-Host "$($os.Caption) $($os.Version) $env:RUNNER_ARCH"
           if ($os.Caption -notmatch 'Windows 11') { throw "Windows 11 is required" }
-          rustup toolchain install 1.93.1-x86_64-pc-windows-msvc --profile minimal --no-self-update
+          rustup toolchain install 1.93.1-aarch64-pc-windows-msvc --profile minimal --no-self-update --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE) { throw "Rust install failed" }
-          cargo +1.93.1-x86_64-pc-windows-msvc build --locked --release --bin smooth -p smooth-shell
+          cargo +1.93.1-aarch64-pc-windows-msvc build --target x86_64-pc-windows-msvc --locked --release --bin smooth -p smooth-shell
           if ($LASTEXITCODE) { throw "Build failed" }
       - name: Render Start, 72 apps, 5 apps and Liquid Glass
         run: |
           $env:SMOOTH_HOME = Join-Path $env:RUNNER_TEMP "LuuLy-Settings"
           New-Item -ItemType Directory -Path $env:SMOOTH_HOME,qa-output | Out-Null
-          $exe = Resolve-Path dock\target\release\smooth.exe
+          $exe = Resolve-Path dock\target\x86_64-pc-windows-msvc\release\smooth.exe
           foreach ($view in 'll-catalog','ll-many','ll-small','ll-liquid') {
             foreach ($dpi in '1','1.25','1.5','1.75','2') {
               $name="qa-output/$view-$dpi.png"
@@ -69,8 +70,9 @@ jobs:
       - name: Exercise transitions in the same popup
         if: always()
         run: |
+          if (!(Test-Path qa-output)) {throw "Missing build"}
           $env:SMOOTH_HOME = Join-Path $env:RUNNER_TEMP "LuuLy-Settings"
-          $exe = Resolve-Path dock\target\release\smooth.exe
+          $exe = Resolve-Path dock\target\x86_64-pc-windows-msvc\release\smooth.exe
           $p=Start-Process $exe -ArgumentList '--render','ll-live','qa-output/live.txt','vi' -Wait -PassThru
           Get-Content qa-output/live.txt
           if ($p.ExitCode -or !(Select-String -Quiet -Path qa-output/live.txt -Pattern 'PASS Start same-popup')) {throw "Live check failed ($($p.ExitCode))"}
