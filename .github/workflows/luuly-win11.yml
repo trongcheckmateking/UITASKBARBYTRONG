@@ -1,0 +1,60 @@
+name: Luu Ly Windows 11 Start QA
+on:
+  push:
+    branches: [qa/luuly-win11]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  start:
+    runs-on: windows-11-arm
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "8"
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: "2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check guest and build x64 renderer
+        working-directory: dock
+        run: |
+          $os = Get-CimInstance Win32_OperatingSystem
+          Write-Host "$($os.Caption) $($os.Version) $env:RUNNER_ARCH"
+          if ($os.Caption -notmatch 'Windows 11') { throw "Windows 11 is required" }
+          rustup toolchain install 1.93.1-x86_64-pc-windows-msvc --profile minimal --no-self-update
+          if ($LASTEXITCODE) { throw "Rust install failed" }
+          cargo +1.93.1-x86_64-pc-windows-msvc build --locked --release --bin smooth -p smooth-shell
+          if ($LASTEXITCODE) { throw "Build failed" }
+      - name: Render Start, 72 apps, 5 apps and Liquid Glass
+        run: |
+          $env:SMOOTH_HOME = Join-Path $env:RUNNER_TEMP "LuuLy-Settings"
+          New-Item -ItemType Directory -Path $env:SMOOTH_HOME,qa-output | Out-Null
+          $exe = Resolve-Path dock\target\release\smooth.exe
+          foreach ($view in 'll-catalog','ll-many','ll-small','ll-liquid') {
+            foreach ($dpi in '1','1.25','1.5','1.75','2') {
+              $name="qa-output/$view-$dpi.png"
+              $p=Start-Process $exe -ArgumentList '--render',$view,$name,'vi',"scale=$dpi" -Wait -PassThru
+              if ($p.ExitCode -or !(Test-Path $name)) {throw "Rendering $name failed ($($p.ExitCode))"}
+              Write-Host "PASS $name"
+            }
+          }
+      - name: Exercise transitions in the same popup
+        if: always()
+        run: |
+          $env:SMOOTH_HOME = Join-Path $env:RUNNER_TEMP "LuuLy-Settings"
+          $exe = Resolve-Path dock\target\release\smooth.exe
+          $p=Start-Process $exe -ArgumentList '--render','ll-live','qa-output/live.txt','vi' -Wait -PassThru
+          Get-Content qa-output/live.txt
+          if ($p.ExitCode -or !(Select-String -Quiet -Path qa-output/live.txt -Pattern 'PASS Start same-popup')) {throw "Live check failed ($($p.ExitCode))"}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Start-Win11
+          path: qa-output/
+          retention-days: 7
+          if-no-files-found: warn
