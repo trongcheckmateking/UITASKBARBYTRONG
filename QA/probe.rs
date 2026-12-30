@@ -169,6 +169,27 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
             }
         }
     }
+    // Feed the live backdrop visual a known pattern in this diagnostic
+    // build only. A host backdrop is absent from isolated visual captures.
+    for mode in ["off","strong"] {
+        #[cfg(luuly35)] {
+            use smooth_core::config::Refraction;
+            st.cfg.look.refraction=if mode=="off"{Refraction::Off}else{Refraction::Strong};
+        }
+        screen.restyle(st,motion,false,None)?;
+        screen.refresh(st,motion,&shown,topic::ALL)?;
+        let panel=screen.surface(Slot::Pop).unwrap();
+        let rect=crate::surface::px(panel.rect,screen.scale);
+        let target=gfx.layer()?;
+        target.paint(rect.w,rect.h,1.,|q|q.image(&grid,q.area(),0.,1.))?;
+        panel.glass.qa_pattern(&target)?;
+        #[cfg(luuly35)] {
+            p.note(&format!("VISUAL {mode} enabled={}",panel.glass.refracting()))?;
+            check(panel.glass.refracting()==(mode=="strong"))?;
+        }
+        p.wait(&mut screen,320)?;
+        mark(&mut p,&screen,&format!("visual-{mode}"))?;
+    }
     screen.restyle(st,motion,true,None)?;
     screen.refresh(st,motion,&shown,topic::ALL)?;
     p.wait(&mut screen,200)?;

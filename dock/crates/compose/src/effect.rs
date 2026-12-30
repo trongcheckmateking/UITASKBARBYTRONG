@@ -1,4 +1,3 @@
-// Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 //! Minimal effect graph nodes for `CompositionEffectFactory`: the compositor only needs to be
 //! told which Direct2D effect it is and what its properties are.
 use windows::core::*;
@@ -11,7 +10,6 @@ use windows::Win32::System::WinRT::Graphics::Direct2D::*;
 pub enum Value {
     F32(f32),
     U32(u32),
-    Matrix([f32; 6]),
 }
 
 #[implement(IGraphicsEffect, IGraphicsEffectSource, IGraphicsEffectD2D1Interop)]
@@ -24,10 +22,6 @@ pub struct Effect {
 impl Effect {
     pub fn saturation(source: IGraphicsEffectSource, amount: f32) -> IGraphicsEffect {
         Effect { id: CLSID_D2D1Saturation, values: vec![Value::F32(amount)], source }.into()
-    }
-    pub fn lens(source: IGraphicsEffectSource, matrix: [f32; 6]) -> IGraphicsEffect {
-        // Linear interpolation, hard border, 3x2 image-to-output transform.
-        Effect { id: CLSID_D2D12DAffineTransform, values: vec![Value::U32(1), Value::U32(1), Value::Matrix(matrix), Value::F32(0.)], source }.into()
     }
     pub fn blur(source: IGraphicsEffectSource, sigma: f32) -> IGraphicsEffect {
         // Deviation, optimisation (balanced), border (hard: no transparent edge creeping in).
@@ -58,7 +52,6 @@ impl IGraphicsEffectD2D1Interop_Impl for Effect_Impl {
         match self.values.get(i as usize) {
             Some(Value::F32(v)) => PropertyValue::CreateSingle(*v)?.cast(),
             Some(Value::U32(v)) => PropertyValue::CreateUInt32(*v)?.cast(),
-            Some(Value::Matrix(m)) => PropertyValue::CreateSingleArray(m)?.cast(),
             None => Err(E_INVALIDARG.into()),
         }
     }

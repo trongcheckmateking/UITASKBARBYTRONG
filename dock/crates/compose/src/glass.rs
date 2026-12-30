@@ -66,12 +66,11 @@ impl GlassStyle {
     }
 }
 
-/// One mask and (for Live) one effect factory per direction and monitor.
+/// One feather mask per direction and monitor.
 /// Reused by every surface. Only the narrow bands touch the backdrop twice.
 struct EdgeBrush {
     band: Band,
     mask: CompositionLinearGradientBrush,
-    live: Option<CompositionEffectBrush>,
 }
 
 impl GlassStyle {
@@ -90,15 +89,7 @@ impl GlassStyle {
             for (at, alpha) in [(0.,0.94),(0.18,0.9),(0.48,0.61),(0.77,0.14),(1.,0.)] {
                 stops.Append(&c.CreateColorGradientStopWithOffsetAndColor(at, ui_color(Color::WHITE.alpha(alpha)))?)?;
             }
-            let live = if matches!(self.backdrop, Backdrop::Live) {
-                let param = CompositionEffectSourceParameter::Create(h!("behind"))?;
-                let source = Effect::saturation(param.cast()?, 1.20);
-                let effect = Effect::lens(source.cast()?, band.matrix);
-                let brush = c.CreateEffectFactory(&effect)?.CreateBrush()?;
-                brush.SetSourceParameter(h!("behind"), &c.CreateHostBackdropBrush()?)?;
-                Some(brush)
-            } else { None };
-            next.push(EdgeBrush { band, mask, live });
+            next.push(EdgeBrush { band, mask });
         }
         self.lens = next;
         Ok(())
@@ -270,8 +261,22 @@ impl Glass {
             v.StartAnimation(h!("Size"), &expr(size)?)?;
             let masked = c.CreateMaskBrush()?;
             masked.SetMask(&edge.mask)?;
-            if let Some(brush) = &edge.live {
-                masked.SetSource(brush)?;
+            if matches!(style.backdrop, Backdrop::Live) {
+                // Redirect just the inner part of each strip from our own
+                // backdrop visual. Stretching that sample across the band
+                // yields the same mapping as the wallpaper transform. Never
+                // sample the output layer or send pixels back to the CPU.
+                let region = c.CreateVisualSurface()?;
+                region.SetSourceVisual(&self.backdrop)?;
+                let u = if across_x && far { format!("g.w - {width}") } else { format!("{}", -dx / xx) };
+                let v0 = if !across_x && far { format!("g.h - {width}") } else { format!("{}", -dy / yy) };
+                let sample = if across_x { format!("Vector2({}, Max(1,g.h))",width/xx) }
+                             else { format!("Vector2(Max(1,g.w), {})",width/yy) };
+                region.StartAnimation(h!("SourceOffset"), &expr(format!("Vector2({u},{v0})"))?)?;
+                region.StartAnimation(h!("SourceSize"), &expr(sample)?)?;
+                let b = c.CreateSurfaceBrushWithSurface(&region)?;
+                b.SetStretch(CompositionStretch::Fill)?;
+                masked.SetSource(&b)?;
             } else if let Backdrop::Wallpaper(base, w, h) = &style.backdrop {
                 // Native pixels -> monitor pixels -> strip-local lens.
                 // The texture stays anchored to the desktop as the panel moves.

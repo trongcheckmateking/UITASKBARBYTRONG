@@ -37,6 +37,7 @@ jobs:
           else { "RUSTFLAGS=--check-cfg=cfg(luuly35)" >> $env:GITHUB_ENV }
           $cargo=Get-Content -Raw "dock/Cargo.toml"
           Set-Content -Path "dock/Cargo.toml" -Value $cargo.Replace('"Graphics",','"Graphics_Capture", "Win32_System_WinRT_Graphics_Capture", "Win32_System_WinRT_Direct3D11", "Graphics",') -Encoding utf8NoBOM
+          Add-Content -Path "dock/crates/compose/src/glass.rs" -Value 'impl Glass { pub fn qa_pattern(&self, target:&crate::gfx::Layer)->Result<()> { self.backdrop.SetBrush(target.brush()) } }'
           $src="dock/crates/shell/src"
           Add-Content -Path "$src/diagnostics.rs" -Value (Get-Content QA/probe.rs -Raw)
           $code=Get-Content -Raw "$src/render.rs"
@@ -112,7 +113,7 @@ jobs:
           if-no-files-found: warn
 
   pack:
-    if: contains(github.event.head_commit.message, '[portable]')
+    if: contains(github.event.head_commit.message, '[portable]') || contains(github.event.head_commit.message, '[full]')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
