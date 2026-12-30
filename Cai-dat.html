@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lưu Ly 3.4.3 · Cài đặt</title>
+<title>Lưu Ly 3.5.0 · Cài đặt</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#f6f8ff;--soft:#c3cde1;--faint:#a3b2ce;--accent:#adcaff;--line:#eef5ff21;--panel:linear-gradient(145deg,#19253beb,#101420e8);--card:#eef4ff0d;--base:#0c111f99;--chosen:#d9e5ff29;--glow:#a9ccff21}
@@ -9,7 +9,7 @@ body:before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradi
 .light{color-scheme:light;--ink:#111c34;--soft:#404d69;--faint:#55647d;--accent:#1b51a5;--line:#1f31502a;--panel:linear-gradient(155deg,#f4f9ffed,#e0e7f6e8);--card:#ffffff82;--base:#22385814;--chosen:#fff;--glow:#356be019}
 body.liquid{--panel:linear-gradient(158deg,rgb(38 55 79 / var(--tint)),rgb(10 19 32 / calc(var(--tint) + .1)));--line:#e7f0ff42;--card:#ffffff14;--base:#0002}
 body.light.liquid{--panel:linear-gradient(158deg,rgb(255 255 255 / calc(var(--tint) + .1)),rgb(221 237 255 / calc(var(--tint) + .17)));--card:#fff4;--line:#fff8}
-.liquid main{box-shadow:inset 0 1px 1px #ffffff94,inset 0 -1px 1px #ffffff4d,0 0 0 1px #ccdfff36,0 22px 64px #040b2369;backdrop-filter:blur(26px) saturate(1.24)}
+.liquid main{box-shadow:inset 0 1px 1px #ffffff94,inset 0 0 var(--rim,8px) #c9e7ff42,inset 0 -1px 1px #ffffff4d,0 0 0 1px #ccdfff36,0 22px 64px #040b2369;backdrop-filter:blur(16px) saturate(1.24)}
 body.solid{--panel:#171e31}body.solid.light{--panel:#eef3fc}
 .wrapper{width:min(900px,100%);min-width:0}
 main{display:grid;grid-template-columns:220px minmax(0,1fr);background:var(--panel);border-radius:26px;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff28,0 0 0 1px #bbcffe44,0 32px 90px #01041077;backdrop-filter:blur(36px) saturate(1.3);height:clamp(458px,calc(100dvh - 108px),660px)}
@@ -56,7 +56,7 @@ footer{margin:12px auto 0;max-width:max-content;gap:15px;padding:6px 8px 6px 16p
 </style>
 <div class="wrapper">
 <main>
-<aside><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>Lưu Ly<small>3.4.3</small></div><nav aria-label="Danh mục"></nav></aside>
+<aside><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>Lưu Ly<small>3.5.0</small></div><nav aria-label="Danh mục"></nav></aside>
 <section><header><h1>Cài đặt nhanh</h1><div class="search"><input aria-label="Tìm cài đặt" placeholder="Tìm cài đặt" spellcheck="false" maxlength="80"><kbd>Ctrl + F</kbd><button id="clear" aria-label="Xóa tìm kiếm" hidden></button></div></header>
 <div id="scroll"><div id="content"></div></div></section>
 </main><footer><span>Mô phỏng · Chỉ thay đổi trong bản xem thử</span><button id="reset">Đặt lại</button></footer></div>
@@ -811,6 +811,9 @@ const pages=[
     "Kính trong cho dock, Start và mọi bảng Lưu Ly",
     false,
     "Liquid Glass"
+   ],
+   [
+    "pick", "Khúc xạ", "Uốn nền dọc viền kính", [["Tắt",false],["Nhẹ",true],["Rõ",false]], "Khúc xạ"
    ],
    [
     "pick",
@@ -1628,7 +1631,7 @@ const pages=[
    ],
    [
     "note",
-    "Lưu Ly Dock 3.4.3 · Smooth 0.6.0"
+    "Lưu Ly Dock 3.5.0 · Smooth 0.6.0"
    ],
    [
     "note",
@@ -1674,7 +1677,11 @@ pages.forEach(([name,slug],i)=>{
 })
 function sync(){
  document.body.classList.toggle('liquid',!!memory.get('Liquid Glass'))
- document.body.style.setProperty('--tint',.39+.36*(memory.get('Sắc độ')??45)/100)
+ document.body.style.setProperty('--tint',.20+.57*Math.pow((memory.get('Sắc độ')??45)/100,1.5))
+ const strength=memory.get('Khúc xạ')??1
+ document.body.style.setProperty('--rim',strength===0?'0px':strength===1?'8px':'18px')
+ const optics=document.querySelector('[aria-label="Khúc xạ"]')
+ if(optics)optics.closest('.row').style.display=memory.get('Liquid Glass')?'':'none'
  document.body.classList.toggle('still',memory.get('Bật hiệu ứng')===false)
  document.body.classList.toggle('light',memory.get('Chủ đề')===1)
  document.body.classList.toggle('solid',memory.get('Nền')===2)

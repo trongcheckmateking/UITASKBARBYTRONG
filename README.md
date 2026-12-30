@@ -1,21 +1,23 @@
-# Lưu Ly Desktop 3.4.3
+# Lưu Ly Desktop 3.5.0
 
 Thanh tác vụ và trình khởi chạy cho Windows 11 x64. Có thể thử dock song song với thanh tác vụ gốc trước khi chọn thay thế. Bảng điều khiển dùng Win32 và GDI+. Dock chạy trong tiến trình Rust riêng.
 
 ## Dùng bản portable
 
-1. Thoát hẳn phiên bản cũ. Giải nén toàn bộ gói **LuuLy-Desktop-3.4.3-Win11-x64.zip** sang một thư mục mới. Gói tải mã nguồn từ GitHub cần được biên dịch theo hướng dẫn bên dưới.
+1. Thoát hẳn phiên bản cũ. Giải nén toàn bộ gói **LuuLy-Desktop-3.5.0-Win11-x64.zip** sang một thư mục mới. Gói tải mã nguồn từ GitHub cần được biên dịch theo hướng dẫn bên dưới.
 2. Mở **LuuLy.exe → Chạy thử** để giữ thanh tác vụ Windows. Trong chế độ này, hãy thử Start, Tìm kiếm và Tổng quan bằng các nút trên dock. Phím tắt toàn cục vẫn do Windows xử lý.
 3. Muốn dùng menu Lưu Ly cho cả nút Start và phím Win, chọn **Dừng dock → Áp dụng dock**, tắt **Start của Windows** trong **Thanh tác vụ → Nút và nhóm** và bật phím Win trong **Cài đặt dock → Phím tắt**.
 4. Nhấn **×** để ẩn bảng điều khiển và tiếp tục chạy nền. Mở lại từ khay hệ thống hoặc chạy lại LuuLy.exe. Chọn **Thoát hẳn** để dừng dock và trả lại thanh Windows. Nếu cần khôi phục, chạy **Khoi-phuc.cmd** trong thư mục đã giải nén.
 
 Các tệp chạy chưa ký số. Dùng tài khoản thông thường và giữ nguyên các biện pháp bảo vệ trên máy. Xem [hướng dẫn chi tiết](Huong-dan.txt) và [quy trình kiểm thử Windows](Kiem-thu.txt).
 
-## Thay đổi trong 3.4.3
+## Liquid Glass và chuyển động trong 3.5.0
 
-Khi mở hoặc đóng nhóm, chỉ lưới ứng dụng phóng theo ô đã chọn. Ô tìm kiếm đi cùng mép trên, các nút tài khoản và nguồn đi cùng mép dưới khi bảng đổi chiều cao. Lưu Ly giữ tối đa một trang cũ để làm mờ khi bấm liên tiếp và khôi phục ngay phần danh sách đang xem. Chế độ Liquid Glass bổ sung phản sáng di chuyển trên viền. Đây là hiệu ứng của Windows Composition, chưa mô phỏng khúc xạ quang học theo nền như macOS.
+Vào **Cài đặt dock → Giao diện → Liquid Glass**. Bật hiệu ứng trong suốt của Windows. Dùng **Khúc xạ → Nhẹ** cho viền mỏng, **Rõ** để thấy nền bị uốn nhiều hơn, **Tắt** để giữ màu kính và bỏ hiệu ứng quang học. Kéo **Sắc độ** sang trái để kính trong hơn. Nếu khó đọc chữ, kéo sang phải hoặc chọn **Màu đặc**.
 
-Máy ảo Windows 11 Enterprise ARM64 đã chạy trình kết xuất x64 của bản 3.4.2 với dữ liệu mẫu, 20 ảnh ở 5 tỷ lệ và bài thử nhóm 72 và 5 mục. [Nhật ký lần thử](https://github.com/trongcheckmateking/UITASKBARBYTRONG/actions/runs/52717197879). [Đối chiếu hai bản trên Windows 11](https://github.com/trongcheckmateking/UITASKBARBYTRONG/actions/runs/52720648092) với 32 lần điều hướng mỗi bản ở tỷ lệ 100% và 125%. Xem Kiem-thu.txt để biết phạm vi thử nghiệm.
+Bốn dải sát mép lấy mẫu nền lệch dần về phía trong và hòa vào vùng giữa. Chữ và biểu tượng giữ nguyên tỷ lệ. **Hình nền** dùng ảnh nền màn hình. **Làm mờ trực tiếp** dùng nền do Windows cung cấp, độ rõ phụ thuộc vào hệ thống. Khi trình điều khiển không hỗ trợ bộ lọc, Lưu Ly có thể dùng kính pha màu. Đây là cách mô phỏng riêng của Lưu Ly, chưa có khúc xạ quang học đầy đủ như macOS.
+
+Khi mở lại một bảng đang thu ở cùng vị trí, Lưu Ly đảo chiều trên chính lớp kính cũ. Tắt **Khúc xạ** để giảm chi phí vẽ. Chế độ giảm chuyển động của Windows vẫn có hiệu lực.
 
 ## Nhóm ứng dụng và Liquid Glass
 
@@ -25,7 +27,7 @@ Trong ứng dụng, chọn **Cài đặt dock → Giao diện → Liquid Glass**
 
 Khi mở nhóm, nội dung bung từ ô vừa chọn. Bấm mũi tên quay lại để trở về vị trí cuộn cũ. Vẫn có thể chuyển sang **Danh sách**. Chế độ giảm chuyển động của Windows và công tắc hiệu ứng của Lưu Ly được ưu tiên.
 
-## Cài đặt trong 3.4.3
+## Cài đặt trong 3.5.0
 
 Mở **Cai-dat.html** để xem trước bố cục, tìm kiếm và thử công tắc bằng dữ liệu mẫu. Giữ thư mục Art bên cạnh. Bản mô phỏng chạy cục bộ, mọi thay đổi chỉ tồn tại trong lần xem đó. Các lệnh mở chương trình và kết nối dịch vụ cần dùng ứng dụng Windows.
 
@@ -93,7 +95,7 @@ rustup target add x86_64-pc-windows-gnu
 python tools/build.py
 ```
 
-Trên Linux có thể dùng `python3`. Đặt `WINDRES` và `RC_x86_64_pc_windows_gnu` thành `x86_64-w64-mingw32-windres` nếu cần. Bản dựng dùng Cargo.lock và sinh **dist/LuuLy-Desktop-3.4.3-Win11-x64.zip**. Script cập nhật mã SHA-256 của dock trong bản sao mã nguồn điều khiển, biên dịch hai chương trình kiểm thử Windows, kiểm tra định dạng x64 và đóng gói cùng mã nguồn. Hãy giữ LuuLy.exe và Engine/smooth.exe cùng phiên bản.
+Trên Linux có thể dùng `python3`. Đặt `WINDRES` và `RC_x86_64_pc_windows_gnu` thành `x86_64-w64-mingw32-windres` nếu cần. Bản dựng dùng Cargo.lock và sinh **dist/LuuLy-Desktop-3.5.0-Win11-x64.zip**. Script cập nhật mã SHA-256 của dock trong bản sao mã nguồn điều khiển, biên dịch hai chương trình kiểm thử Windows, kiểm tra định dạng x64 và đóng gói cùng mã nguồn. Hãy giữ LuuLy.exe và Engine/smooth.exe cùng phiên bản.
 
 ### Kiểm thử
 

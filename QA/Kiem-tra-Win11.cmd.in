@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title Luu Ly Desktop 3.4.3 - Kiem tra Windows 11
+title Luu Ly Desktop 3.5.0 - Kiem tra Windows 11
 pushd "%~dp0" || exit /b 1
 set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 set "RC=1"
@@ -15,13 +15,13 @@ set "LIVE=0"
 if /i "%~1"=="--live" set "LIVE=1"
 if /i "%~1"=="--sandbox" (
   if not exist "C:\LuuLyOutput\" goto missing
-  set "RUN=C:\LuuLyOutput\Run-3.4.3"
+  set "RUN=C:\LuuLyOutput\Run-3.5.0"
   set "LIVE=1"
 )
 if exist "%RUN%" goto missing
 mkdir "%RUN%" || goto missing
 set "REPORT=%RUN%\Ket-qua.txt"
-echo Luu Ly 3.4.3 Windows QA - %date% %time%>"%REPORT%"
+echo Luu Ly 3.5.0 Windows QA - %date% %time%>"%REPORT%"
 echo No taskbar takeover. Test data only. Live overlay requested = %LIVE%.>>"%REPORT%"
 echo Kiem tra he dieu hanh va ma bam bon tep chay...
 "%PS%" -NoLogo -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $sys=Get-CimInstance Win32_OperatingSystem; Write-Output ($sys.Caption + ' build ' + $sys.BuildNumber); if([int]$sys.BuildNumber -lt 22000 -or $sys.ProductType -ne 1 -or -not [Environment]::Is64BitOperatingSystem){Write-Output 'SKIP - Windows 11 x64 required';exit 2}; if((Get-FileHash -LiteralPath '.\QA\PlatformTests.exe' -Algorithm SHA256).Hash -ne '__HASH_PlatformTests__' -or (Get-FileHash -LiteralPath '.\Engine\smooth.exe' -Algorithm SHA256).Hash -ne '__HASH_smooth__' -or (Get-FileHash -LiteralPath '.\LuuLy.exe' -Algorithm SHA256).Hash -ne '__HASH_LuuLy__' -or (Get-FileHash -LiteralPath '.\QA\ShellTests.exe' -Algorithm SHA256).Hash -ne '__HASH_ShellTests__'){Write-Output 'FAIL - changed executable';exit 3};Write-Output 'PASS - version and executable hashes'" >>"%REPORT%" 2>&1

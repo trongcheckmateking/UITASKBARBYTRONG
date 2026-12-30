@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   start:
+    if: "!contains(github.event.head_commit.message, '[portable]')"
     strategy:
       fail-fast: false
       matrix:
@@ -109,3 +110,74 @@ jobs:
           path: qa-output/
           retention-days: 7
           if-no-files-found: warn
+
+  pack:
+    if: contains(github.event.head_commit.message, '[portable]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install cross compiler and pinned toolchains
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64-posix
+          rustup toolchain install 1.93.1 --profile minimal --target x86_64-pc-windows-gnu --no-self-update
+          python3 -m pip install --target "$RUNNER_TEMP/zig" ziglang==0.13.0
+          echo "$RUNNER_TEMP/zig/ziglang" >> "$GITHUB_PATH"
+      - name: Build the portable desktop archive
+        env:
+          RUSTUP_TOOLCHAIN: 1.93.1
+          WINDRES: x86_64-w64-mingw32-windres
+          RC_x86_64_pc_windows_gnu: x86_64-w64-mingw32-windres
+          AR_x86_64_pc_windows_gnu: x86_64-w64-mingw32-ar
+        run: |
+          python3 tools/build.py
+          sha256sum dist/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Portable-x64
+          path: dist/LuuLy-Desktop-3.5.0-Win11-x64.zip
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+  smoke:
+    needs: pack
+    runs-on: windows-11-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Portable-x64
+          path: archive
+      - name: Test the actual package on Windows 11
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $os = Get-CimInstance Win32_OperatingSystem
+          Write-Host "$($os.Caption) $($os.Version) $env:RUNNER_ARCH"
+          if ($os.Caption -notmatch 'Windows 11') {throw 'Windows 11 required'}
+          $z=Get-Item archive/*.zip
+          $tmp=New-Item -ItemType Directory -Path verification
+          $sha=(Get-FileHash -Algorithm SHA256 -LiteralPath $z.FullName).Hash
+          "$sha  $($z.Name)" | Set-Content -Path "$tmp/sha.txt" -Encoding ascii
+          Write-Host "Portable ZIP SHA256 $sha"
+          Expand-Archive -LiteralPath $z.FullName -DestinationPath extracted
+          Set-Location extracted/LuuLy
+          $env:TEMP=(New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/portable-qa").FullName
+          & cmd.exe /d /c 'Kiem-tra-Win11.cmd --quiet'
+          $qa=$LASTEXITCODE
+          $out=Get-ChildItem -Path $env:TEMP -Directory -Filter 'LuuLy-QA-*' | Select-Object -First 1
+          if ($out) { Copy-Item -Path "$out/*.txt" -Destination $tmp }
+          $env:SMOOTH_HOME=(New-Item -ItemType Directory -Path "$env:TEMP/test-profile").FullName
+          $p=Start-Process Engine/smooth.exe -ArgumentList '--render','ll-live','live.txt','vi' -Wait -PassThru
+          if (Test-Path live.txt) {Copy-Item live.txt $tmp;Get-Content live.txt}
+          if ($p.ExitCode -or !(Select-String -Quiet -Path live.txt -Pattern "PASS runtime sequence")) {throw "Packaged motion test failed"}
+          if ($qa) {throw "Packaged UI tests failed ($qa)"}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Verification-Win11
+          path: verification/
+          retention-days: 7

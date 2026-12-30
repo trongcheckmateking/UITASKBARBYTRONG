@@ -1,4 +1,4 @@
-# Lưu Ly Dock 3.4.3
+# Lưu Ly Dock 3.5.0
 
 Modified version of the supplied Smooth 0.6.0 sources by the Lưu Ly Desktop project, 2026-12-29. GNU GPL v3 only. See LICENSE. Upstream credits are retained.
 
@@ -241,3 +241,12 @@ changes. Restoring a deep scroll starts directly at the visible strips.
 The optional reflection animates the existing gradient brush. No desktop
 capture is included in the distributed engine. The QA branch uses a
 separate Windows 11 VM fixture to inspect its own synthetic panel.
+
+## 3.5.0 · 2026-12-30
+
+Lưu Ly Desktop modified the material palette, edge optics, backdrop effects,
+configuration, previews, shell, transitions, diagnostics and build metadata.
+GPL-3.0-only. The new optical code uses masked affine samples near each edge.
+Wallpaper mode reads the user's wallpaper file off the UI thread. Live mode
+uses Windows Composition's host backdrop. Neither mode records the desktop.
+Reopening a folding panel can reuse its glass while replacing page state.
