@@ -43,6 +43,29 @@ jobs:
               Write-Host "PASS $name"
             }
           }
+      - name: Verify x64 PNG geometry and header, body and footer content
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $files = @(Get-ChildItem qa-output -Filter '*.png')
+          if ($files.Count -ne 20) {throw "Expected 20 Start images"}
+          foreach ($file in $files) {
+            $i = [System.Drawing.Bitmap]::FromFile($file.FullName)
+            try {
+              $k=[double]::Parse($file.BaseName.Split('-')[-1],[Globalization.CultureInfo]::InvariantCulture)
+              $h=if ($file.Name.StartsWith('ll-many-')) {716} elseif ($file.Name.StartsWith('ll-small-')) {348} else {0}
+              if ($i.Width -ne [int](720*$k) -or ($h -gt 0 -and $i.Height -ne [int][math]::Floor($h*$k))) {throw "Wrong size $file $($i.Width)x$($i.Height)"}
+              $marks=@(0,0,0)
+              for($y=52;$y -lt ($i.Height/$k-52);$y+=2) {
+                $region=if($y -lt 112){0}elseif($y -gt ($i.Height/$k-103)){2}else{1}
+                for($x=56;$x -lt 664;$x+=2) {
+                  $v=$i.GetPixel([int]($x*$k),[int]($y*$k))
+                  if($v.R+$v.G+$v.B -gt 525){$marks[$region]++}
+                }
+              }
+              if($marks -contains 0){throw "Blank band in $file $marks"}
+              Write-Host "PASS $file $($i.Width)x$($i.Height) marks $marks"
+            } finally {$i.Dispose()}
+          }
       - name: Exercise transitions in the same popup
         if: always()
         run: |
