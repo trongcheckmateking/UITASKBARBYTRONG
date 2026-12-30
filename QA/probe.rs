@@ -17,6 +17,7 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
     st.cfg.bar.show_start=true;
     st.cfg.look.liquid=true;
     crate::render::sample_catalog(st);
+    st.refresh_catalog();
     let sys=util::system_look();
     st.pal=smooth_core::color::Palette::material(true,st.accent,0.45,true);
     let motion=Motion{style:smooth_motion::Style::Springy,reduced:false,..Default::default()};

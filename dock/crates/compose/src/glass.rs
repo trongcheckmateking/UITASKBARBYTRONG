@@ -321,6 +321,30 @@ impl Glass {
         v.StartAnimation(h!("Offset"), &x)
     }
 
+    /// Keep the two ends of Start attached to the *current* glass, even
+    /// while its spring is travelling to a different height. Both sprites
+    /// use the same painted surface. The grid fills only the space between.
+    pub fn start_edges(&self, chrome: &crate::gfx::Layer, grid: &ContainerVisual, height: f32) -> Result<SpriteVisual> {
+        let c = &self.gfx.compositor;
+        let size = chrome.visual.Size()?;
+        let split = (size.Y * 0.5).round();
+        let footer = c.CreateSpriteVisual()?;
+        footer.SetSize(size)?;
+        footer.SetBrush(chrome.brush())?;
+        footer.SetClip(&c.CreateInsetClipWithInsets(0., split, 0., 0.)?)?;
+        chrome.visual.SetClip(&c.CreateInsetClipWithInsets(0., 0., 0., size.Y - split)?)?;
+        // Page::anchor is pinned to the final height, at the dock's
+        // fractional anchor. Cancel the difference separately at each end.
+        let head = format!("({height} - g.h) * g.ay");
+        let top = grid.Offset()?.Y;
+        chrome.visual.StartAnimation(h!("Offset.Y"), &self.expr(&HSTRING::from(head.as_str()))?)?;
+        footer.StartAnimation(h!("Offset.Y"), &self.expr(&HSTRING::from(format!("(g.h - {height}) * (1 - g.ay)")))?)?;
+        grid.StartAnimation(h!("Offset.Y"), &self.expr(&HSTRING::from(format!("{top} + {head}")))?)?;
+        let clip = grid.Clip()?.cast::<InsetClip>()?;
+        clip.StartAnimation(h!("BottomInset"), &self.expr(&HSTRING::from(format!("Max(0, {height} - g.h)")))?)?;
+        Ok(footer)
+    }
+
     fn numbers(&self, s: Shape) -> [f32; 5] {
         let (ax, ay) = self.anchor.get();
         [s.rect.x + s.rect.w * ax, s.rect.y + s.rect.h * ay, s.rect.w, s.rect.h, s.radius]

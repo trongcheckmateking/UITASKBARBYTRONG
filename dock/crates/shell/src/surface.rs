@@ -255,6 +255,7 @@ pub struct Page {
     root: ContainerVisual,
     above: ContainerVisual,
     chrome: Layer,
+    start_footer: Option<SpriteVisual>,
     size: Rect,
     body: Option<Body>,
     hover: Option<Frame>,
@@ -297,6 +298,7 @@ impl Page {
             root,
             above,
             chrome,
+            start_footer: None,
             size: Rect::default(),
             body: None,
             hover: None,
@@ -379,7 +381,8 @@ impl Page {
         self.tab_index = Self::tab(cx, w);
         let k = cx.scale;
         let p = px(at, k);
-        if (p.w, p.h) != (self.size.w, self.size.h) {
+        let resized = (p.w, p.h) != (self.size.w, self.size.h);
+        if resized {
             self.pin(glass, p)?;
             // These are as large as the page.
             for f in [self.hover.take(), self.ring.take(), self.focus.take()].into_iter().flatten() {
@@ -395,12 +398,30 @@ impl Page {
         self.out = out;
         self.parts(cx)?;
         self.sprites(cx)?;
+        let split = launcher && self.out.body.is_some() && !cx.motion.reduced;
+        let edges_changed = resized || split != self.start_footer.is_some();
+        if edges_changed {
+            if let Some(footer) = self.start_footer.take() {
+                self.drop_part(&footer);
+                self.chrome.visual.StopAnimation(h!("Offset.Y"))?;
+                self.chrome.visual.SetOffset(Vector3::default())?;
+                self.chrome.visual.SetClip(None::<&CompositionClip>)?;
+            }
+        }
         match self.out.body {
             Some((area, total)) => {
                 let fresh = self.body.is_none();
-                if swap || filter_changed || self.body.as_ref().is_none_or(|b| b.area != area || b.total != total) {
+                if edges_changed || swap || filter_changed || self.body.as_ref().is_none_or(|b| b.area != area || b.total != total) {
                     let was = self.body.take();
                     let mut b = Body::new(cx, &self.root, area, total)?;
+                    if split {
+                        if let Some(old) = self.start_footer.take() {
+                            self.drop_part(&old);
+                        }
+                        let footer = glass.start_edges(&self.chrome, &b.clip, p.h)?;
+                        self.root.Children()?.InsertAbove(&footer, &self.chrome.visual)?;
+                        self.start_footer = Some(footer);
+                    }
                     if swap {
                         b.scroll = 0.0;
                         if dx != 0. {
