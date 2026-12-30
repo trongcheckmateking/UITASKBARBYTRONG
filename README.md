@@ -11,7 +11,15 @@ Thanh tác vụ và trình khởi chạy cho Windows 11 x64. Có thể thử doc
 
 Các tệp chạy chưa ký số. Dùng tài khoản thông thường và giữ nguyên các biện pháp bảo vệ trên máy. Xem [hướng dẫn chi tiết](Huong-dan.txt) và [quy trình kiểm thử Windows](Kiem-thu.txt).
 
-## Liquid Glass và chuyển động trong 3.5.0
+## Dùng các tính năng trong 3.6.0
+
+- **Dock trái và phải** dùng hai cột theo mặc định. Chọn **Cài đặt dock → Thanh tác vụ → Dock dọc hai cột** để chuyển về một cột. Nhấn **…** rồi cuộn khi số ứng dụng vượt quá chiều cao màn hình.
+- **Start** cho phép mở app ngay khi nhấn biểu tượng nhỏ. Nhấn tên, số lượng hoặc khoảng trống để xem cả nhóm. Nhấp phải biểu tượng để quản lý app.
+- **Điều khiển nhanh → Ánh sáng đêm** bật tắt lớp màu ấm của Lưu Ly trên các màn hình chạy dock. Đặt mức Nhẹ, Vừa hoặc Đậm trong **Giao diện**. Lớp này biến mất khi thoát hẳn, độc lập với Night light của Windows.
+- **Liquid Glass** là chủ đề đầu tiên trong thẻ Giao diện của LuuLy.exe. Với hồ sơ cũ, chọn lại ô đó trước khi chạy để áp dụng kính, nguồn Hình nền và khúc xạ Rõ. Khi rê giữa các ô, vệt phản sáng dịch chuyển trên lớp kính. Tắt **Ánh sáng khi rê và nhấn** để ngừng phản chiếu theo con trỏ.
+- Windows tự xử lý mở, thu nhỏ, khôi phục và đóng ứng dụng. Lưu Ly đã bỏ cả hình thu nhỏ lẫn thẻ biểu tượng bay theo cửa sổ, kể cả khi cấu hình cũ từng bật chúng. Xem trước khi rê chuột và Tổng quan vẫn hoạt động.
+
+## Liquid Glass và chuyển động
 
 Vào **Cài đặt dock → Giao diện → Liquid Glass**. Bật hiệu ứng trong suốt của Windows. Dùng **Khúc xạ → Nhẹ** cho viền mỏng, **Rõ** để thấy nền bị uốn nhiều hơn, **Tắt** để giữ màu kính và bỏ hiệu ứng quang học. Kéo **Sắc độ** sang trái để kính trong hơn. Nếu khó đọc chữ, kéo sang phải hoặc chọn **Màu đặc**.
 
@@ -23,11 +31,11 @@ Khi mở lại một bảng đang thu ở cùng vị trí, Lưu Ly đảo chiề
 
 Mở [Nhom-ung-dung.html](Nhom-ung-dung.html) để thử bằng dữ liệu mẫu. Chọn **Microsoft** để cuộn qua 72 mục, nhấn **Esc** rồi mở **Lập trình** với 5 mục. Dùng hai nút dưới cùng để so sánh hiệu ứng và vật liệu. Bản HTML bật sẵn kính để xem thử và chỉ thao tác trong trình duyệt.
 
-Trong ứng dụng, chọn **Cài đặt dock → Giao diện → Liquid Glass**. Tùy chọn này mặc định tắt để giữ giao diện khi nâng cấp. Kính áp dụng cho dock, Start, Tìm kiếm, Tải xuống, Tổng quan, cài đặt và các bảng nổi của Lưu Ly. Chọn **Làm mờ trực tiếp** hoặc **Hình nền**, sau đó chỉnh **Sắc độ**. Chọn **Màu đặc** để tắt kính. Khi Windows tắt hiệu ứng trong suốt, Lưu Ly dùng nền đặc.
+Trong ứng dụng, chọn **Cài đặt dock → Giao diện → Liquid Glass**. Hồ sơ cũ được giữ nguyên cho đến khi bạn chọn lại chủ đề. Kính áp dụng cho dock, Start, Tìm kiếm, Tải xuống, Tổng quan, cài đặt và các bảng nổi của Lưu Ly. Chọn **Làm mờ trực tiếp** hoặc **Hình nền**, sau đó chỉnh **Sắc độ**. Chọn **Màu đặc** để tắt kính. Khi Windows tắt hiệu ứng trong suốt, Lưu Ly dùng nền đặc.
 
 Khi mở nhóm, nội dung bung từ ô vừa chọn. Bấm mũi tên quay lại để trở về vị trí cuộn cũ. Vẫn có thể chuyển sang **Danh sách**. Chế độ giảm chuyển động của Windows và công tắc hiệu ứng của Lưu Ly được ưu tiên.
 
-## Cài đặt trong 3.5.0
+## Cài đặt
 
 Mở **Cai-dat.html** để xem trước bố cục, tìm kiếm và thử công tắc bằng dữ liệu mẫu. Giữ thư mục Art bên cạnh. Bản mô phỏng chạy cục bộ, mọi thay đổi chỉ tồn tại trong lần xem đó. Các lệnh mở chương trình và kết nối dịch vụ cần dùng ứng dụng Windows.
 
@@ -37,7 +45,7 @@ Mở **Cai-dat.html** để xem trước bố cục, tìm kiếm và thử công
 | --- | --- |
 | Tự ẩn, toàn màn hình, vị trí, khởi động cùng Windows | Cài đặt nhanh |
 | Căn dock, kéo sang cạnh khác, cỡ biểu tượng, Tải xuống | Thanh tác vụ |
-| Tốc độ, Win + Tab, mở, thu nhỏ và đóng cửa sổ | Hiệu ứng |
+| Tốc độ, Win + Tab, bung thu bảng, phản sáng | Hiệu ứng |
 | Cuộn, vuốt, xem trước, kéo thả, nhấp giữa | Chuột và touchpad |
 | Phím Win, Alt + Tab | Phím tắt |
 | Màu, kính, phông chữ và ngôn ngữ | Giao diện |
@@ -75,14 +83,13 @@ Tiện ích không chặn phím, không gửi dữ liệu lên mạng và không
 | Start → Vừa dùng | Quay lại tối đa ba ứng dụng vừa dùng có trong danh mục. Chỉ ghi nhớ trong phiên hiện tại. Tắt công tắc để xóa danh sách. |
 | Tải xuống | Chọn Tất cả, Tài liệu, Ảnh hoặc Tệp nén. Mỗi thẻ giữ tối đa tám tệp gần nhất. Kéo để sao chép, giữ Shift khi kéo để cho phép di chuyển. |
 | Chuột phải Start → Hiệu năng | Xem CPU, RAM, tốc độ mạng và tối đa năm tiến trình. Bấm CPU hoặc RAM để đổi thứ tự. Có nút mở Task Manager. |
-| Cài đặt dock → Cài đặt nhanh | Tự ẩn, xem trước cửa sổ và chọn cạnh. Khởi động cùng Windows là tùy chọn. |
+| Cài đặt dock → Cài đặt nhanh | Tự ẩn và chọn cạnh. Khởi động cùng Windows là tùy chọn. |
 
 Nút Hiệu năng xuất hiện khi bật nhóm nút Windows và dock có đủ chỗ. Menu chuột phải Start vẫn có lệnh này trên màn hình nhỏ. Tải xuống quét một lượt trên luồng nền, bỏ qua các mục ẩn, mục hệ thống và một số đuôi tệp đang tải.
 
 ### Chuyển động và điều khiển
 
-- Trong **Cài đặt dock → Hiệu ứng**, chọn riêng hiệu ứng bung bảng, mở cửa sổ, thu nhỏ, khôi phục và đóng. Mở **Chuyen-dong.html** để thử quỹ đạo mô phỏng ở ba tốc độ. Giữ thư mục Art bên cạnh tệp HTML.
-- Với ứng dụng khác, Lưu Ly dùng hình thu nhỏ do Windows cung cấp hoặc thẻ đại diện. Khi cửa sổ đã đóng, hiệu ứng có thể chỉ còn biểu tượng. Chế độ toàn màn hình, giảm chuyển động và nội dung được bảo vệ có thể làm thay đổi hoặc bỏ qua hiệu ứng.
+- Chọn **Cài đặt dock → Hiệu ứng** để điều chỉnh bung thu bảng, Win + Tab và phản hồi biểu tượng. Chuyen-dong.html là bản minh họa cũ cho các quỹ đạo cửa sổ đã loại bỏ.
 - Rê chuột trên ứng dụng để xem trước. Kéo vạch nhỏ để đổi cạnh. Có tùy chọn cho cuộn, vuốt, nút Back và cảm ứng trên touchpad.
 - **Win + S** mở Tìm kiếm, **Win + Tab** mở Tổng quan khi đã áp dụng dock và bật phím tắt. Xem **Xem-truoc.html** để thử giao diện mô phỏng 3.0. Một số tính năng gốc như Jump Lists vẫn cần thanh Windows.
 

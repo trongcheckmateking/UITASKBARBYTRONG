@@ -871,11 +871,15 @@ fn grip(ui: &mut Ui, r: Rect, side: bool) {
 }
 // Count each painted row once, independent of DPI. Shrink spacing first,
 // then reserve a button for a scrollable overflow on very short displays.
-fn side_slots(h: f32, fixed: usize, count: usize, handle: bool) -> usize {
+fn side_slots(h: f32, fixed: usize, count: usize, handle: bool, cols: usize) -> usize {
     let available = h - 22. - if handle { 26. } else { 6. };
     let capacity = (available / 34.).floor().max(1.) as usize;
-    let slots = capacity.saturating_sub(fixed).max(1);
+    let slots = (capacity * cols).saturating_sub(fixed).max(1);
     if count <= slots { count } else { slots - 1 }
+}
+fn side_pins(st: &State) -> Vec<usize> {
+    if !st.cfg.bar.show_pins { return Vec::new(); }
+    pinned_tray(st).take(if st.cfg.bar.side_grid { 4 } else { 2 }).collect()
 }
 pub fn side_count(st: &State, ctx: &mut Ctx) -> usize {
     let b = &st.cfg.bar;
@@ -883,9 +887,11 @@ pub fn side_count(st: &State, ctx: &mut Ctx) -> usize {
     let fixed = 1 + (b.show_desktop && b.order.contains(&Island::ShowDesktop)) as usize
         + b.has_status() as usize + b.show_start as usize + tool_count(st, *ctx)
         + b.show_home as usize + (b.show_time || b.show_date) as usize
-        + (b.windows_status && b.show_tray) as usize;
-    ctx.apps = side_slots(ctx.h, fixed, count, b.move_dock);
-    fixed + ctx.apps + (ctx.apps < count) as usize
+        + (b.windows_status && b.show_tray) as usize + side_pins(st).len()
+        + (b.windows_status && b.show_bell) as usize + (b.windows_status && b.show_language) as usize;
+    let cols = if b.side_grid { 2 } else { 1 };
+    ctx.apps = side_slots(ctx.h, fixed, count, b.move_dock, cols);
+    (fixed + ctx.apps + (ctx.apps < count) as usize).div_ceil(cols)
 }
 fn sidebar(ui: &mut Ui) {
     let st = ui.st;
@@ -899,8 +905,16 @@ fn sidebar(ui: &mut Ui) {
         grip(ui, handle, true);
     }
     let step = ((a.h - 6.) / n.max(1) as f32).min(46.);
-    let icon = b.icon_size.min(step - 6.).max(10.);
-    let mut tile = || a.cut_top(step).inset(5., 1.);
+    let cols = if b.side_grid { 2 } else { 1 };
+    let cell = (a.w - 8.) / cols as f32;
+    let icon = b.icon_size.min(step - 6.).min(cell - 6.).max(10.);
+    let mut index = 0;
+    let mut tile = || {
+        let col = index % cols;
+        let row = index / cols;
+        index += 1;
+        rect(a.x + 4. + col as f32 * cell, a.y + row as f32 * step, cell, step).inset(1., 1.)
+    };
     if b.show_start {
         let r = tile();
         ui.out.sprites.push(Sprite {
@@ -1015,6 +1029,17 @@ fn sidebar(ui: &mut Ui) {
         tr("Settings"),
         Act::Open(What::Settings(Page::General)),
     );
+    for pin in side_pins(st) {
+        let q = tile();
+        let d = q.w.min(q.h).min(32.);
+        super::quick::tray_icon(ui, pin, q.center(d,d));
+    }
+    if b.windows_status && b.show_language {
+        ui.icon_button(tile(), g::KEYBOARD, "Win + Space", Act::Shell(Os::Language));
+    }
+    if b.windows_status && b.show_bell {
+        ui.icon_button(tile(), g::BELL, tr("Notifications"), Act::Shell(Os::Calendar));
+    }
     if b.windows_status && b.show_tray {
         let q = tile();
         let action = if st.tray.is_empty() { Act::Shell(Os::Tray) } else { Act::Toggle(What::Quick(Quick::Overflow)) };
@@ -1044,7 +1069,8 @@ fn sidebar(ui: &mut Ui) {
     if b.show_time || b.show_date {
         let q = tile();
         let date = Date::of(st.now);
-        let clock = st.clock(minutes(st.now));
+        let now = minutes(st.now);
+        let clock = if b.side_grid { format!("{:02}:{:02}", now/60, now%60) } else { st.clock(now) };
         let date_text = format!("{:02}/{:02}",date.d,date.m);
         let both = b.show_time && b.show_date;
         let dy = if both { 6. } else { 0. };
@@ -1059,5 +1085,26 @@ fn sidebar(ui: &mut Ui) {
         let s = ui.spot(q, "Màn hình nền", 12., Act::ShowDesktop);
         s.tip=Some("Màn hình nền".into());
         s.alt = Act::Open(What::Menu(Menu::Bar));
+    }
+}
+
+#[test]
+fn side_grids_keep_all_apps_reachable() {
+    for h in [320., 480., 576., 650., 720., 1080., 2160.] {
+        for fixed in 0..20 {
+            for n in [0, 1, 3, 7, 14, 72, 240] {
+                for grip in [true, false] {
+                    let one = side_slots(h, fixed, n, grip, 1);
+                    let two = side_slots(h, fixed, n, grip, 2);
+                    assert!(two >= one && two <= n);
+                    for (visible, cols) in [(one,1), (two,2)] {
+                        let slots = visible + usize::from(visible < n);
+                        let capacity = (((h - if grip {48.} else {28.})/34.).floor() as usize) * cols;
+                        assert!(slots <= capacity.saturating_sub(fixed).max(1));
+                        if n>visible { assert!(slots >= 1); }
+                    }
+                }
+            }
+        }
     }
 }

@@ -242,6 +242,18 @@ The optional reflection animates the existing gradient brush. No desktop
 capture is included in the distributed engine. The QA branch uses a
 separate Windows 11 VM fixture to inspect its own synthetic panel.
 
+## 3.6.0 · 2026-12-31
+
+- The side dock uses a one or two-column layout with scrollable overflow.
+  The app bar reserves the matching width and panels clear the rail.
+- Group icons launch individual apps. The title and count enter the group.
+- Removed external window overlays. Only the diagnostic fixture observes
+  window changes. Hover previews and the switcher retain thumbnails.
+- Quick settings toggle a click-through warm tint on dock monitors.
+  The dock never writes to Windows Night light settings.
+- The first controller preset selects refracted wallpaper. A moving
+  highlight follows changes in hover targets using compositor keyframes.
+
 ## 3.5.0 · 2026-12-30
 
 Lưu Ly Desktop modified the material palette, edge optics, backdrop effects,

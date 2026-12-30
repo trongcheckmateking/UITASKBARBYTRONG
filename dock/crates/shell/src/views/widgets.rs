@@ -39,7 +39,7 @@ pub fn size(st: &State, ctx: Ctx, w: &What) -> (f32, f32) {
             Island::Apps => {
                 let n = st.tasks_on(ctx.monitor).len().saturating_sub(ctx.apps).max(1);
                 {
-                    let room = (ctx.w - if st.cfg.bar.rail >= 2 { 112. } else { 40. }).max(84.);
+                    let room = (ctx.w - if st.cfg.bar.rail >= 2 { 112. + smooth_core::desk::rail_extra(&st.cfg.bar) } else { 40. }).max(84.);
                     let cols = (room / 84.).floor().clamp(1., 5.) as usize;
                     (n.min(cols) as f32 * 84. + 24., (n.div_ceil(cols) as f32 * 86. + 24.).min(max))
                 }
@@ -640,7 +640,7 @@ mod tests {
 
 fn preview_grid(st:&State,ctx:Ctx,n:usize)->(usize,f32,f32){
  let w:f32=if !st.cfg.bar.large_preview{236.}else if n==1{354.}else if n<=3{286.}else{236.};
- let room=(ctx.w-if st.cfg.bar.rail>=2 {112.}else{40.}).max(90.);
+ let room=(ctx.w-if st.cfg.bar.rail>=2 {112.+smooth_core::desk::rail_extra(&st.cfg.bar)}else{40.}).max(90.);
  let width=w.min(room);
  (n.min(4).min((room/width)as usize).max(1),width,if width<=236.{176.}else{width*0.56+52.})
 }

@@ -53,6 +53,8 @@ footer{margin:12px auto 0;max-width:max-content;gap:15px;padding:6px 8px 6px 16p
 @media(max-width:850px){main{grid-template-columns:195px minmax(0,1fr)}.pick button{padding:3px 8px}.row:has(.pick){align-items:stretch;flex-direction:column;gap:7px}nav button{font-size:12px}header{padding-inline:16px}#scroll{padding-inline:14px}kbd{display:none}}
 @media(max-width:690px){body{padding:10px}main{grid-template-columns:1fr;grid-template-rows:max-content minmax(0,1fr);height:calc(100dvh - 90px);border-radius:21px}aside{padding:7px 8px 3px;border:0;border-bottom:1px solid var(--line)}.brand{font-size:16px}nav{display:flex;overflow:auto;gap:5px;padding-bottom:6px}nav button{width:auto;gap:6px;flex:none}nav h3{display:none}header{padding:12px;flex-wrap:wrap}h1{font-size:17px}.search{width:100%;margin-top:4px}.pick{overflow:auto}#scroll{padding-inline:10px}.row{padding:10px;font-size:13px}.pick button{padding:4px 7px;font-size:12px}footer{gap:6px;font-size:11px}footer button{white-space:nowrap}.row input{max-width:110px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;background:#ff8620;opacity:var(--warmth,0);z-index:500}
+@media(prefers-reduced-motion:no-preference){body:not(.still)::after{transition:opacity .24s ease}}
 </style>
 <div class="wrapper">
 <main>
@@ -130,21 +132,7 @@ const pages=[
    ],
    [
     "section",
-    "Thường dùng"
-   ],
-   [
-    "toggle",
-    "Xem trước cửa sổ",
-    "Rê chuột lên biểu tượng ứng dụng",
-    true,
-    "Xem trước cửa sổ"
-   ],
-   [
-    "toggle",
-    "Bật hiệu ứng",
-    "Điều khiển mọi chuyển động của dock",
-    true,
-    "Bật hiệu ứng"
+    "Khởi động"
    ],
    [
     "toggle",
@@ -176,30 +164,6 @@ const pages=[
    ],
    [
     "pick",
-    "Vị trí dock",
-    "",
-    [
-     [
-      "Dưới cùng",
-      true
-     ],
-     [
-      "Trên cùng",
-      false
-     ],
-     [
-      "Trái",
-      false
-     ],
-     [
-      "Phải",
-      false
-     ]
-    ],
-    "Vị trí dock"
-   ],
-   [
-    "pick",
     "Căn dock",
     "",
     [
@@ -217,6 +181,13 @@ const pages=[
      ]
     ],
     "Căn dock"
+   ],
+   [
+    "toggle",
+    "Dock dọc hai cột",
+    "Áp dụng ở cạnh trái và phải",
+    true,
+    "Dock dọc hai cột"
    ],
    [
     "toggle",
@@ -473,38 +444,6 @@ const pages=[
    ],
    [
     "section",
-    "Cửa sổ ứng dụng"
-   ],
-   [
-    "toggle",
-    "Mở cửa sổ",
-    "",
-    true,
-    "Mở cửa sổ"
-   ],
-   [
-    "toggle",
-    "Thu nhỏ và khôi phục",
-    "",
-    true,
-    "Thu nhỏ và khôi phục"
-   ],
-   [
-    "toggle",
-    "Đóng cửa sổ",
-    "",
-    true,
-    "Đóng cửa sổ"
-   ],
-   [
-    "toggle",
-    "Xem trước khi chuyển động",
-    "Dùng hình thu nhỏ từ Windows khi có thể",
-    true,
-    "Xem trước khi chuyển động"
-   ],
-   [
-    "section",
     "Biểu tượng và dock"
    ],
    [
@@ -544,10 +483,10 @@ const pages=[
    ],
    [
     "toggle",
-    "Ánh sáng khi nhấn",
+    "Ánh sáng khi rê và nhấn",
     "",
     true,
-    "Ánh sáng khi nhấn"
+    "Ánh sáng khi rê và nhấn"
    ],
    [
     "toggle",
@@ -813,7 +752,24 @@ const pages=[
     "Liquid Glass"
    ],
    [
-    "pick", "Khúc xạ", "Uốn nền dọc viền kính", [["Tắt",false],["Nhẹ",true],["Rõ",false]], "Khúc xạ"
+    "pick",
+    "Khúc xạ",
+    "Uốn nền dọc viền kính",
+    [
+     [
+      "Tắt",
+      false
+     ],
+     [
+      "Nhẹ",
+      true
+     ],
+     [
+      "Rõ",
+      false
+     ]
+    ],
+    "Khúc xạ"
    ],
    [
     "pick",
@@ -875,6 +831,37 @@ const pages=[
     "Nhập tên phông chữ đã cài. Để trống để dùng phông hệ thống.",
     "Segoe UI",
     "Kiểu chữ"
+   ],
+   [
+    "section",
+    "Màu màn hình"
+   ],
+   [
+    "toggle",
+    "Ánh sáng đêm",
+    "Lớp màu ấm của Lưu Ly",
+    false,
+    "Ánh sáng đêm"
+   ],
+   [
+    "pick",
+    "Độ ấm",
+    "",
+    [
+     [
+      "Nhẹ",
+      false
+     ],
+     [
+      "Vừa",
+      true
+     ],
+     [
+      "Đậm",
+      false
+     ]
+    ],
+    "Độ ấm"
    ],
    [
     "section",
@@ -1077,14 +1064,14 @@ const pages=[
    ],
    [
     "toggle",
-    "Thông báo",
+    "Chuông thông báo",
     "",
     true,
     "Tray4"
    ],
    [
     "toggle",
-    "Mạng",
+    "Biểu tượng mạng",
     "",
     true,
     "Tray5"
@@ -1251,7 +1238,7 @@ const pages=[
    ],
    [
     "toggle",
-    "Thông báo",
+    "Thông báo trong bảng chính",
     "",
     true,
     "Home5"
@@ -1442,10 +1429,10 @@ const pages=[
    ],
    [
     "field",
-    "GitHub",
+    "Tài khoản GitHub",
     "Hiển thị đóng góp công khai của người dùng này",
     "Tên người dùng",
-    "GitHub"
+    "Tài khoản GitHub"
    ]
   ]
  ],
@@ -1676,8 +1663,9 @@ pages.forEach(([name,slug],i)=>{
  btn.insertAdjacentHTML('afterbegin',icon(icons[i]));btn.onclick=()=>select(i)
 })
 function sync(){
+ document.body.style.setProperty('--warmth',memory.get('Ánh sáng đêm')?[.07,.13,.2][memory.get('Độ ấm')??1]:0)
  document.body.classList.toggle('liquid',!!memory.get('Liquid Glass'))
- document.body.style.setProperty('--tint',.20+.57*Math.pow((memory.get('Sắc độ')??45)/100,1.5))
+ document.body.style.setProperty('--tint',.155+.615*Math.pow((memory.get('Sắc độ')??45)/100,1.5))
  const strength=memory.get('Khúc xạ')??1
  document.body.style.setProperty('--rim',strength===0?'0px':strength===1?'8px':'18px')
  const optics=document.querySelector('[aria-label="Khúc xạ"]')
@@ -1700,8 +1688,8 @@ function addRow(r){
    el.onclick=()=>{
      memory.set(id,!val(r))
      if(id==='Liquid Glass'&&val(r)&&memory.get('Nền')===2){
-       memory.set('Nền',0)
-       content.querySelectorAll('[aria-label="Nền"] button').forEach((b,i)=>b.setAttribute('aria-pressed',i===0))
+       memory.set('Nền',1)
+       content.querySelectorAll('[aria-label="Nền"] button').forEach((b,i)=>b.setAttribute('aria-pressed',i===1))
      }
      el.setAttribute('aria-checked',val(r));sync()
    }

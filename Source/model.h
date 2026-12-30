@@ -19,7 +19,7 @@ static const wchar_t *days[] = {L"Chủ nhật", L"Thứ Hai", L"Thứ Ba", L"Th
 static const wchar_t *dates[] = {L"CHỦ NHẬT", L"THỨ HAI", L"THỨ BA", L"THỨ TƯ",
                                  L"THỨ NĂM",  L"THỨ SÁU", L"THỨ BẢY"};
 static constexpr int FULLSCREEN_HIDE = 42, MOVE_DOCK = 43, PREF_COUNT = 44;
-static constexpr int quickPrefs[] = {FULLSCREEN_HIDE, MOVE_DOCK, 30, 28, 24, 40};
+static constexpr int quickPrefs[] = {FULLSCREEN_HIDE, MOVE_DOCK};
 struct Options {
     int align = 0, theme = 0, size = 1, top = 0, widget = 0, zoom = 1, autohide = 0, minutes = 1;
     int tools[PREF_COUNT] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,

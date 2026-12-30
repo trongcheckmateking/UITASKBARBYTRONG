@@ -269,6 +269,10 @@ pub fn snap(x: f32, y: f32, w: f32, h: f32) -> (u8, u8) {
         },
     )
 }
+/// The extra width of the optional second icon column, in DIPs.
+pub fn rail_extra(b: &crate::config::Bar) -> f32 {
+    if b.rail >= 2 && b.side_grid { 36. } else { 0. }
+}
 pub fn rail(w: f32, h: f32, side: u8, align: u8, count: usize) -> Rect {
     let size = (count as f32 * 46. + 32.).min((h - 16.).max(1.));
     let y = match align {
@@ -355,7 +359,7 @@ pub fn memory_fraction(used:u64,total:u64)->f32{
 
 /// The additional button never competes with primary controls on short docks.
 pub fn show_pulse(b:&crate::config::Bar,w:f32,h:f32)->bool{
-    b.windows_buttons && b.show_pulse && if b.rail>=2 {h>0.} else {w>=1280.}
+    b.windows_buttons && b.show_pulse && if b.rail>=2 {b.side_grid || h>=650.} else {w>=1280.}
 }
 pub fn history(samples:&std::collections::VecDeque<f32>)->[f32;60]{
     let mut data=[0.;60];

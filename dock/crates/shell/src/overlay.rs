@@ -373,7 +373,7 @@ impl Overlay {
         }
         let height = (layout::STRIP * self.scale).round() as i32;
         let strip=self.strip.get_or_insert_with(|| Strip::new(self.show,win::STRIP));
-        if st.cfg.bar.rail>=2{strip.set_side(&self.m,st.cfg.bar.rail==2,(70.*self.scale).round()as i32);}
+        if st.cfg.bar.rail>=2{strip.set_side(&self.m,st.cfg.bar.rail==2,((70.+smooth_core::desk::rail_extra(&st.cfg.bar))*self.scale).round()as i32);}
         else{strip.set(&self.m,st.cfg.bar.edge==Edge::Top,height);}
         self.strip_at = Some(Instant::now());
     }
@@ -384,7 +384,7 @@ impl Overlay {
         }
         let height = (layout::STRIP * self.scale).round() as i32;
         if st.cfg.bar.rail>=2{
-            let width=(70.*self.scale).round()as i32;
+            let width=((70.+smooth_core::desk::rail_extra(&st.cfg.bar))*self.scale).round()as i32;
             if smooth_platform::taskbar::work_area(self.m.id).is_some_and(|w|if st.cfg.bar.rail==2{w.0<self.m.x+width}else{w.2>self.m.x+self.m.w-width}){
                 self.reserve(st,true);
             }
@@ -399,6 +399,7 @@ impl Overlay {
     pub fn area(&self, st: &State) -> (i32, i32, i32, i32) {
         let (m, h) = (&self.m, ((layout::STRIP + 4.0 - layout::MARGIN) * self.scale).round() as i32);
         if st.cfg.bar.rail>=2{
+            let h=((62.+smooth_core::desk::rail_extra(&st.cfg.bar))*self.scale).round() as i32;
             let x=if st.cfg.bar.rail==2{m.x}else{m.x+m.w-h};
             return(x,m.y,x+h,m.y+m.h)
         }
@@ -519,7 +520,11 @@ impl Overlay {
             match &p.what {
                 w if in_the_middle(w) => layout::middle(cx.ctx, s),
                 What::Menu(_) => layout::at(st, cx.ctx, p.from.x, p.from.y, s),
-                _ if st.cfg.bar.rail>=2=>smooth_core::desk::beside(cx.ctx.w,cx.ctx.h,st.cfg.bar.rail,p.from,s),
+                _ if st.cfg.bar.rail>=2=>{
+                    let extra = smooth_core::desk::rail_extra(&st.cfg.bar);
+                    let r = smooth_core::desk::beside(cx.ctx.w-extra, cx.ctx.h, st.cfg.bar.rail, p.from, s);
+                    if st.cfg.bar.rail==2 { r.offset(extra, 0.) } else { r }
+                },
                 // Magnified apps reach above the bar.
                 What::Tip(_) => layout::above(st, cx.ctx, p.from, s, if apps.is_some_and(|a| a.contains(p.from.cx(), p.from.cy())) { 25.0 } else { 9.0 }),
                 w if st.cfg.bar.floating_panels && panel_owner(w).is_some() => layout::popover(st, cx.ctx, p.from, s),
@@ -861,7 +866,7 @@ impl Overlay {
             let below = || {
                 let What::Island(i) = f.what else { return None };
                 self.to_the_edge(st, i, f.rect).contains(x, y).then(|| if st.cfg.bar.rail>=2{
-                    (f.rect.w*0.5,(y-f.rect.y).clamp(0.,(f.rect.h-1.).max(0.)))
+                    (if st.cfg.bar.rail==2 { 21. } else { f.rect.w - 21. },(y-f.rect.y).clamp(0.,(f.rect.h-1.).max(0.)))
                 }else{((x - f.rect.x).min(f.rect.w - 1.0), f.rect.h / 2.0)})
             };
             let (lx, ly) = f.local(x, y).or_else(below)?;
@@ -914,7 +919,8 @@ impl Overlay {
         let mut longest = Duration::ZERO;
         for (i, s, c, on) in list {
             if st.cfg.bar.rail>=2{
-                let dx=if st.cfg.bar.rail==2{-78.}else{78.}*self.scale;
+                let extent = (78. + smooth_core::desk::rail_extra(&st.cfg.bar)) * self.scale;
+                let dx = if st.cfg.bar.rail == 2 { -extent } else { extent };
                 let to=Away{x:dx,y:0.,scale:0.92};
                 let _=if on{c.enter(to,motion.emerge(0.8),Duration::ZERO,motion.content_in())}
                     else{c.leave(to,motion.sink(),Duration::ZERO,motion.popover())};

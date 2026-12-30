@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
@@ -22,7 +23,10 @@ pub const STRIP: f32 = bar::PILL_H + MARGIN * 2.0 - 4.0;
 pub fn islands(st: &State, sh: &Shared, ctx: &mut Ctx, grown: Option<(Island, (f32, f32))>) -> Vec<(Island, Rect)> {
     if st.cfg.bar.rail>=2{
         let n=bar::side_count(st,ctx);
-        return vec![(Island::Apps,smooth_core::desk::rail(ctx.w,ctx.h,st.cfg.bar.rail,st.cfg.bar.dock_align,n))];
+        let extra = smooth_core::desk::rail_extra(&st.cfg.bar);
+        let mut rail = smooth_core::desk::rail(ctx.w-extra,ctx.h,st.cfg.bar.rail,st.cfg.bar.dock_align,n);
+        rail.w += extra;
+        return vec![(Island::Apps, rail)];
     }
     let order = &st.cfg.bar.order;
     let mid = order.iter().position(|i| *i == Island::Pill).unwrap_or(0);

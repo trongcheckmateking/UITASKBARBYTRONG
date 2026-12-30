@@ -331,21 +331,24 @@ template <class Painter> void panel(Painter &p, View &v) {
         const int sideIds[] = {BELOW, ABOVE, LEFT_EDGE, RIGHT_EDGE};
         choose(378, L"Vị trí dock", v.o.top, sides, sideIds, 4);
 
-        const wchar_t *labels[] = {L"Ẩn khi toàn màn hình", L"Kéo dock sang cạnh khác",
-                                   L"Xem trước cửa sổ", L"Bật hiệu ứng",
-                                   L"Chế độ touchpad", L"Nút Tải xuống"};
-        for (int j = 0; j < 6; ++j) {
-            const int i = quickPrefs[j], x = 22 + (j % 2) * 254, y = 433 + (j / 2) * 46;
+        const wchar_t *anchor[] = {v.o.top >= 2 ? L"Trên" : L"Trái", L"Giữa",
+                                   v.o.top >= 2 ? L"Dưới" : L"Phải"};
+        const int alignIds[] = {ANCHOR_LEFT, ANCHOR_LEFT+1, ANCHOR_RIGHT};
+        choose(431, L"Căn dock", v.o.align == 0 ? 1 : v.o.align == 1 ? 0 : 2, anchor, alignIds, 3);
+        for (int j = 0; j < 2; ++j) {
+            const int i = quickPrefs[j], x = 22 + j * 254, y = 484;
             const bool on = v.o.tools[i];
             p.rect(x, y, 246, 40, 12, boxBg, 0x19ffffff);
-            p.txt(labels[j], x + 13, y, 181, 40, 12.5f, edit ? white : dim, 0);
+            p.txt(captions[i], x + 13, y, 181, 40, 12.5f, edit ? white : dim, 0);
             p.rect(x + 196, y + 9, 38, 22, 11, on ? (edit ? c : mix(boxBg, c, .52f)) : 0xff41455a);
             p.rect(x + 199 + (on ? 16 : 0), y + 12, 16, 16, 8, on ? ink : white);
             reg(PREF_FIRST + i, x, y, 246, 40, 12, edit);
         }
+        p.txt(L"Chọn Thanh tác vụ để chỉnh nút, chuột, touchpad và hiệu ứng.",
+              24, 533, 494, 28, 12, muted, 1);
     } else if (!v.controls) {
         p.txt(L"Chủ đề", 24, 293, 180, 33, 15, white, 0, true);
-        const wchar_t *desc[] = {L"Kính trong  ·  Nảy nhẹ", L"Kính đen  ·  Phản hồi nhanh",
+        const wchar_t *desc[] = {L"Khúc xạ từ ảnh nền  ·  Viền động", L"Kính đen  ·  Phản hồi nhanh",
                                  L"Kính sáng  ·  Chậm rãi", L"Nền đặc  ·  Ít hiệu ứng"};
         p.txt(desc[v.o.theme], 190, 293, 330, 33, 12, dim, 2);
         for (int i = 0; i < 4; i++) {
@@ -356,7 +359,7 @@ template <class Painter> void panel(Painter &p, View &v) {
             p.rect(x + 11, 345, 22, 22, 11, themes[i].accent);
             p.rect(x + 13, 347, 18, 18, 9, themes[i].glass, 0x70ffffff, .75f);
             p.rect(x + 16, 349, 7, 3, 1.5, 0xaaffffff);
-            p.txt(themes[i].name, x + 38, 331, 77, 50, 13, sel ? white : dim, 0, sel);
+            p.txt(themes[i].name, x + 37, 331, 79, 50, i == 0 ? 11.7f : 13.f, sel ? white : dim, 0, sel);
             reg(THEME1 + i, x, 331, 119, 50, 13, edit);
         }
         auto strip = [&](int x, int w, const wchar_t *label, int start, int total, int active,
@@ -372,21 +375,17 @@ template <class Painter> void panel(Painter &p, View &v) {
                 reg(start + i, left, 428, bw, 32, 9, edit);
             }
         };
-        const wchar_t *sz[] = {L"Nhỏ", L"Vừa", L"Lớn"}, *pos[] = {L"Trên", L"Dưới", L"Trái", L"Phải"};
-        const wchar_t *anchor[] = {v.o.top >= 2 ? L"Trên" : L"Trái", L"Giữa",
-                                   v.o.top >= 2 ? L"Dưới" : L"Phải"};
-        strip(22, 140, L"Biểu tượng", SMALL, 3, v.o.size, sz);
-        strip(168, 196, L"Cạnh", ABOVE, 4, v.o.top < 2 ? !v.o.top : v.o.top, pos);
-        strip(370, 152, L"Neo dock", ANCHOR_LEFT, 3, v.o.align == 0 ? 1 : v.o.align == 1 ? 0 : 2, anchor);
+        const wchar_t *sz[] = {L"Nhỏ", L"Vừa", L"Lớn"};
+        strip(22, 245, L"Kích thước biểu tượng", SMALL, 3, v.o.size, sz);
         auto toggle = [&](int x, int y, const wchar_t *name, bool on, int id, bool enabled) {
             p.txt(name, x + 3, y, 195, 40, 13.5f, enabled ? white : muted, 0);
             p.rect(x + 202, y + 9, 40, 22, 11, on ? c : 0xff41455a);
             p.rect(x + 205 + (on ? 18 : 0), y + 12, 16, 16, 8, on ? ink : white);
             reg(id, x, y, 245, 40, 10, enabled);
         };
-        toggle(22, 477, L"Phóng to khi rê chuột", v.o.bounce(), MAGNIFY, edit && v.o.theme != 3);
-        toggle(277, 477, v.o.autohide == 2 ? L"Ẩn khi bị che" : L"Tự ẩn, rê cạnh để mở", v.o.autohide,
-               v.o.autohide ? HIDE_NEVER : HIDE_ALWAYS, edit);
+        toggle(277, 424, L"Phóng to khi rê chuột", v.o.bounce(), MAGNIFY, edit && v.o.theme != 3);
+        p.txt(L"Độ trong và màu ấm nằm trong Cài đặt dock → Giao diện.",
+              22, 472, 500, 36, 12, dim, 0);
         toggle(22, 520, L"Đồng hồ trên desktop", v.o.widget, CLOCK, !v.busy);
         p.rect(277, 522, 245, 36, 10, boxBg, 0x20ffffff, 1);
         p.txt(v.wall ? L"Khôi phục hình nền" : L"Đặt hình nền núi tuyết", 277, 522, 245, 36, 13, c, 1, true);

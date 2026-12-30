@@ -134,6 +134,7 @@ static void save() {
     for (int i = 0; i < PREF_COUNT; i++)
         num(keys[i], o.tools[i]);
 }
+static bool presetChosen = false;
 static bool writeTheme() {
     wchar_t temp[MAX_PATH], bak[MAX_PATH];
     swprintf(temp, MAX_PATH, L"%ls.new", conf);
@@ -142,7 +143,7 @@ static bool writeTheme() {
     if (isfile(conf) && !old)
         return false;
     FILE *f = _wfopen(temp, L"wb");
-    bool ok = f && patchProfile(old, f, v.o, get(L"appliedTheme", v.o.theme) == v.o.theme);
+    bool ok = f && patchProfile(old, f, v.o, !presetChosen && get(L"appliedTheme", v.o.theme) == v.o.theme);
     if (old)
         fclose(old);
     if (f && fclose(f) != 0)
@@ -153,8 +154,10 @@ static bool writeTheme() {
         ok = MoveFileExW(temp, conf, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
     if (!ok)
         DeleteFileW(temp);
-    else
+    else {
+        presetChosen = false;
         num(L"appliedTheme", v.o.theme);
+    }
     return ok;
 }
 // Pin to the modified dock build. This checks consistency only, not trust.
@@ -784,6 +787,7 @@ static void act(int id) {
         return;
     } else if (id >= THEME1 && id <= THEME4) {
         v.o.theme = id - THEME1;
+        presetChosen = true;
         motion();
         drawWidget();
     } else if (id >= SMALL && id <= LARGE)
@@ -1124,9 +1128,10 @@ static int checkPanel(HINSTANCE hi) {
         if (test.at(205, 348) != HIDE_NEVER || test.at(330, 348) != HIDE_COVERED ||
             test.at(460, 348) != HIDE_ALWAYS || test.at(490, 400) != RIGHT_EDGE)
             return 28;
-        for (int j = 0; j < 6; ++j)
-            if (test.at(60 + 254 * (j % 2), 452 + 46 * (j / 2)) != PREF_FIRST + quickPrefs[j])
+        for (int j = 0; j < 2; ++j)
+            if (test.at(60 + 254 * j, 504) != PREF_FIRST + quickPrefs[j])
                 return 29;
+        if (test.at(225,454) != ANCHOR_LEFT || test.at(462,454) != ANCHOR_RIGHT) return 30;
         test.quick = false;
         for (int t = 0; t < 4; t++) {
             test.section = t;

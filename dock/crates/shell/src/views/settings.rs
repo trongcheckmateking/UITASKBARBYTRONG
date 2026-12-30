@@ -346,6 +346,7 @@ fn rows(l: &mut List, p: Page) {
         Page::Bar => {
             l.section(ll("Bố cục và biểu tượng", "Layout and icons"));
             l.pick(ll("Căn dock","Alignment"),"",picks!(cfg.bar.dock_align,bar.dock_align; (if cfg.bar.rail>=2{tr("Top")}else{ll("Trái","Left")})=>1u8,ll("Giữa","Center")=>0u8,(if cfg.bar.rail>=2{tr("Bottom")}else{ll("Phải","Right")})=>2u8));
+            l.toggle(ll("Dock dọc hai cột", "Two-column side dock"), ll("Áp dụng ở cạnh trái và phải", "For the left and right edges"), cfg.bar.side_grid, |c| c.bar.side_grid ^= true);
             l.toggle(ll("Kéo dock sang cạnh khác", "Drag dock to an edge"), ll("Giữ và kéo vạch nhỏ trên dock", "Drag the small grip"), cfg.bar.move_dock, |c| c.bar.move_dock ^= true);
             if let Some(q) = l.row(tr("App icon size"), "", 250.0) {
                 let size = cfg.bar.icon_size;
@@ -409,8 +410,8 @@ fn rows(l: &mut List, p: Page) {
             l.toggle(ll("Phím tắt khay", "Tray shortcut group"), "⌃   ·   ⌨   ·   Win + N", cfg.bar.windows_status, |c| c.bar.windows_status ^= true);
             l.toggle(ll("Mũi tên khay", "Tray arrow"), "", cfg.bar.show_tray, |c| c.bar.show_tray ^= true);
             l.toggle(ll("Bàn phím", "Input language"), "", cfg.bar.show_language, |c| c.bar.show_language ^= true);
-            l.toggle(ll("Thông báo", "Notifications"), "", cfg.bar.show_bell, |c| c.bar.show_bell ^= true);
-            l.toggle(ll("Mạng", "Network"), "", cfg.bar.show_network, |c| c.bar.show_network ^= true);
+            l.toggle(ll("Chuông thông báo", "Notification bell"), "", cfg.bar.show_bell, |c| c.bar.show_bell ^= true);
+            l.toggle(ll("Biểu tượng mạng", "Network icon"), "", cfg.bar.show_network, |c| c.bar.show_network ^= true);
             l.toggle(ll("Âm lượng", "Volume"), "", cfg.bar.show_sound, |c| c.bar.show_sound ^= true);
             l.toggle(ll("Pin", "Battery"), "", cfg.bar.show_battery, |c| c.bar.show_battery ^= true);
             l.toggle(ll("Biểu tượng khay ghim", "Pinned tray icons"), "", cfg.bar.show_pins, |c| c.bar.show_pins ^= true);
@@ -534,7 +535,7 @@ fn rows(l: &mut List, p: Page) {
             l.toggle(ll("Biểu tượng nảy", "Bounce on open"), "", cfg.bar.bounce_icons, |c| c.bar.bounce_icons ^= true);
             l.toggle(ll("Nâng khi rê", "Lift on hover"), "", cfg.bar.hover_lift, |c| c.bar.hover_lift ^= true);
             l.toggle(ll("Nhún khi nhấn", "Press feedback"), "", cfg.bar.press_effect, |c| c.bar.press_effect ^= true);
-            l.toggle(ll("Ánh sáng khi nhấn", "Click glow"), "", cfg.bar.light_effect, |c| c.bar.light_effect ^= true);
+            l.toggle(ll("Ánh sáng khi rê và nhấn", "Hover and click glow"), "", cfg.bar.light_effect, |c| c.bar.light_effect ^= true);
             l.toggle(ll("Sóng khi hiện dock", "Reveal wave"), "", cfg.bar.entry_wave, |c| c.bar.entry_wave ^= true);
         }
         Page::Home => {
@@ -543,7 +544,7 @@ fn rows(l: &mut List, p: Page) {
             l.toggle(tr("Timer and focus"), "", cfg.home.timer, |c| c.home.timer ^= true);
             l.toggle(tr("Stash"), tr("Remembers what you copied"), cfg.home.stash, |c| c.home.stash ^= true);
             l.toggle(tr("To do"), "", cfg.home.todo, |c| c.home.todo ^= true);
-            l.toggle(tr("Notifications"), "", cfg.home.notifications, |c| c.home.notifications ^= true);
+            l.toggle(ll("Thông báo trong bảng chính", "Home notifications"), "", cfg.home.notifications, |c| c.home.notifications ^= true);
             l.toggle(tr("Calendar"), "", cfg.home.calendar, |c| c.home.calendar ^= true);
             l.section(tr("Focus"));
             l.pick(tr("Length"), "", picks!(cfg.home.focus_minutes, home.focus_minutes; "15" => 15, "25" => 25, "45" => 45, "60" => 60, "90" => 90));
@@ -708,7 +709,7 @@ fn rows(l: &mut List, p: Page) {
             }
             l.field(tr("Add a calendar"), tr("Private .ics address from Google, Outlook or Apple"), Field::Calendar, "https://…");
             l.section(tr("Accounts"));
-            l.field("GitHub", tr("Shows public contributions of this user"), Field::Github, tr("User name"));
+            l.field(ll("Tài khoản GitHub", "GitHub account"), tr("Shows public contributions of this user"), Field::Github, tr("User name"));
         }
         Page::Privacy => {
             l.section(tr("What stays here"));

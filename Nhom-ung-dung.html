@@ -36,13 +36,13 @@ small,.muted{color:#d4dff2;font-size:12px}
 .app{height:87px;border-radius:16px;display:grid;justify-items:center;align-content:center;gap:7px;min-width:0}
 .app>span:last-child{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.card{min-width:0;text-align:left;padding:12px 13px 15px;background:linear-gradient(158deg,#b6ceff25,transparent 60%),var(--tile);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 #fff1,0 2px 6px #00102614}
-.card:hover{transform:translateY(-2px);background-color:#ffffff27}
-.card>span{justify-content:space-between;gap:5px;font-size:13px;font-weight:600}
+.group{min-width:0;text-align:left;padding:12px 13px 15px;background:linear-gradient(158deg,#b6ceff25,transparent 60%),var(--tile);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 #fff1,0 2px 6px #00102614}
+.group:hover{transform:translateY(-2px);background-color:#ffffff27}
+.card{width:100%;border-radius:8px;text-align:left;padding:2px}.card>span{justify-content:space-between;gap:5px;font-size:13px;font-weight:600}
 .card small{font-weight:450}
-.icons{margin-top:15px;min-height:32px}
+.icons{margin-top:7px;min-height:38px;justify-content:space-between;gap:3px}.mini{flex:0 1 25%;min-width:0;padding:4px 0;border-radius:10px;display:grid;place-items:center;grid-template-columns:100%}.mini:hover{background:#ffffff24}.mini:active{transform:scale(.92)}
 .icon{display:inline-grid;place-items:center;width:40px;aspect-ratio:1;border-radius:27%;background:linear-gradient(145deg,var(--a),var(--b));font-size:20px;font-weight:700;box-shadow:0 3px 6px #0312322e,inset 0 1px 1px #fff5,inset 0 -1px 1px #0002;color:#fff;text-shadow:0 1px 2px #0002;font-family:'Segoe UI',system-ui,sans-serif}
-.icons .icon{width:min(22%,31px);font-size:15px}
+.icons .icon{width:min(96%,31px);font-size:15px}
 footer{gap:3px;padding:10px 20px;border-top:1px solid var(--line);background:#0a102316}
 #profile{gap:10px;margin-right:auto;font-size:13px;font-weight:550}
 .avatar{width:32px;height:32px;display:grid;place-items:center;background:var(--accent);border-radius:50%;color:#10233a}
@@ -60,7 +60,7 @@ nav #start{width:44px;height:44px;padding:0;border-radius:18px}
 @media(max-width:575px){
  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
  body{padding:8px 6px;gap:10px}main{width:calc(100vw - 12px);max-height:calc(100dvh - 88px)}
- header{padding:11px 9px 8px;gap:2px}#scroll{padding:0 6px}.card{padding:10px 9px 13px}
+ header{padding:11px 9px 8px;gap:2px}#scroll{padding:0 6px}.group{padding:10px 9px 13px}
  .cards{gap:7px}.app{height:77px}nav button{font-size:12px;padding:10px 8px;gap:4px}
  .sep{margin:0 1px}nav{padding:5px}.icon{width:34px}#search{font-size:12px}
  footer{padding:9px 13px}
@@ -113,7 +113,7 @@ function icon(n){
 const button=n=>'<button class="app" title="'+n+'">'+icon(n)+'<span>'+n+'</span></button>'
 const head=(name,n='')=>'<div class="line"><h2>'+name+'</h2><small>'+n+'</small></div>'
 const grid=a=>'<div class="grid">'+a.map(button).join('')+'</div>'
-const cards=()=>'<div class="cards">'+data.map((g,i)=>'<button class="card" data-i="'+i+'"><span>'+g.name+'<small>'+g.apps.length+'</small></span><span class="icons">'+g.apps.slice(0,4).map(icon).join('')+'</span></button>').join('')+'</div>'
+const cards=()=>'<div class="cards">'+data.map((g,i)=>'<div class="group"><button class="card" data-i="'+i+'"><span>'+g.name+'<small>'+g.apps.length+'</small></span></button><div class="icons">'+g.apps.slice(0,4).map(n=>'<button class="mini" title="'+n+'" aria-label="'+n+'">'+icon(n)+'</button>').join('')+'</div></div>').join('')+'</div>'
 let group=-1, homeY=0, grouped=true, enabled=!reduced.matches, opened=true, timer
 function toast(s){const t=$('#status');t.textContent=s;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,1350)}
 function motion(el,frames,ms){
@@ -135,7 +135,7 @@ function render(){
  list.scrollTop=0
 }
 function pivot(tile){
- const a=tile.getBoundingClientRect(),b=page.getBoundingClientRect()
+ const a=tile.parentElement.getBoundingClientRect(),b=page.getBoundingClientRect()
  return (a.left+a.width/2-b.left)+'px '+(a.top+a.height/2-b.top)+'px'
 }
 function resizeFrom(h){
@@ -146,7 +146,7 @@ function resizeFrom(h){
 }
 function enter(tile){
  homeY=list.scrollTop
- const a=tile.getBoundingClientRect(), b=list.getBoundingClientRect(), h=panel.offsetHeight
+ const a=tile.parentElement.getBoundingClientRect(), b=list.getBoundingClientRect(), h=panel.offsetHeight
  group=Number(tile.dataset.i);render();resizeFrom(h)
  page.style.transformOrigin=(a.left+a.width/2-b.left)+'px '+(a.top+a.height/2-b.top)+'px'
  motion(page,[{opacity:0,transform:'scale(.84)'},{opacity:1,transform:'scale(1.012)',offset:.73},{opacity:1,transform:'scale(1)'}],325)
@@ -160,7 +160,7 @@ function leave(){
  const tile=page.querySelector('[data-i="'+i+'"]')
  page.style.transformOrigin=pivot(tile)
  if(enabled&&!reduced.matches){
-   const dest=tile.getBoundingClientRect(),scene=list.getBoundingClientRect()
+   const dest=tile.parentElement.getBoundingClientRect(),scene=list.getBoundingClientRect()
    departing.removeAttribute('id');departing.inert=true
    const cover=document.createElement('div'),parent=panel.getBoundingClientRect()
    cover.style.cssText='position:absolute;overflow:hidden;pointer-events:none;left:'+(scene.left-parent.left)+'px;top:'+(scene.top-parent.top)+'px;width:'+scene.width+'px;height:'+scene.height+'px'
@@ -188,7 +188,7 @@ function togglePanel(){
  if(!opened)$('#start').focus()
 }
 page.onclick=e=>{
- const t=e.target.closest('button');if(!t)return
+ const t=e.target.closest('button')||e.target.closest('.group')?.querySelector('.card');if(!t)return
  if(t.classList.contains('card'))enter(t)
  else if(t.id==='mode'){grouped=!grouped;render();motion(page,[{opacity:.35},{opacity:1}],140)}
  else toast('Ứng dụng mẫu · '+t.title)

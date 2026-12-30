@@ -236,7 +236,9 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
     st.tasks = (1..=72).map(|i|smooth_core::tasks::Task {
         id: format!("Demo {i}"), pinned: true, windows: vec![],
     }).collect();
-    for rail in [2,3]{
+    let grid = st.cfg.bar.side_grid;
+    for (rail, columns) in [(2,false),(3,false),(2,true),(3,true)] {
+        st.cfg.bar.side_grid = columns;
         st.cfg.bar.rail=rail;
         for align in [1,0,2]{
             st.cfg.bar.dock_align=align;
@@ -269,13 +271,14 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
                 let last = *targets.last().ok_or_else(Error::from_thread)?;
                 let (_, pos) = screen.spot(Slot::Pop,last).ok_or_else(Error::from_thread)?;
                 check(screen.hit(st,pos.cx(),pos.cy())==Some((Slot::Pop,Some(last))))?;
-                p.note(&format!("PASS rail {rail} visible={visible}, scrollable={}, last=72",targets.len()))?;
+                p.note(&format!("PASS rail {rail} grid={columns} visible={visible}, scrollable={}, last=72",targets.len()))?;
                 shown.panel = None;
                 screen.refresh(st,motion,&shown,topic::ALL)?;
                 p.wait(&mut screen,320)?;
             }
         }
     }
+    st.cfg.bar.side_grid = grid;
     st.tasks = tasks;
     st.cfg.bar.rail=0;
     st.cfg.bar.dock_align=0;

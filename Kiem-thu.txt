@@ -1,5 +1,13 @@
 LƯU LY DESKTOP 3.6.0   /   KIỂM TRA WINDOWS 11 x64
 
+• Thử dock dọc một và hai cột, cả hai cạnh. Với 72 app, mở dấu … và
+  cuộn tới hàng cuối. Các ô bấm không được chồng lên nhau.
+• Trong Start, nhấn biểu tượng nhỏ để mở app. Bấm tên nhóm để vào nhóm.
+• Bật tắt Ánh sáng đêm trong Điều khiển nhanh. Thử 3 mức Độ ấm trong
+  Giao diện. Xác nhận không mở Settings và thoát hẳn sẽ bỏ màu ấm.
+• Mở, thu nhỏ, khôi phục, đóng cửa sổ. Kiểm tra không có bản sao bay.
+• Thử chọn lại Liquid Glass, sau đó rê giữa các biểu tượng và tắt hiệu ứng.
+
 Kiểm tra lại với cùng ảnh nền, mức sắc độ và tỷ lệ hiển thị.
 • Bật Liquid Glass trong Giao diện. Chọn nền có chi tiết, so sánh Tắt,
   Nhẹ, Rõ ở mục Khúc xạ. Viền phải thay đổi, các chữ giữ nguyên vị trí.
@@ -45,8 +53,8 @@ Kiểm tra nhóm ứng dụng và Liquid Glass
 • Nhom-ung-dung.html chỉ mô phỏng thao tác, không đo tốc độ của Windows.
 
 Kiểm tra cài đặt 3.6.0 trên Windows 11
-• Mở Nhanh trước khi chạy dock. Thử cả ba chế độ ẩn, bốn vị trí, sáu
-  công tắc. Chuyển thẻ bằng Ctrl + Tab và Ctrl + Shift + Tab, sau đó mở lại.
+• Mở Nhanh trước khi chạy dock. Thử cả ba chế độ ẩn, bốn vị trí, ba
+  cách căn và hai công tắc. Chuyển thẻ bằng Ctrl + Tab và Ctrl + Shift + Tab, sau đó mở lại.
 • Trong Cài đặt dock, cuộn xuống Hiệu ứng. Bấm Ctrl + F, gõ “tu an” rồi
   “win tab”. Thử Enter, Tab và phím cách. Dùng Esc để xóa bộ lọc. Kiểm tra
   trang Hiệu ứng vẫn ở đúng vị trí, thử gõ “chuột” cả có dấu và không dấu.
