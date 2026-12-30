@@ -134,6 +134,7 @@ static void save() {
     for (int i = 0; i < PREF_COUNT; i++)
         num(keys[i], o.tools[i]);
 }
+static bool presetChosen = false;
 static bool writeTheme() {
     wchar_t temp[MAX_PATH], bak[MAX_PATH];
     swprintf(temp, MAX_PATH, L"%ls.new", conf);
@@ -142,7 +143,7 @@ static bool writeTheme() {
     if (isfile(conf) && !old)
         return false;
     FILE *f = _wfopen(temp, L"wb");
-    bool ok = f && patchProfile(old, f, v.o, get(L"appliedTheme", v.o.theme) == v.o.theme);
+    bool ok = f && patchProfile(old, f, v.o, !presetChosen && get(L"appliedTheme", v.o.theme) == v.o.theme);
     if (old)
         fclose(old);
     if (f && fclose(f) != 0)
@@ -153,8 +154,10 @@ static bool writeTheme() {
         ok = MoveFileExW(temp, conf, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
     if (!ok)
         DeleteFileW(temp);
-    else
+    else {
+        presetChosen = false;
         num(L"appliedTheme", v.o.theme);
+    }
     return ok;
 }
 // Pin to the modified dock build. This checks consistency only, not trust.
@@ -163,7 +166,7 @@ static HANDLE verifyEngine() {
         CreateFileW(engine, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (f == INVALID_HANDLE_VALUE)
         return NULL;
-    static const BYTE expected[] = {0x66, 0x4e, 0x6a, 0x1c, 0xb9, 0xfa, 0x5c, 0x7f, 0x17, 0x13, 0x67, 0xc9, 0x66, 0xd2, 0x0d, 0x06, 0xec, 0x00, 0xff, 0xf9, 0x5b, 0x9b, 0x16, 0xf2, 0x35, 0x96, 0x14, 0x02, 0xd9, 0x10, 0x53, 0x97};
+    static const BYTE expected[] = {0xdd, 0xb3, 0x06, 0xfd, 0xc8, 0xec, 0x1f, 0x93, 0xc1, 0x9e, 0x62, 0x80, 0x82, 0x90, 0x10, 0x74, 0x6c, 0x56, 0x8f, 0xdd, 0xd1, 0x3b, 0x9e, 0xd0, 0x84, 0xe7, 0x0c, 0x30, 0x31, 0xac, 0x20, 0x0c};
     BCRYPT_ALG_HANDLE alg = NULL;
     BCRYPT_HASH_HANDLE hash = NULL;
     BYTE bytes[16384], sum[32];
@@ -213,7 +216,7 @@ static bool otherDock() {
 static HANDLE smooth(const wchar_t *args) {
     HANDLE lock = verifyEngine();
     if (!lock) {
-        alert(L"Thiếu tệp Lưu Ly Dock 3.5.0 hoặc nội dung đã thay đổi. Hãy kiểm tra lại thư mục Engine.");
+        alert(L"Thiếu tệp Lưu Ly Dock 3.6.0 hoặc nội dung đã thay đổi. Hãy kiểm tra lại thư mục Engine.");
         return NULL;
     }
     STARTUPINFOW si = {};
@@ -311,7 +314,7 @@ static void dock(int m, bool atLogin = false) {
                  L"hoặc Thoát hẳn để trả lại thanh cũ. Tiếp tục?"))
         return;
     if (m && !get(L"notice3", 0)) {
-        if (!confirm(L"Lưu Ly Dock 3.5.0 dùng mã Smooth đã sửa đổi. Tệp chưa ký số. Chỉ tiếp tục nếu bạn tin "
+        if (!confirm(L"Lưu Ly Dock 3.6.0 dùng mã Smooth đã sửa đổi. Tệp chưa ký số. Chỉ tiếp tục nếu bạn tin "
                      L"cậy nguồn tệp. Mở dock?"))
             return;
         num(L"notice3", 1);
@@ -784,6 +787,7 @@ static void act(int id) {
         return;
     } else if (id >= THEME1 && id <= THEME4) {
         v.o.theme = id - THEME1;
+        presetChosen = true;
         motion();
         drawWidget();
     } else if (id >= SMALL && id <= LARGE)
@@ -1124,9 +1128,10 @@ static int checkPanel(HINSTANCE hi) {
         if (test.at(205, 348) != HIDE_NEVER || test.at(330, 348) != HIDE_COVERED ||
             test.at(460, 348) != HIDE_ALWAYS || test.at(490, 400) != RIGHT_EDGE)
             return 28;
-        for (int j = 0; j < 6; ++j)
-            if (test.at(60 + 254 * (j % 2), 452 + 46 * (j / 2)) != PREF_FIRST + quickPrefs[j])
+        for (int j = 0; j < 2; ++j)
+            if (test.at(60 + 254 * j, 504) != PREF_FIRST + quickPrefs[j])
                 return 29;
+        if (test.at(225,454) != ANCHOR_LEFT || test.at(462,454) != ANCHOR_RIGHT) return 30;
         test.quick = false;
         for (int t = 0; t < 4; t++) {
             test.section = t;

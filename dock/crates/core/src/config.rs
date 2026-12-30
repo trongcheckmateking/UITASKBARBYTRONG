@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
@@ -179,6 +180,8 @@ pub struct Look {
     /// Clear tint and specular edges on every transparent surface.
     pub liquid: bool,
     pub refraction: Refraction,
+    pub night: bool,
+    pub warmth: u8,
     /// 0.3 (clear) – 0.95 (nearly solid).
     pub tint: f32,
     /// `#rrggbb`; empty follows the wallpaper.
@@ -212,6 +215,7 @@ pub struct Bar {
     pub resume_apps: bool,
     pub dock_align: u8,
     pub rail:u8,
+    pub side_grid: bool,
     pub move_dock:bool,
     pub group_catalog:bool,
     pub settings_tab:u8,
@@ -399,6 +403,8 @@ impl Default for Look {
             glass: Glass::Live,
             liquid: false,
             refraction: Refraction::Soft,
+            night: false,
+            warmth: 2,
             tint: 0.62,
             accent: String::new(),
             font: String::new(),
@@ -424,8 +430,8 @@ impl Default for Bar {
             magnify: true,
             native_start: false,
             show_downloads: true, show_pulse:true, resume_apps:true, dock_align: 0,
-            rail:0,move_dock:true,group_catalog:true,settings_tab:0,settings_scroll:[0;crate::settings::COUNT],large_preview:true,fold_panels:true,spread_windows:true,switch_lens:true,tab_slide:true,space_depth:true,scrub_windows:true,fullscreen_hide:true,download_popup:true, navigate: true,
-            external_open:true,external_minimize:true,external_close:true,external_live:true,
+            rail:0,side_grid:true,move_dock:true,group_catalog:true,settings_tab:0,settings_scroll:[0;crate::settings::COUNT],large_preview:true,fold_panels:true,spread_windows:true,switch_lens:true,tab_slide:true,space_depth:true,scrub_windows:true,fullscreen_hide:true,download_popup:true, navigate: true,
+            external_open:false,external_minimize:false,external_close:false,external_live:false,
             start_groups: BTreeMap::new(),
             group_picker: true,
             large_lens: true,
@@ -573,6 +579,7 @@ impl Config {
                 self.bar.order.insert(at.min(self.bar.order.len()), must);
             }
         }
+        self.look.warmth = self.look.warmth.clamp(1, 3);
         self.look.tint = if self.look.tint.is_finite() { self.look.tint.clamp(0.3, 0.95) } else { 0.62 };
         self.bar.icon_size = if self.bar.icon_size.is_finite() { self.bar.icon_size.clamp(Bar::ICON_SIZE_MIN, Bar::ICON_SIZE_MAX).round() } else { 26.0 };
         if !matches!(self.look.accent.as_str(), "" | "windows") && Color::parse(&self.look.accent).is_none() {

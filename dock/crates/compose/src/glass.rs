@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
@@ -144,6 +145,7 @@ pub struct Glass {
     /// Blurs what other glass of the same window shows underneath.
     frost: RefCell<Option<SpriteVisual>>,
     highlight: RefCell<Option<CompositionLinearGradientBrush>>,
+    reflection: RefCell<Option<(SpriteVisual, CompositionLinearGradientBrush)>>,
     lens: RefCell<Option<ContainerVisual>>,
 }
 
@@ -221,6 +223,7 @@ impl Glass {
             fade_until: Cell::new(None),
             frost: RefCell::new(None),
             highlight: RefCell::new(None),
+            reflection: RefCell::new(None),
             lens: RefCell::new(None),
         })
     }
@@ -362,19 +365,41 @@ impl Glass {
         tint.ColorStops()?.Append(&c.CreateColorGradientStopWithOffsetAndColor(1.0, ui_color(p.tint.1))?)?;
         self.tint.SetBrush(&tint)?;
 
+        // A feathered specular band under the foreground. The compositor
+        // interpolates the light position, without redrawing the bitmap.
+        if let Some((old, _)) = self.reflection.take() {
+            self.tint.Parent()?.Children()?.Remove(&old)?;
+        }
+        if p.liquid {
+            let v = c.CreateSpriteVisual()?;
+            v.StartAnimation(h!("Offset"), &expr(h!("Vector3(g.px - g.w * g.ax, g.py - g.h * g.ay, 0)"))?)?;
+            v.StartAnimation(h!("Size"), &expr(h!("Vector2(g.w, g.h)"))?)?;
+            let light = c.CreateLinearGradientBrush()?;
+            light.SetStartPoint(Vector2 { X: -0.39, Y: -0.22 })?;
+            light.SetEndPoint(Vector2 { X: 0.73, Y: 0.32 })?;
+            for (at, alpha) in [(0.,0.), (0.25,0.012), (0.43,0.072), (0.50,0.128), (0.53,0.085), (0.69,0.013), (1.,0.)] {
+                light.ColorStops()?.Append(&c.CreateColorGradientStopWithOffsetAndColor(at, ui_color(Color::WHITE.alpha(alpha)))?)?;
+            }
+            v.SetBrush(&light)?;
+            self.tint.Parent()?.Children()?.InsertAbove(&v, &self.tint)?;
+            self.reflection.replace(Some((v, light)));
+        }
+
         let rim = c.CreateLinearGradientBrush()?;
         rim.SetStartPoint(Vector2 { X: 0.0, Y: 0.0 })?;
         rim.SetEndPoint(Vector2 { X: 0.0, Y: 1.0 })?;
         rim.ColorStops()?.Append(&c.CreateColorGradientStopWithOffsetAndColor(0.0, ui_color(p.rim))?)?;
         if p.liquid {
             rim.SetEndPoint(Vector2 { X: 0.42, Y: 1.0 })?;
-            for (at, alpha) in [(0.24, 0.30), (0.52, 0.16), (0.86, 0.48), (1., 0.79)] {
+            for (at, alpha) in [(0.13, 0.72), (0.34, 0.18), (0.60, 0.33), (0.82, 0.94), (1., 0.48)] {
                 rim.ColorStops()?.Append(&c.CreateColorGradientStopWithOffsetAndColor(at, ui_color(p.rim.alpha(p.rim.a * alpha)))?)?;
             }
         } else {
             rim.ColorStops()?.Append(&c.CreateColorGradientStopWithOffsetAndColor(1.0, ui_color(p.rim.alpha(p.rim.a * 0.3)))?)?;
         }
-        self.rim.Shapes()?.GetAt(0)?.cast::<CompositionSpriteShape>()?.SetStrokeBrush(&rim)?;
+        let stroke = self.rim.Shapes()?.GetAt(0)?.cast::<CompositionSpriteShape>()?;
+        stroke.SetStrokeThickness(if p.liquid { 1.55 } else { 1. })?;
+        stroke.SetStrokeBrush(&rim)?;
 
         self.highlight.replace(p.liquid.then_some(rim));
         self.shadow.SetBrush(&s.shadow)?;
@@ -383,10 +408,28 @@ impl Glass {
         self.shadow.StartAnimation(h!("Size"), &expr(&HSTRING::from(format!("Vector2(g.w + {}, g.h + {})", r * 2.0, r * 2.0)))?)
     }
 
+    /// Called only on a change of hover target, never in a frame timer.
+    pub fn glint(&self, x: f32, y: f32, time: Duration) -> Result<()> {
+        if time.is_zero() { return Ok(()); }
+        let optical = self.reflection.borrow();
+        let Some((_, brush)) = optical.as_ref() else { return Ok(()) };
+        let c = &self.gfx.compositor;
+        let x = x.clamp(0., 1.) - 0.56;
+        let y = y.clamp(0., 1.) - 0.27;
+        let ease = c.CreateCubicBezierEasingFunction(Vector2 { X: 0.16, Y: 0.66 }, Vector2 { X: 0.25, Y: 1. })?;
+        for (key, dx, dy) in [(h!("StartPoint"), 0., 0.), (h!("EndPoint"), 1.12, 0.54)] {
+            let a = c.CreateVector2KeyFrameAnimation()?;
+            a.InsertKeyFrameWithEasingFunction(1., Vector2 { X: x + dx, Y: y + dy }, &ease)?;
+            a.SetDuration(span(time))?;
+            brush.StartAnimation(key, &a)?;
+        }
+        Ok(())
+    }
     /// A subtle travelling reflection on the existing rim. Optional on
     /// compositors with limited brush animation support. No extra blur pass.
     pub fn shine(&self, time: Duration, opening: bool) {
         if time.is_zero() { return; }
+        let _ = self.glint(if opening { 0.64 } else { 0.12 }, if opening { 0.22 } else { 0.83 }, time);
         let highlight = self.highlight.borrow();
         let Some(brush) = highlight.as_ref() else { return };
         let animate = || -> Result<()> {

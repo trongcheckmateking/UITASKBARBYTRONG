@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
@@ -121,6 +122,14 @@ fn recent(st: &State) -> usize {
     }
 }
 
+// Register the card first. Page::hit searches back to front, so the
+// icon itself launches the app and a click on the title opens its group.
+fn shortcut(ui: &mut Ui, r: Rect, id: &str) {
+    let label = ui.st.app_name(id);
+    let spot = ui.spot(r, &label, 9., Act::Launch(id.into()));
+    spot.alt = Act::Open(What::Menu(Menu::StartApp(id.into())));
+    spot.tip = Some(label);
+}
 fn tile(ui: &mut Ui, r: Rect, id: &str) {
     let name = ui.st.app_name(id);
     let q = r.inset(4.0, 3.0);
@@ -161,8 +170,10 @@ pub fn body(ui: &mut Ui) {
                     let boxr=rect(q.cx()-25.0,q.y+6.0,50.0,50.0);
                     ui.p.fill(boxr,14.0,c.track);
                     for (i,name) in items.iter().take(4).enumerate(){
+                        let mini = rect(boxr.x+2.+23.*(i%2) as f32,boxr.y+2.+23.*(i/2) as f32,23.,23.);
+                        shortcut(ui, mini, name);
                         let key=st.cfg.bar.icons.get(*name).map_or(*name,|s|s.as_str());
-                        ui.picture(&IconRef::App(key.into()),rect(boxr.x+5.0+21.0*(i%2)as f32,boxr.y+5.0+21.0*(i/2)as f32,19.0,19.0));
+                        ui.picture(&IconRef::App(key.into()),mini.center(19.,19.));
                     }
                     ui.center(label,rect(q.x+2.0,q.bottom()-28.0,q.w-4.0,20.0),12.0,500,c.text);
                 }
@@ -332,7 +343,7 @@ fn catalog_view(ui: &mut Ui, mut a: Rect, columns: usize, group_columns: usize) 
             let mut title = card.cut_top(24.);
             ui.right(
                 &items.len().to_string(),
-                title.cut_right(32.),
+                title.cut_right(36.),
                 12.,
                 600,
                 c.dim,
@@ -341,7 +352,8 @@ fn catalog_view(ui: &mut Ui, mut a: Rect, columns: usize, group_columns: usize) 
             let n = items.len().min(4);
             for (id, r) in items.iter().take(n).zip(card.columns(4, 3.)) {
                 let key = st.cfg.bar.icons.get(id).unwrap_or(id);
-                let d = r.w.min(30.);
+                let d = r.w.min(r.h).min(30.);
+                shortcut(ui, r, id);
                 ui.picture(&IconRef::App(key.clone()), r.center(d, d));
             }
         }

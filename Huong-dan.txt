@@ -1,11 +1,22 @@
-LƯU LY DESKTOP 3.5.0     /     WINDOWS 11 x64
+LƯU LY DESKTOP 3.6.0     /     WINDOWS 11 x64
+
+ĐIỂM MỚI TRONG BẢN 3.6.0
+• Bấm vào biểu tượng nhỏ trong nhóm để mở ứng dụng. Bấm tiêu đề
+  hoặc số lượng để mở cả nhóm. Dùng chuột phải để quản lý ứng dụng.
+• Dock dọc có hai cột. Mở Thanh tác vụ → Dock dọc hai cột để đổi lại.
+  Nút … mở các ứng dụng còn lại trong danh sách cuộn.
+• Bấm cụm âm lượng → Ánh sáng đêm để bật tắt lớp màu ấm của Lưu Ly.
+  Chỉnh Độ ấm trong Giao diện. Lớp màu chỉ hoạt động trên màn hình
+  có dock và mất khi thoát hẳn. Cài đặt Night light của Windows giữ nguyên.
+• Hồ sơ mới dùng chủ đề Liquid Glass. Nếu nâng cấp, chọn lại ô đầu tiên
+  ở Giao diện trong LuuLy.exe trước khi chạy để áp dụng khúc xạ Rõ.
 
 NHÓM ỨNG DỤNG VÀ KÍNH TRONG
 • Bật Liquid Glass, chọn Khúc xạ → Nhẹ hoặc Rõ. Tắt riêng Khúc xạ
   nếu muốn kính phẳng. Thử Hình nền để thấy viền bẻ hình. Làm mờ trực
   tiếp dùng nền của Windows, có thể khác tùy máy và chế độ tiết kiệm pin.
 • Mở lại ngay trong lúc bảng đang đóng để đảo chiều chuyển động.
-• Bản 3.5.0 chỉ phóng phần lưới ứng dụng, giữ thanh tìm kiếm và hàng nút
+• Bản 3.6.0 chỉ phóng phần lưới ứng dụng, giữ thanh tìm kiếm và hàng nút
   dưới ở kích thước gốc. Khi quay lại, danh sách khôi phục vị trí cuộn.
 • Chọn Cài đặt dock → Giao diện → Liquid Glass. Kéo Sắc độ để chỉnh độ
   đậm. Chọn Màu đặc để tắt kính. Windows cần bật hiệu ứng trong suốt.
@@ -70,7 +81,7 @@ CÁC TIỆN ÍCH KHÁC
 • Trong Cài đặt dock, mở Start và tìm kiếm để chỉnh ứng dụng vừa dùng.
   Mở Thanh tác vụ để chỉnh Tải xuống và Hiệu năng.
 
-BẮT ĐẦU VỚI 3.5.0
+BẮT ĐẦU VỚI 3.6.0
 
 • Dừng bản cũ, giải nén gói mới vào thư mục riêng và mở LuuLy.exe.
   Khi chọn Chạy thử, bấm các nút trên dock để thử giao diện riêng.
@@ -96,7 +107,7 @@ BẮT ĐẦU VỚI 3.5.0
   Nếu từng bật tự chạy Smooth độc lập, kiểm tra mục Smooth trong phần ứng dụng
   khởi động của Windows để tránh hai dock cùng chạy.
 
-DÙNG DOCK 3.5.0
+DÙNG DOCK 3.6.0
 
 • Giữ vạch nhỏ ở đầu dock rồi kéo đến cạnh trái, phải, trên hoặc dưới.
   Thả gần giữa hoặc về phía một đầu của cạnh đã chọn. Phím Esc giúp hủy kéo.
@@ -125,29 +136,16 @@ DÙNG DOCK 3.5.0
 
 HIỆU ỨNG CỬA SỔ ỨNG DỤNG
 
-• Chọn Chạy thử, bấm Cài đặt dock → Hiệu ứng → Cửa sổ ứng dụng.
-  Có thể bật tắt riêng Mở cửa sổ, Thu nhỏ và khôi phục, Đóng cửa sổ,
-  Xem trước khi chuyển động. Các công tắc này nằm trong dock đang chạy.
-• Thử kiểu Nảy nhẹ và tốc độ Bình thường. Nếu thấy hình cửa sổ chồng lên
-  chuyển động gốc, tắt Xem trước khi chuyển động để chỉ dùng thẻ thu gọn.
-  Kiểu Êm dịu cũng dùng thẻ. Chọn lại chủ đề khác từ bảng chính sẽ áp dụng
-  kiểu và tốc độ của chủ đề. Bốn công tắc vẫn được giữ.
-• Mở một ứng dụng có biểu tượng trên dock. Nhấn biểu tượng để thu nhỏ,
-  nhấn lần nữa để khôi phục. Nếu có nhiều cửa sổ, nút có thể chuyển sang
-  cửa sổ kế tiếp. Thử thêm nút thu nhỏ gốc trên thanh tiêu đề ứng dụng.
-• Khi cửa sổ đang mở hoặc vừa thu nhỏ, Lưu Ly có thể dùng hình thu nhỏ
-  do Windows cung cấp. Sau khi cửa sổ đóng, hiệu ứng dùng thẻ có biểu tượng
-  hoặc hình thay thế. Không lưu ảnh cửa sổ xuống đĩa. Nút đóng trong Tổng
-  quan chờ Windows cập nhật danh sách nên bạn có thể hủy ở hộp thoại lưu.
-• Dock ẩn, game toàn màn hình, giảm chuyển động, cửa sổ bị ẩn hoặc thiếu
-  thông tin vị trí có thể làm hiệu ứng bị bỏ qua. Một số ứng dụng chỉ ẩn
-  xuống khay khi bấm ×. Tại mỗi thời điểm chỉ ưu tiên một hiệu ứng cho
-  mỗi màn hình. Ứng dụng chưa có nút riêng sẽ dùng vùng giữa cụm ứng dụng.
+• Windows phụ trách mở, thu nhỏ, khôi phục và đóng cửa sổ. Lưu Ly đã
+  bỏ ảnh cửa sổ và thẻ biểu tượng bay. Để tắt xem trước khi rê chuột,
+  chọn Cài đặt dock → Chuột và touchpad → Xem trước cửa sổ.
+• Bật hiệu ứng trong trang Hiệu ứng để dùng chuyển động của dock.
+  Vệt sáng đi theo ô đang rê có công tắc Ánh sáng khi rê và nhấn.
 
 THỬ TRƯỚC KHI ÁP DỤNG
 
 • Đã có Windows Sandbox trên Windows 11 x64, mở Thu-trong-Sandbox.cmd để
-  chạy bản 3.5.0 trong máy ảo. Báo cáo nằm ở Ket-qua\Run-3.5.0.
+  chạy bản 3.6.0 trong máy ảo. Báo cáo nằm ở Ket-qua\Run-3.6.0.
   Mở Tong-hop.txt để biết mã thoát. Mã 0 là bộ kiểm tra đã chạy đạt.
 • Kiem-tra-Win11.cmd kiểm thử không hiện dock. Kiem-tra-Chuyen-dong.cmd
   thêm dock minh họa và một cửa sổ tạm của tiến trình thử riêng.
@@ -171,7 +169,7 @@ DÙNG LẦN ĐẦU
    huy hiệu hoặc thanh tiến trình trên thanh gốc. Chọn Chỉ hiện dock để quay
    lại. Lựa chọn này chỉ áp dụng trong phiên chạy hiện tại.
 
-TÙY CHỈNH NHANH TRONG BẢN 3.5.0
+TÙY CHỈNH NHANH TRONG BẢN 3.6.0
 
 • Mục Thanh tác vụ có 42 công tắc chia thành bốn nhóm. Đặt lại nhóm chỉ
   khôi phục các lựa chọn của nhóm đang xem. Khi dock đang chạy, dùng nút
@@ -185,7 +183,7 @@ TÙY CHỈNH NHANH TRONG BẢN 3.5.0
   cuộn đổi cửa sổ và nút giữa. Ctrl để chỉnh âm và cuộn dọc đổi cửa sổ mặc
   định tắt. Chỉ cuộn đúng trên loa mới chỉnh âm lượng. Chuột giữa đóng nhóm
   mặc định tắt vì có thể đóng nhiều cửa sổ của cùng ứng dụng.
-• Bản 3.5.0 lọc rung nhỏ khi cuộn, giữ hướng vuốt khi nhận dữ liệu chéo
+• Bản 3.6.0 lọc rung nhỏ khi cuộn, giữ hướng vuốt khi nhận dữ liệu chéo
   và chặn quán tính từ biểu tượng trước truyền sang ứng dụng khác hoặc loa.
   Khi giữ Ctrl để chỉnh âm lượng, dock xét Ctrl tại thời điểm nhận sự kiện.
   Thao tác kéo lệch rõ rệt trên ứng dụng được hủy để tránh bấm nhầm.
@@ -289,11 +287,7 @@ TÙY CHỈNH
 
 XEM TRƯỚC
 
-Chuyen-dong.html cho phép thử bốn chuyển động của bản 3.5.0 ở tốc độ
-0,25×, 0,5× và 1×. Chọn Chạy thử để phát cả chuỗi. Quỹ đạo lấy từ mã Rust.
-Kéo vạch nhỏ để đổi cạnh, bấm vào vạch để chuyển lần lượt bốn hướng.
-Cửa sổ ảnh và độ mờ được mô phỏng trong trình duyệt. Hiệu ứng DWM cho
-ứng dụng ngoài cần chạy Lưu Ly trên Windows.
+Chuyen-dong.html lưu lại bản minh họa cũ của hiệu ứng cửa sổ đã bỏ.
 
 Xem-truoc.html giữ giao diện mô phỏng của bản 3.0.
 Mở Xem-truoc.html bằng Edge hoặc Chrome, hoặc bấm biểu tượng phóng to trên ảnh
@@ -332,7 +326,7 @@ KHÔI PHỤC VÀ DỮ LIỆU
 THÀNH PHẦN VÀ KIỂM TRA
 
 LuuLy.exe là bảng điều khiển và đồng hồ Win32 viết bằng C++.
-Engine\smooth.exe là Lưu Ly Dock 3.5.0, biên dịch từ mã Smooth 0.6.0 đã sửa đổi
+Engine\smooth.exe là Lưu Ly Dock 3.6.0, biên dịch từ mã Smooth 0.6.0 đã sửa đổi
 ngày 29/12/2026. Bản gốc của Smooth contributors phát hành theo GPL-3.0-only.
 Xem Engine\LICENSE.txt, thư mục dock và Source\README.txt.
 Không kèm Hạo Thiên. Tệp HTML chứa giấy phép bộ chữ số Open Sans Light.

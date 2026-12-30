@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 //! Colours: the accent taken from the wallpaper and the palettes built from it.
@@ -157,12 +158,12 @@ impl Palette {
         let t = ((strength - 0.3) / 0.65).clamp(0., 1.);
         p.liquid = true;
         let (top, bottom, alpha) = if dark {
-            (rgb(0x192337), rgb(0x080e1c), 0.20 + 0.57 * t * t.sqrt())
+            (rgb(0x192337), rgb(0x080e1c), 0.155 + 0.615 * t * t.sqrt())
         } else {
-            (rgb(0xffffff), rgb(0xdceaff), 0.30 + 0.53 * t * t.sqrt())
+            (rgb(0xffffff), rgb(0xdceaff), 0.24 + 0.59 * t * t.sqrt())
         };
         p.tint = (top.alpha(alpha), bottom.mix(accent, 0.035).alpha(alpha + 0.08));
-        p.rim = Color::WHITE.alpha(if dark { 0.67 } else { 0.94 });
+        p.rim = Color::WHITE.alpha(if dark { 0.83 } else { 0.98 });
         p.line = Color::WHITE.alpha(if dark { 0.20 } else { 0.58 });
         p.card = if dark { rgb(0xa1bceb).alpha(0.13) } else { Color::WHITE.alpha(0.32) };
         p.track = Color::WHITE.alpha(if dark { 0.15 } else { 0.38 });

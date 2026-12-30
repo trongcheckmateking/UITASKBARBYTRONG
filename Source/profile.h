@@ -58,7 +58,17 @@ static bool patchProfile(FILE *old, FILE *out, const Options &o, bool preserveMo
                 return false;
             memcpy(section, s, n);
             section[n] = 0;
+            if (!strcmp(section, "[look]") && !preserveMotion) {
+                if (fputs(line, out) < 0 ||
+                    fprintf(out, "liquid = %s\nrefraction = \"strong\"\n", yes(o.theme == 0)) < 0)
+                    return false;
+                continue;
+            }
         }
+        if (!preserveMotion && !strcmp(section, "[look]") &&
+            ((!strncmp(s, "liquid", 6) && s[6 + strspn(s+6, " \t")] == '=') ||
+             (!strncmp(s, "refraction", 10) && s[10 + strspn(s+10, " \t")] == '=')))
+            continue;
         if (!strcmp(section, "[bar]")) {
             // Migrate exactly the old default. The user's own layout takes priority.
             if (legacy && !strncmp(s, "order = ", 8)) {
@@ -117,7 +127,7 @@ static bool patchProfile(FILE *old, FILE *out, const Options &o, bool preserveMo
                 continue;
             // Keep the dock's own motion settings when the controller starts it again.
             // Selecting a different preset explicitly applies that preset's curve and speed.
-            if (upgraded && preserveMotion && (!strcmp(f.key, "style") || !strcmp(f.key, "speed"))) {
+            if (upgraded && preserveMotion && (!strcmp(f.key, "style") || !strcmp(f.key, "speed") || !strcmp(f.key, "glass") || !strcmp(f.key, "tint") || !strcmp(f.key, "theme") || !strcmp(f.key, "accent"))) {
                 f.done = true;
                 break;
             }

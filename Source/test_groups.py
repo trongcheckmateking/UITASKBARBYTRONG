@@ -21,6 +21,12 @@ with sync_playwright() as pw:
         for i, n in [(1,72), (2,5), (8,4)]:
             tile = p.locator(f'#page [data-i="{i}"]')
             tile.scroll_into_view_if_needed()
+            mini=tile.locator("..").locator(".mini")
+            assert mini.count()==4
+            for b in mini.all():
+                b.click()
+                assert b.get_attribute('title') in p.locator('#status').inner_text()
+                assert p.locator('#page .card').count()==9
             sy = p.evaluate("list.scrollTop")
             tile.click()
             p.wait_for_timeout(350)

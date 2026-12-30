@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
@@ -629,7 +630,8 @@ impl Page {
                             let (radius, gain) = if cx.st.cfg.bar.large_lens { (114.0, GROWTH) } else { (87.0, 1.30) };
                             if cx.st.cfg.bar.rail>=2 {
                                 holder.SetCenterPoint(Vector3{X:if cx.st.cfg.bar.rail==2{0.}else{r.w},Y:r.h/2.,Z:0.})?;
-                                cx.lens.attach_side(&holder.cast()?,radius*k,gain.min(1.45))?;
+                                let limit = if cx.st.cfg.bar.side_grid { 1.15 } else { 1.45 };
+                                cx.lens.attach_side(&holder.cast()?,radius*k,gain.min(limit))?;
                             }else{cx.lens.attach(&holder.cast()?, radius * k, gain)?;}
                         }
                     }

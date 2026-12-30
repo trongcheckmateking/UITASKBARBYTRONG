@@ -29,7 +29,8 @@ with sync_playwright() as p:
     items.nth(0).click()
     page.get_by_role("button",name="Trái",exact=True).click()
     items.nth(1).click()
-    assert page.get_by_role("button",name="Trái",exact=True).get_attribute('aria-pressed')=="true"
+    assert page.get_by_role("button", name="Trái",exact=True).count()==0
+    assert page.get_by_role("switch", name="Dock dọc hai cột", exact=False).count()==1
     assert page.get_by_role("button", name="Trên",exact=True).count()==1
     items.nth(2).click()
     page.evaluate("scrollBox.scrollTop=308")
@@ -49,6 +50,8 @@ with sync_playwright() as p:
     assert page.evaluate("scrollBox.scrollTop")==308
     items.nth(0).click()
     assert page.get_by_role("button",name="Khi bị che").get_attribute("aria-pressed")=="true"
+    assert page.locator(".toggle").filter(has_text="Bật hiệu ứng").count()==0
+    items.nth(2).click()
     page.locator(".toggle").filter(has_text="Bật hiệu ứng").click()
     assert page.evaluate("document.body.classList.contains('still')")
     page.click("#reset")
@@ -59,7 +62,10 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Màu đặc", exact=True).click()
     assert page.locator("#liquid").get_attribute("aria-checked") == "false"
     page.click("#liquid")
-    assert page.get_by_role("button", name="Làm mờ trực tiếp", exact=True).get_attribute("aria-pressed") == "true"
+    assert page.get_by_role("button", name="Hình nền", exact=True).get_attribute("aria-pressed") == "true"
+    page.get_by_role("switch",name="Ánh sáng đêm",exact=False).click()
+    page.get_by_role("button",name="Đậm",exact=True).click()
+    assert page.evaluate("getComputedStyle(document.body).getPropertyValue('--warmth')")=='0.2'
     page.emulate_media(reduced_motion="reduce")
     items.nth(2).click()
     assert page.evaluate("content.getAnimations().length===0")

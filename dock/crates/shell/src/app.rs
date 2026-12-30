@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
@@ -173,7 +174,6 @@ pub struct App {
     pub dirty: u32,
     timers: Vec<(Tick, Instant)>,
     pub unsaved: Unsaved,
-    pub(crate) watch:crate::scene::Watch,
     lister: wins::Lister,
     walls: HashMap<isize, Rc<Bitmap>>,
     /// How full each limit was at the last look: account, limit, length.
@@ -299,7 +299,6 @@ impl App {
             dirty: topic::ALL,
             timers: vec![],
             unsaved: Unsaved::default(),
-            watch:Default::default(),
             lister: wins::Lister::default(),
             walls: HashMap::new(),
             used_up: HashMap::new(),
@@ -1443,19 +1442,12 @@ impl App {
 
     /// Read the list of windows and match them with apps.
     pub(crate) fn request_close(&mut self,h:isize){
-        self.watch.request_close(h);
         wins::close(h);
         // A save prompt may cancel the request. Keep it listed until the OS agrees.
         self.after(Tick::Windows,140);
     }
     pub fn windows(&mut self) {
         let list = self.lister.list();
-        let b=&self.st.cfg.bar;
-        let event=if self.game || self.motion.reduced || self.run.hands_off || !(b.external_open || b.external_close || b.external_minimize) {
-            self.watch.reset();None
-        }else{
-            self.watch.update(&self.st.wins,&list)
-        };
         let st = &mut self.st;
         let apps: Vec<(&str, &str)> = st.apps.iter().map(|a| (a.id.as_str(), a.target.as_str())).collect();
         let mut owner = HashMap::new();
@@ -1471,14 +1463,6 @@ impl App {
                 }
             });
             owner.insert(w.hwnd, id);
-        }
-        if let Some(e)=event.filter(|e| !self.covered.contains(&e.monitor) && !matches!(self.shown.panel.as_ref().map(|p|&p.what),Some(What::Switcher|What::Settings(_))) && wins::fullscreen(wins::foreground())!=Some(e.monitor)){
-            let name=if e.effect==smooth_core::flight::Effect::Close {st.owner.get(&e.hwnd)}else{owner.get(&e.hwnd)};
-            if let Some(id)=name.filter(|id|!st.cfg.bar.hidden_apps.contains(id)){
-                if let Some(s)=self.screens.iter_mut().find(|s|s.m.id==e.monitor){
-                    let _=s.transition(st,self.motion,e,id);
-                }
-            }
         }
         let pairs: Vec<(isize, String)> = list.iter().map(|w| (w.hwnd, owner[&w.hwnd].clone())).collect();
         let pins = st.pins().to_vec();
@@ -2250,10 +2234,6 @@ impl App {
         } else if was.bar.hidden_apps!=now.bar.hidden_apps {
             self.st.resume.prune(|id|!now.bar.hidden_apps.iter().any(|v|v==id));
         }
-        let effects=|c:&Config|(c.bar.external_open,c.bar.external_minimize,c.bar.external_close,c.bar.external_live,c.bar.animations);
-        if effects(&was)!=effects(&now){
-            for screen in &mut self.screens{screen.external.stop(&screen.external_root);}
-        }
         if was.look != now.look || was.general.language != now.general.language || was.bar.animations != now.bar.animations {
             if was.look.font != now.look.font {
                 self.gfx.shared.set_family(&now.look.font);
@@ -2264,7 +2244,7 @@ impl App {
             }
             self.after(Tick::Restyle, 25);
         }
-        if was.general.size != now.general.size || was.bar.edge != now.bar.edge || was.bar.rail != now.bar.rail || was.bar.all_screens != now.bar.all_screens {
+        if was.general.size != now.general.size || was.bar.edge != now.bar.edge || was.bar.rail != now.bar.rail || was.bar.side_grid != now.bar.side_grid || was.bar.all_screens != now.bar.all_screens {
             let open = self.shown.panel.clone();
             self.start_over();
             // Stay in the settings while trying things out.

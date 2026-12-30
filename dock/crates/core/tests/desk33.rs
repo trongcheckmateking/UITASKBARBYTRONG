@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.3 · 2026-12-29
 use smooth_core::{config::{Config,Bar},desk::*};
 fn entry(name:&str,stamp:u64)->FileEntry{
@@ -71,8 +72,12 @@ fn pulse_fits_with_four_core_shortcuts(){
     let mut b=Bar::default();b.windows_buttons=true;b.show_pulse=true;
     for (edge,w,h) in [(0,1280.,720.),(0,1279.,1080.),(2,700.,650.),(3,1366.,649.)]{
         b.rail=edge;
+        b.side_grid=false;
         let expected=if edge<2 {w>=1280.}else{h>=650.};
         assert_eq!(show_pulse(&b,w,h),expected);
+        b.side_grid=true;
+        assert_eq!(show_pulse(&b,w,h),edge>=2 || w>=1280.);
+        assert_eq!(rail_extra(&b), if edge>=2 {36.}else{0.});
         b.windows_buttons=false;assert!(!show_pulse(&b,w,h));b.windows_buttons=true;
         b.show_pulse=false;assert!(!show_pulse(&b,w,h));b.show_pulse=true;
     }

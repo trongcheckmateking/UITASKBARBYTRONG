@@ -125,8 +125,8 @@ int main() {
                                         if (v.quick) {
                                             for (int j = 0; j < 3; j++)
                                                 assert(v.at(223 + j * 115, 348) == (mode ? NONE : HIDE_NEVER + j));
-                                            for (int j = 0; j < 6; j++)
-                                                assert(v.at(60 + 254 * (j % 2), 452 + 46 * (j / 2)) ==
+                                            for (int j = 0; j < 2; j++)
+                                                assert(v.at(60 + 254 * j, 504) ==
                                                        (mode ? NONE : PREF_FIRST + quickPrefs[j]));
                                         }
                                         assert(v.at(500, 29) == EXIT_APP);
@@ -194,6 +194,11 @@ int main() {
             assert(fread(raw, 1, sizeof(raw) - 1, out) > 0);
             for (auto &item : expected)
                 assert(strstr(raw, item));
+            assert(strstr(raw, keep ? "liquid = false" : "liquid = true"));
+            assert(strstr(raw, keep ? "glass = \"solid\"" : "glass = \"wallpaper\""));
+            assert(strstr(raw, "refraction = "));
+            assert(!strstr(strstr(raw,"liquid = ")+1, "liquid = "));
+            assert(!strstr(strstr(raw,"refraction = ")+1, "refraction = "));
             assert(strstr(raw, keep ? "style = \"calm\"" : "style = \"springy\""));
             assert(strstr(raw, keep ? "speed = \"snappy\"" : "speed = \"normal\""));
             fclose(old);
@@ -224,10 +229,12 @@ int main() {
     panel(p, v);
     assert(v.at(200, 402) == BELOW && v.at(295, 402) == ABOVE);
     assert(v.at(375, 402) == LEFT_EDGE && v.at(485, 402) == RIGHT_EDGE);
-    for (int j = 0; j < 6; ++j) {
+    assert(v.at(225, 454) == ANCHOR_LEFT && v.at(465,454) == ANCHOR_RIGHT);
+    for (int j = 0; j < 2; ++j) {
         int idx = quickPrefs[j];
-        assert(v.at(64 + 254 * (j % 2), 452 + 46 * (j / 2)) == PREF_FIRST + idx);
-        if (idx >= FULLSCREEN_HIDE) seen[idx] = true;
+        assert(v.at(64 + 254 * j, 504) == PREF_FIRST + idx);
+        assert(!seen[idx]);
+        seen[idx] = true;
     }
     v.cyclePage(true);
     assert(v.controls && !v.quick);
@@ -255,6 +262,7 @@ int main() {
         if (a == 0 || a == 2) {
             int idx = a == 0 ? 40 : 41;
             assert(v.at(230, 555) == PREF_FIRST + idx);
+            assert(!seen[idx]);
             seen[idx] = true;
         }
         for (int j = 0; j < 10; j++) {

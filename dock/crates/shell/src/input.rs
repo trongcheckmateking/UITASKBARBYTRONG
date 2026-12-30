@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
@@ -283,7 +284,12 @@ impl App {
         // Another surface than before: that one loses its highlight.
         if let Some((w, slot, _)) = was.filter(|w| hit.is_none_or(|h| (h.0, h.1) != (w.0, w.1))) {
             if let Some(k) = self.index(w) {
-                let _ = self.screens[k].with(&self.st, self.motion, slot, |cx, s| s.page.hover(cx, None));
+                let _ = self.screens[k].with(&self.st, self.motion, slot, |cx, s| {
+                    if !cx.motion.reduced && cx.st.cfg.bar.light_effect {
+                        let _ = s.glass.glint(0.17, 0.05, std::time::Duration::from_millis(370));
+                    }
+                    s.page.hover(cx, None)
+                });
                 if let Slot::Bar(i) = slot {
                     self.screens[k].lift(&self.st, i, false, self.motion);
                 }
@@ -293,7 +299,13 @@ impl App {
             }
         }
         if let Some((_, slot, place)) = hit {
-            let _ = self.screens[n].with(&self.st, self.motion, slot, |cx, s| s.page.hover(cx, place));
+            let _ = self.screens[n].with(&self.st, self.motion, slot, |cx, s| {
+                if let Some((x,y)) = at.filter(|_| !cx.motion.reduced && cx.st.cfg.bar.light_effect) {
+                    let r = s.rect;
+                    let _ = s.glass.glint((x-r.x)/r.w.max(1.), (y-r.y)/r.h.max(1.), std::time::Duration::from_millis(240));
+                }
+                s.page.hover(cx, place)
+            });
             if let (Slot::Bar(i), true) = (slot, was.is_none_or(|w| (w.0, w.1) != (win, slot))) {
                 self.screens[n].lift(&self.st, i, true, self.motion);
             }

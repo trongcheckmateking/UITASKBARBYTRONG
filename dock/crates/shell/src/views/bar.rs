@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
@@ -868,15 +869,29 @@ fn grip(ui: &mut Ui, r: Rect, side: bool) {
     spot.tip = Some("Kéo sang cạnh khác".into());
     spot.alt = Act::Open(What::Menu(Menu::Bar));
 }
+// Count each painted row once, independent of DPI. Shrink spacing first,
+// then reserve a button for a scrollable overflow on very short displays.
+fn side_slots(h: f32, fixed: usize, count: usize, handle: bool, cols: usize) -> usize {
+    let available = h - 22. - if handle { 26. } else { 6. };
+    let capacity = (available / 34.).floor().max(1.) as usize;
+    let slots = (capacity * cols).saturating_sub(fixed).max(1);
+    if count <= slots { count } else { slots - 1 }
+}
+fn side_pins(st: &State) -> Vec<usize> {
+    if !st.cfg.bar.show_pins { return Vec::new(); }
+    pinned_tray(st).take(if st.cfg.bar.side_grid { 4 } else { 2 }).collect()
+}
 pub fn side_count(st: &State, ctx: &mut Ctx) -> usize {
     let b = &st.cfg.bar;
     let count = st.tasks_on(ctx.monitor).len();
-    let budget = ((ctx.h - 48.) / 46.).floor().max(1.) as usize;
-    let fixed = 1 + b.show_desktop as usize + b.has_status() as usize
-        + b.show_start as usize + tool_count(st, *ctx) + b.show_home as usize;
-    let slots = budget.saturating_sub(fixed).max(1);
-    ctx.apps = if count <= slots { count } else { slots - 1 };
-    fixed + ctx.apps + (ctx.apps < count) as usize
+    let fixed = 1 + (b.show_desktop && b.order.contains(&Island::ShowDesktop)) as usize
+        + b.has_status() as usize + b.show_start as usize + tool_count(st, *ctx)
+        + b.show_home as usize + (b.show_time || b.show_date) as usize
+        + (b.windows_status && b.show_tray) as usize + side_pins(st).len()
+        + (b.windows_status && b.show_bell) as usize + (b.windows_status && b.show_language) as usize;
+    let cols = if b.side_grid { 2 } else { 1 };
+    ctx.apps = side_slots(ctx.h, fixed, count, b.move_dock, cols);
+    (fixed + ctx.apps + (ctx.apps < count) as usize).div_ceil(cols)
 }
 fn sidebar(ui: &mut Ui) {
     let st = ui.st;
@@ -885,13 +900,21 @@ fn sidebar(ui: &mut Ui) {
     let mut a = ui.p.area();
     let mut ctx = ui.ctx;
     let n = side_count(st, &mut ctx);
-    let handle = a.cut_top(26.);
+    let handle = a.cut_top(if b.move_dock { 26. } else { 6. });
     if b.move_dock {
         grip(ui, handle, true);
     }
     let step = ((a.h - 6.) / n.max(1) as f32).min(46.);
-    let icon = b.icon_size.min(step - 6.).max(10.);
-    let mut tile = || a.cut_top(step).inset(5., 1.);
+    let cols = if b.side_grid { 2 } else { 1 };
+    let cell = (a.w - 8.) / cols as f32;
+    let icon = b.icon_size.min(step - 6.).min(cell - 6.).max(10.);
+    let mut index = 0;
+    let mut tile = || {
+        let col = index % cols;
+        let row = index / cols;
+        index += 1;
+        rect(a.x + 4. + col as f32 * cell, a.y + row as f32 * step, cell, step).inset(1., 1.)
+    };
     if b.show_start {
         let r = tile();
         ui.out.sprites.push(Sprite {
@@ -1006,19 +1029,82 @@ fn sidebar(ui: &mut Ui) {
         tr("Settings"),
         Act::Open(What::Settings(Page::General)),
     );
-    if b.has_status() {
-        let r=tile();
-        let glyph=if b.show_sound {g::VOLUME[3]} else {g::MORE};
-        ui.p.icon(glyph,r,19.,c.text);
-        let s=ui.spot(r,"Điều khiển nhanh",12.,Act::Toggle(What::Quick(Quick::Main)));
-        s.tip=Some("Điều khiển nhanh".into());
-        s.alt=Act::Open(What::Menu(Menu::Bar));
+    for pin in side_pins(st) {
+        let q = tile();
+        let d = q.w.min(q.h).min(32.);
+        super::quick::tray_icon(ui, pin, q.center(d,d));
     }
-    if b.show_desktop {
+    if b.windows_status && b.show_language {
+        ui.icon_button(tile(), g::KEYBOARD, "Win + Space", Act::Shell(Os::Language));
+    }
+    if b.windows_status && b.show_bell {
+        ui.icon_button(tile(), g::BELL, tr("Notifications"), Act::Shell(Os::Calendar));
+    }
+    if b.windows_status && b.show_tray {
+        let q = tile();
+        let action = if st.tray.is_empty() { Act::Shell(Os::Tray) } else { Act::Toggle(What::Quick(Quick::Overflow)) };
+        let glyph = if b.rail == 2 { g::DOWN } else { g::UP };
+        let s = ui.icon_button(q, glyph, tr("In the background"), action);
+        s.alt = Act::Open(What::Quick(Quick::Tray));
+        s.tip = Some(tr("In the background").into());
+    }
+    if b.has_status() {
+        let r = tile();
+        let mut icons = Vec::with_capacity(3);
+        if b.show_network { icons.push(net_glyph(st)); }
+        if b.show_sound { icons.push(volume_glyph(st)); }
+        if let Some(battery) = st.battery.as_ref().filter(|_| b.show_battery) {
+            icons.push(battery_glyph(battery));
+        }
+        if icons.is_empty() { icons.push(g::MORE); }
+        let size = match icons.len() { 1 => 20., 2 => 15., _ => 12. };
+        for (glyph, cell) in icons.iter().zip(r.columns(icons.len(), 1.)) {
+            ui.p.icon(*glyph, cell, size, c.text);
+        }
+        let s = ui.spot(r, "Điều khiển nhanh", 12., Act::Toggle(What::Quick(Quick::Main)));
+        s.tip = Some("Điều khiển nhanh".into());
+        if b.show_sound { s.volume_at = Some(r.w * 0.5); }
+        s.alt = Act::Open(What::Menu(Menu::Bar));
+    }
+    if b.show_time || b.show_date {
+        let q = tile();
+        let date = Date::of(st.now);
+        let now = minutes(st.now);
+        let clock = if b.side_grid { format!("{:02}:{:02}", now/60, now%60) } else { st.clock(now) };
+        let date_text = format!("{:02}/{:02}",date.d,date.m);
+        let both = b.show_time && b.show_date;
+        let dy = if both { 6. } else { 0. };
+        if b.show_time { ui.center(&clock, q.offset(0., -dy), 10.5, 600, c.text); }
+        if b.show_date { ui.center(&date_text, q.offset(0., dy), 10., 400, c.dim); }
+        let s = ui.spot(q, tr("Clock and status"), 10., Act::Toggle(What::Home));
+        s.tip = Some(format!("{clock} · {date_text}"));
+    }
+    if b.show_desktop && b.order.contains(&Island::ShowDesktop) {
         let q = tile();
         ui.p.icon(g::WINDOW, q, 18., c.dim);
         let s = ui.spot(q, "Màn hình nền", 12., Act::ShowDesktop);
         s.tip=Some("Màn hình nền".into());
         s.alt = Act::Open(What::Menu(Menu::Bar));
+    }
+}
+
+#[test]
+fn side_grids_keep_all_apps_reachable() {
+    for h in [320., 480., 576., 650., 720., 1080., 2160.] {
+        for fixed in 0..20 {
+            for n in [0, 1, 3, 7, 14, 72, 240] {
+                for grip in [true, false] {
+                    let one = side_slots(h, fixed, n, grip, 1);
+                    let two = side_slots(h, fixed, n, grip, 2);
+                    assert!(two >= one && two <= n);
+                    for (visible, cols) in [(one,1), (two,2)] {
+                        let slots = visible + usize::from(visible < n);
+                        let capacity = (((h - if grip {48.} else {28.})/34.).floor() as usize) * cols;
+                        assert!(slots <= capacity.saturating_sub(fixed).max(1));
+                        if n>visible { assert!(slots >= 1); }
+                    }
+                }
+            }
+        }
     }
 }

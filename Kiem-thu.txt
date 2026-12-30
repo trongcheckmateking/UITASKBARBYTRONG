@@ -1,4 +1,12 @@
-LƯU LY DESKTOP 3.5.0   /   KIỂM TRA WINDOWS 11 x64
+LƯU LY DESKTOP 3.6.0   /   KIỂM TRA WINDOWS 11 x64
+
+• Thử dock dọc một và hai cột, cả hai cạnh. Với 72 app, mở dấu … và
+  cuộn tới hàng cuối. Các ô bấm không được chồng lên nhau.
+• Trong Start, nhấn biểu tượng nhỏ để mở app. Bấm tên nhóm để vào nhóm.
+• Bật tắt Ánh sáng đêm trong Điều khiển nhanh. Thử 3 mức Độ ấm trong
+  Giao diện. Xác nhận không mở Settings và thoát hẳn sẽ bỏ màu ấm.
+• Mở, thu nhỏ, khôi phục, đóng cửa sổ. Kiểm tra không có bản sao bay.
+• Thử chọn lại Liquid Glass, sau đó rê giữa các biểu tượng và tắt hiệu ứng.
 
 Kiểm tra lại với cùng ảnh nền, mức sắc độ và tỷ lệ hiển thị.
 • Bật Liquid Glass trong Giao diện. Chọn nền có chi tiết, so sánh Tắt,
@@ -20,7 +28,7 @@ Thử trong Windows Sandbox
    máy ảo đã tắt mạng, clipboard, camera và micrô. Bộ ứng dụng chỉ được đọc.
    Thư mục Ket-qua được phép ghi. Không mở tệp thực thi từ thư mục kết quả.
 2. Chờ thông báo Da xong trong máy ảo. Kiểm tra Tong-hop.txt và
-   Run-3.5.0\Ket-qua.txt trên máy chính. Mã thoát 0 nghĩa là các bước tự động
+   Run-3.6.0\Ket-qua.txt trên máy chính. Mã thoát 0 nghĩa là các bước tự động
    đã qua. Nếu thiếu báo cáo hoặc có FAIL, STOP hay mã khác 0, xem các tệp
    nhật ký cùng thư mục. Bấm Esc sẽ hủy bước kiểm tra chuyển động.
 3. Khi không có Sandbox, có thể chạy Kiem-tra-Win11.cmd trên Windows 11 x64
@@ -44,9 +52,9 @@ Kiểm tra nhóm ứng dụng và Liquid Glass
   Windows. Bật lại, kéo Sắc độ và khởi động lại dock để kiểm tra lưu cấu hình.
 • Nhom-ung-dung.html chỉ mô phỏng thao tác, không đo tốc độ của Windows.
 
-Kiểm tra cài đặt 3.5.0 trên Windows 11
-• Mở Nhanh trước khi chạy dock. Thử cả ba chế độ ẩn, bốn vị trí, sáu
-  công tắc. Chuyển thẻ bằng Ctrl + Tab và Ctrl + Shift + Tab, sau đó mở lại.
+Kiểm tra cài đặt 3.6.0 trên Windows 11
+• Mở Nhanh trước khi chạy dock. Thử cả ba chế độ ẩn, bốn vị trí, ba
+  cách căn và hai công tắc. Chuyển thẻ bằng Ctrl + Tab và Ctrl + Shift + Tab, sau đó mở lại.
 • Trong Cài đặt dock, cuộn xuống Hiệu ứng. Bấm Ctrl + F, gõ “tu an” rồi
   “win tab”. Thử Enter, Tab và phím cách. Dùng Esc để xóa bộ lọc. Kiểm tra
   trang Hiệu ứng vẫn ở đúng vị trí, thử gõ “chuột” cả có dấu và không dấu.
@@ -55,7 +63,7 @@ Kiểm tra cài đặt 3.5.0 trên Windows 11
 • Nếu nâng cấp từ 3.4, kiểm tra thẻ, vị trí cuộn, cài đặt ẩn khi toàn màn
   hình và kéo dock. Chọn Cài đặt nhanh để xem các mục thường dùng.
 
-Kiểm tra chuyển động 3.5.0 trên Windows 11
+Kiểm tra chuyển động 3.6.0 trên Windows 11
 • Dùng 1, 4, 7 rồi hơn 24 cửa sổ. Thử một cửa sổ đang thu nhỏ và hai màn
   hình khác DPI. Mở Tổng quan, nhấn Esc ngay, mở lại khi đang thu. Kiểm tra
   không còn ảnh nổi. Lọc còn 0 kết quả, xóa bộ lọc và đi đến hàng cuối
