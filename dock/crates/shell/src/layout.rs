@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
@@ -75,6 +76,18 @@ pub fn islands(st: &State, sh: &Shared, ctx: &mut Ctx, grown: Option<(Island, (f
             Ordering::Greater => 0.0,
         };
         placed = grow(&placed, i, s.0, hold, ctx.w, GAP, MARGIN);
+        // A wider panel can push the right end into Show Desktop while
+        // there is still space to the left. Keep the corner hit target
+        // fixed and move the row only by the overlap. Do not drop any
+        // buttons or push a panel off screen just to keep that target.
+        if let (Some(c), Some(first), Some(last)) = (corner, placed.first(), placed.last()) {
+            let overlap = last.x + last.w + GAP - c.x;
+            if overlap > 0.0 && first.x - overlap >= MARGIN {
+                for item in &mut placed {
+                    item.x -= overlap;
+                }
+            }
+        }
     }
     // Like everything next to a panel, it leaves when there is no room for both.
     placed.extend(corner.filter(|c| placed.last().is_none_or(|p| p.x + p.w + GAP <= c.x)));
@@ -229,7 +242,13 @@ mod tests {
         // It gives way to a panel that needs its place.
         for (w, stays) in [(300.0, true), (1500.0, false)] {
             let v = islands(&st, &sh, &mut ctx, Some((Island::Pill, (w, 500.0))));
-            assert_eq!(v.iter().any(|(i, _)| *i == Island::ShowDesktop), stays);
+            assert_eq!(v.iter().any(|(i, _)| *i == Island::ShowDesktop), stays, "{v:?}");
+            assert!(v.iter().all(|(_, a)| a.x >= MARGIN && a.right() <= ctx.w - MARGIN));
+            assert!(v.windows(2).all(|p| p[0].1.right() + GAP <= p[1].1.x));
+            if stays {
+                assert_eq!(v.last().unwrap().1, r);
+                assert!(v.iter().any(|(i, _)| *i == Island::Apps));
+            }
         }
         // Anywhere else, and without room to stand apart, it is one of the row.
         st.cfg.bar.order.rotate_right(1);
