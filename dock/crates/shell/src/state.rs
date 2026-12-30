@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
@@ -371,6 +372,8 @@ pub struct State {
     pub user: String,
 
     pub apps: Vec<os::apps::App>,
+    // Rebuilt only on catalog changes, not for each row in each visible strip.
+    app_index: HashMap<String, usize>,
     pub wins: Vec<os::wins::Win>,
     /// Window → app id.
     pub owner: HashMap<isize, String>,
@@ -473,6 +476,7 @@ impl State {
             now,
             user: String::new(),
             apps: vec![],
+            app_index: HashMap::new(),
             wins: vec![],
             owner: Default::default(),
             names: Default::default(),
@@ -586,6 +590,11 @@ impl State {
         app.or_else(|| self.apps.iter().find(|a| !name.is_empty() && a.name == *name)).map_or(id, |a| &a.id).clone()
     }
     pub fn refresh_catalog(&mut self) {
+        self.app_index.clear();
+        self.app_index.reserve(self.apps.len());
+        for (idx, app) in self.apps.iter().enumerate() {
+            self.app_index.entry(app.id.clone()).or_insert(idx);
+        }
         self.catalog = smooth_core::desk::catalog(self.apps.iter().map(|a| (a.name.as_str(), a.id.as_str())));
         if let Some(i) = self.folder.and_then(|n| n.checked_sub(32)) {
             if self.catalog.get(i as usize).is_none_or(|group| group.is_empty()) {
@@ -602,7 +611,8 @@ impl State {
         self.names.get(id).cloned().unwrap_or_else(|| os::util::file_stem(id))
     }
     pub fn app(&self, id: &str) -> Option<&os::apps::App> {
-        self.apps.iter().find(|a| a.id == id)
+        self.app_index.get(id).and_then(|&i| self.apps.get(i)).filter(|a| a.id == id)
+            .or_else(|| self.apps.iter().find(|a| a.id == id))
     }
     pub fn pins(&self) -> &[String] {
         self.cfg.bar.pins.as_deref().unwrap_or(&self.taskbar_pins)
