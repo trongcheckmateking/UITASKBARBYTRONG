@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Lưu Ly · Chuyển tab",
+  "version": "3.4.0",
+  "description": "Hiệu ứng trượt khi đổi tab trên những trang bạn chọn.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "action": {
+    "default_popup": "panel.html",
+    "default_title": "Chuyển tab Lưu Ly"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  }
+}

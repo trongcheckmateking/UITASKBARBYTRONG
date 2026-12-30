@@ -14,7 +14,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = "x86_64-pc-windows-gnu"
-VERSION = "3.3"
+VERSION = "3.4"
 DIST = ROOT / "dist"
 
 
@@ -23,7 +23,12 @@ def cargo(package, target, tests=False):
             "--target", TARGET, "-p", package, "--message-format=json-render-diagnostics"]
     if tests:
         args.append("--no-run")
-    args.extend(["--bin", target] if target == "smooth" else ["--lib"])
+    # Use the same features for both Windows test executables. Otherwise
+    # Cargo builds the heavy Windows bindings twice with different features.
+    if tests:
+        args.extend(["-p", "smooth-platform" if package == "smooth-shell" else "smooth-shell"])
+    else:
+        args.extend(["--bin", target])
     # Use Cargo's exact artifact path, including when CARGO_TARGET_DIR is set.
     env = os.environ.copy()
     for name, value in [("LTO", "false"), ("CODEGEN_UNITS", "8"), ("OPT_LEVEL", "2")]:
@@ -66,6 +71,8 @@ def copy_sources(out):
              "Thu-trong-Sandbox.cmd", "QA/Kiem-tra-Win11.cmd.in", "QA/Sandbox.xml",
              "QA/Run-Guest.cmd", "tools/build.py", "dock/Cargo.lock", "dock/Cargo.toml",
              "dock/LICENSE", "dock/UPSTREAM.txt", "dock/LUULY.md", "dock/rustfmt.toml"]
+    files.extend(["Chuyen-tab.html", "Browser/manifest.json", "Browser/worker.js",
+                  "Browser/panel.html", "Browser/panel.js"])
     for folder in ["Source", "dock/crates"]:
         for path in sorted((ROOT / folder).rglob("*")):
             if path.is_file() and (path.suffix in {".cmd", ".h", ".cpp", ".ico", ".svg", ".py",

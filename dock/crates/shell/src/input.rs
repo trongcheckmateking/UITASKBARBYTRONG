@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
 //! The mouse and the keyboard.
@@ -105,6 +106,9 @@ impl App {
         let Some(n) = self.index(h) else { return };
         let pos = (sx, sy);
         self.last = pos;
+        if self.swipe.pending() && self.st.overview {
+            return;
+        }
         if self.switch_cursor.is_some() && pointer_moved(&mut self.switch_cursor, pos) && matches!(self.hover, Some((_, Slot::Sheet, _))) {
             // Re-evaluate hover if a synthetic move already cached the spot under the still cursor.
             self.hover = None;
@@ -386,6 +390,11 @@ impl App {
 
     fn press(&mut self, h: isize, button: Button, sx: i32, sy: i32) {
         self.wheel_input.reset();
+        if self.waiting(Tick::SettleSwipe) {
+            self.cancel(Tick::SettleSwipe);
+            self.swipe = Default::default();
+            self.follow_swipe(0.);
+        }
         if button==Button::Middle && !self.st.cfg.bar.middle_enabled {return;}
         let Some(n) = self.index(h) else { return };
         if matches!(self.grab, Grab::Window) {
@@ -681,6 +690,31 @@ impl App {
         }
     }
 
+    // Scoped to focused Lưu Ly surfaces. Never take Ctrl+Tab away from other applications.
+    fn cycle_tabs(&mut self, back: bool) -> bool {
+        use smooth_core::switching::cycle;
+        match self.panel().cloned() {
+            Some(What::Settings(p)) => {
+                let Some(j) = cycle(p as usize, Page::ALL.len(), back) else { return false };
+                self.open(What::Settings(Page::ALL[j]), None, None);
+            }
+            Some(What::Downloads) => {
+                let Some(j) = cycle(self.st.file_tab, 4, back) else { return false };
+                self.st.file_tab = j;
+                self.dirty |= topic::VIEW;
+            }
+            Some(What::Home) => {
+                let list = crate::views::home::tabs(&self.st);
+                let Some(i) = list.iter().position(|&t| Some(t) == crate::views::home::tab(&self.st)) else { return false };
+                let Some(j) = cycle(i, list.len(), back) else { return false };
+                self.set_field(None);
+                self.st.tab = list[j];
+                self.dirty |= topic::VIEW;
+            }
+            _ => return false,
+        }
+        true
+    }
     fn wheel(&mut self, h: isize, delta: i32, sx: i32, sy: i32, horizontal:bool, ctrl:bool, ms:u64) {
         use smooth_core::pointer::next_window;
         let Some(n) = self.index(h) else { return };
@@ -712,6 +746,35 @@ impl App {
                     }
                 }
                 _=>self.wheel_input.leave()
+            }
+            return;
+        }
+        if self.panel() == Some(&What::Switcher) && slot == Slot::Sheet && self.shown.menu.is_none() && !ctrl && self.st.cfg.bar.navigate && matches!(self.grab, Grab::None) && !self.run.hands_off {
+            self.switch_cursor = Some((sx, sy));
+            if horizontal && self.st.overview && self.st.cfg.bar.scrub_windows && !self.motion.reduced {
+                use smooth_core::switching::{Change, Swipe};
+                self.wheel_input.reset();
+                match self.swipe.push(ms, delta) {
+                    Change::Follow(amount) => {
+                        self.follow_swipe(amount);
+                        self.later(Tick::SettleSwipe, Swipe::IDLE);
+                    }
+                    Change::Commit(step) => {
+                        self.cancel(Tick::SettleSwipe);
+                        self.choose(step);
+                    }
+                    Change::Ignore => {}
+                }
+            } else if !self.swipe.owns_axis(ms) {
+                // An ordinary wheel advances one window. A precision burst locks after its first detent.
+                let pad = self.st.cfg.bar.touchpad || delta.unsigned_abs() < 120;
+                let step = self.wheel_input.feed(ms, self.screens[n].m.id, "picker", smooth_core::pointer::Action::Group, horizontal, if horizontal { delta } else { delta.saturating_neg() }, pad);
+                if step != 0 {
+                    if pad && !horizontal {
+                        self.swipe.vertical_commit(ms);
+                    }
+                    self.choose(step as isize);
+                }
             }
             return;
         }
@@ -905,7 +968,16 @@ impl App {
             return;
         }
         let menu = self.shown.menu.is_some();
+        if !menu && ctrl && k == VK_TAB && !win::held(VK_MENU) && self.cycle_tabs(shift) {
+            self.key_used = true;
+            return;
+        }
         if !menu && self.st.overview && self.panel()==Some(&What::Switcher) {
+            if self.waiting(Tick::SettleSwipe){
+                self.cancel(Tick::SettleSwipe);
+                self.swipe = Default::default();
+                self.follow_swipe(0.);
+            }
             match k {
                 VK_LEFT|VK_RIGHT|VK_UP|VK_DOWN|VK_RETURN=>return self.switch_key(k),
                 VK_TAB=>return self.choose(if shift{-1}else{1}),
@@ -1215,6 +1287,16 @@ impl App {
             self.st.search_page=search;
         }else{self.close(true);}
     }
+    pub fn desktop_depth(&mut self, next: bool) {
+        if self.run.trial || self.run.hands_off || self.game || !self.st.cfg.bar.space_depth || !self.st.cfg.bar.animations || self.motion.reduced {
+            return;
+        }
+        for s in &mut self.screens {
+            if !self.covered.contains(&s.m.id) && s.side == Side::Here {
+                let _ = s.space_shift(&self.st, self.motion, next);
+            }
+        }
+    }
     pub fn key(&mut self, k: keys::Key) {
         use keys::Key;
         let toggle = |a: &mut App, w: What, any: bool| {
@@ -1236,6 +1318,7 @@ impl App {
             Key::Win=>self.desktop(Desk::Start,self.here(),None),
             Key::Search=>self.desktop(Desk::Search,self.here(),None),
             Key::Overview=>self.desktop(Desk::Overview,self.here(),None),
+            Key::DesktopDepth(next)=>self.desktop_depth(next),
             Key::Widgets=>self.desktop(Desk::Widgets,self.here(),None),
             Key::Clips => toggle(self, What::Clips, false),
             Key::Sound => toggle(self, What::Quick(Quick::Sound), false),
@@ -1316,7 +1399,26 @@ impl App {
             util::run(program, "", false);
         });
     }
+    fn follow_swipe(&self, amount: f32) {
+        let Some(screen) = self.screen(self.st.monitor) else { return };
+        if let Some(surface) = screen.surface(Slot::Sheet) {
+            surface.page.scrub(screen.scale, self.st.selected, amount, if amount == 0. { self.motion.follow() } else { self.motion.feedback() });
+        }
+    }
+    pub fn settle_swipe(&mut self) {
+        let step = self.swipe.release();
+        if !self.st.overview || self.panel() != Some(&What::Switcher) {
+            return;
+        }
+        if step == 0 || self.shown.menu.is_some() {
+            self.follow_swipe(0.)
+        } else {
+            self.choose(step);
+        }
+    }
     fn choose(&mut self, by: isize) {
+        self.cancel(Tick::SettleSwipe);
+        self.swipe.release();
         let n = self.st.switch.len();
         if n > 0 {
             self.st.selected = (self.st.selected as isize + by).rem_euclid(n as isize) as usize;
@@ -1337,6 +1439,9 @@ impl App {
     }
     pub fn clear_switch(&mut self) {
         self.st.overview=false;
+        self.cancel(Tick::SettleSwipe);
+        self.swipe = Default::default();
+        self.wheel_input.reset();
         self.cancel(Tick::Switcher);
         keys::SWITCHING.store(false, Relaxed);
         self.st.switch.clear();
@@ -1377,17 +1482,16 @@ impl App {
     fn go_switcher(&mut self, dy: f32) {
         let Some((n, slot)) = self.front() else { return };
         let Some(s) = self.screens[n].surface(slot) else { return };
-        let Some(here) = s.page.out.spots.get(self.st.selected).map(|s| s.r) else { return };
-        let best = s.page.out.spots.iter().enumerate().filter(|(_, s)| (s.r.y - here.y) * dy > 1.0).min_by(|a, b| {
-            let d = |r: &Rect| (r.y - here.y).abs() * 10.0 + (r.cx() - here.cx()).abs();
-            d(&a.1.r).total_cmp(&d(&b.1.r))
-        });
-        if let Some((i, _)) = best {
+        let Some(&h) = self.st.switch.get(self.st.selected) else { return };
+        let target = smooth_core::switching::neighbor(&s.page.out.thumbs, h, dy > 0.);
+        if let Some(i) = target.and_then(|w| self.st.switch.iter().position(|x| *x == w)) {
             self.st.selected = i;
             self.dirty |= topic::VIEW;
         }
     }
     fn filter_switcher(&mut self) {
+        self.cancel(Tick::SettleSwipe);
+        self.swipe = Default::default();
         let q = self.st.draft(Field::Filter).trim().to_string();
         let st = &self.st;
         let fits = |h: &isize| {

@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
 //! Doing what was asked for.
@@ -187,8 +188,13 @@ impl App {
             }
             Act::Shell(action) => {
                 self.close(false);
-                if !self.run.hands_off && !action.invoke() {
-                    self.say("Windows", tr("That did not work"));
+                if !self.run.hands_off {
+                    use smooth_platform::keys::ShellAction::*;
+                    if !action.invoke() {
+                        self.say("Windows", tr("That did not work"));
+                    } else if matches!(action, PreviousDesktop | NextDesktop) {
+                        self.desktop_depth(action == NextDesktop);
+                    }
                 }
             }
             Act::CloseWindow(h) => self.request_close(h),

@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
 //! Everything the shell decides without asking Windows. All of it is unit-tested.
@@ -33,5 +34,6 @@ pub const APP: &str = "Smooth";
 pub mod desktop;
 
 pub mod flight;
+pub mod switching;
 
 pub mod desk;

@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.1 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
 //! Springs that can be interrupted at any moment without a jump, and the motion
@@ -184,6 +185,13 @@ impl Motion {
     /// Selection rings, dragged things finding their place, icon magnification.
     pub fn follow(&self) -> Option<Spring> {
         self.spring(32.0, 0.85)
+    }
+    /// Duration of the live thumbnail part of the overview.
+    pub fn scatter(&self, closing: bool) -> Duration {
+        self.time(if closing { 205. } else { 310. })
+    }
+    pub fn space(&self) -> Duration {
+        self.time(325.)
     }
     pub fn content_in(&self) -> Duration {
         self.time(150.0)
@@ -374,3 +382,4 @@ mod external_timing {
         }
     }
 }
+pub mod travel;

@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
 //! The keys the shell answers instead of Windows. The hook has a thread to itself: whatever the
@@ -23,6 +24,8 @@ pub enum Key {
     Tray,
     Search,
     Overview,
+    /// Observe the chord without consuming it. Explorer owns desktop switching.
+    DesktopDepth(bool),
     Widgets,
     /// Win+V: what was copied.
     Clips,
@@ -270,6 +273,11 @@ impl Machine {
         }
         if self.win {
             let ctrl = self.down[VK_LCONTROL.0 as usize] || self.down[VK_RCONTROL.0 as usize];
+            if ctrl && !self.alt && !self.shift && on.win && matches!(v, VK_LEFT | VK_RIGHT) {
+                self.used = true;
+                out.key = (down && !was && !self.hidden).then_some(Key::DesktopDepth(v == VK_RIGHT));
+                return out;
+            }
             if !self.alt && ctrl && !self.shift && vk == 0x56 && on.win {
                 self.kept = true;
                 return Verdict { swallow: true, mask: down && !was, key: (down && !was).then_some(Key::Sound) };
@@ -455,6 +463,18 @@ mod tests {
         let v = run(&mut Machine::default(), &ALL, &[(LWIN, true), (LWIN, true), (LWIN, false)]);
         assert_eq!(v[2], Verdict { swallow: false, mask: true, key: Some(Key::Win) });
         assert!(v.iter().all(|v| !v.swallow));
+    }
+    #[test]
+    fn desktop_and_tab_shortcuts_do_not_steal_the_application_chord() {
+        const CTRL: u16 = VK_LCONTROL.0;
+        for arrow in [VK_LEFT.0, VK_RIGHT.0] {
+            let keys = run(&mut Machine::default(), &ALL, &[(LWIN, true), (CTRL, true), (arrow, true), (arrow, true), (arrow, false), (CTRL, false), (LWIN, false)]);
+            assert_eq!(keys[2].key, Some(Key::DesktopDepth(arrow == VK_RIGHT.0)));
+            assert!(keys.iter().all(|e| !e.swallow));
+            assert_eq!(keys.iter().filter(|e| e.key.is_some()).count(), 1);
+        }
+        let tabs = run(&mut Machine::default(), &ALL, &[(CTRL, true), (TAB, true), (TAB, false), (CTRL, false)]);
+        assert!(tabs.iter().all(|e| !e.swallow && e.key.is_none()));
     }
     #[test]
     fn desktop_bindings_suppress_repeat_and_win_up(){

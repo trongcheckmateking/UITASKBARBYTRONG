@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
 //! Alt+Tab: live pictures of every window, numbered, filtered by typing.
 use crate::state::*;
@@ -76,7 +77,17 @@ pub fn draw(ui: &mut Ui) {
         s.role = Role::Radio(on);
         s.glow = None;
         let mut t = rect(r.x + 10.0, r.y + 5.0, r.w - 14.0, 22.0);
-        ui.picture(&IconRef::App(id.clone()), t.cut_left(18.0).center(17.0, 17.0));
+        let icon = t.cut_left(18.0).center(17., 17.);
+        if st.cfg.bar.switch_lens && st.cfg.bar.animations && st.look.animations {
+            let draw = st.icon(&id).map_or_else(|| Drawn::Letter(win.title.clone()), |b| Drawn::Icon(b, 1.));
+            let key = format!("switch:{hwnd}");
+            if on {
+                ui.out.active_icon = Some(key.clone());
+            }
+            ui.out.sprites.push(Sprite { key, r: icon, draw, magnify: false });
+        } else {
+            ui.picture(&IconRef::App(id.clone()), icon);
+        }
         t.cut_left(7.0);
         if st.overview {
             ui.icon_button(t.cut_right(22.0),g::CLOSE,tr("Close"),Act::CloseWindow(*hwnd));

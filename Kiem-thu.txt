@@ -1,8 +1,12 @@
-LƯU LY DESKTOP 3.3   /   KIỂM TRA WINDOWS 11 x64
+LƯU LY DESKTOP 3.4   /   KIỂM TRA WINDOWS 11 x64
 
 Đã kiểm tra phần lõi và bố cục trên Linux, biên dịch chéo cho Windows x64
 và thử chuyển động mô phỏng trong Chromium. Chưa chạy ứng dụng trên Windows 11
 hoặc Windows Sandbox. Chưa đo FPS, độ trễ touchpad hay độ mượt trên máy thật.
+
+Đã thử hoạt ảnh nội dung trang trên Chromium bằng sự kiện tiện ích giả lập.
+Chưa xác nhận cài và hoạt động của tiện ích trên Chrome hoặc Edge đầy đủ.
+Tệp Chuyen-tab.html là mô phỏng độc lập và không điều khiển Windows.
 
 Thử trong Windows Sandbox
 1. Giải nén toàn bộ gói vào thư mục riêng. Nếu Windows Sandbox đã được bật,
@@ -10,7 +14,7 @@ Thử trong Windows Sandbox
    máy ảo đã tắt mạng, clipboard, camera và micrô. Bộ ứng dụng chỉ được đọc.
    Thư mục Ket-qua được phép ghi. Không mở tệp thực thi từ thư mục kết quả.
 2. Chờ thông báo Da xong trong máy ảo. Kiểm tra Tong-hop.txt và
-   Run-3.3\Ket-qua.txt trên máy chính. Mã thoát 0 nghĩa là các bước tự động
+   Run-3.4\Ket-qua.txt trên máy chính. Mã thoát 0 nghĩa là các bước tự động
    đã qua. Nếu thiếu báo cáo hoặc có FAIL, STOP hay mã khác 0, xem các tệp
    nhật ký cùng thư mục. Bấm Esc sẽ hủy bước kiểm tra chuyển động.
 3. Khi không có Sandbox, có thể chạy Kiem-tra-Win11.cmd trên Windows 11 x64
@@ -19,6 +23,27 @@ Thử trong Windows Sandbox
    chuyển động với cửa sổ riêng. Kiểm tra ẩn xuống khay chỉ chạy trong Sandbox.
    Xem đường dẫn báo cáo hiển thị ở cuối. Mã SHA-256 phát hiện lỗi tệp hoặc
    trộn phiên bản. Các tệp thực thi chưa được ký số.
+
+Kiểm tra chuyển động 3.4 trên Windows 11
+• Dùng 1, 4, 7 rồi hơn 24 cửa sổ. Thử một cửa sổ đang thu nhỏ và hai màn
+  hình khác DPI. Mở Tổng quan, nhấn Esc ngay, mở lại khi đang thu. Kiểm tra
+  không còn ảnh nổi. Lọc còn 0 kết quả, xóa bộ lọc và đi đến hàng cuối
+  bằng ↑ ↓. Khung chọn phải đến đúng cửa sổ khi hàng cuối không đủ ô.
+• Vuốt ngắn rồi dừng, vuốt chéo, đảo hướng, nhấn chuột khi đang vuốt,
+  cuộn nhanh nhiều nấc và gõ phím ngay sau khi vuốt. Kiểm tra không đổi
+  lựa chọn lần thứ hai do quán tính hoặc con trỏ đứng yên.
+• Sau khi áp dụng dock, bật Alt+Tab của Lưu Ly. Thử Tab, Shift+Tab, Esc
+  và thả Alt. Tắt tùy chọn và xác nhận bộ chuyển Windows hoạt động.
+• Ctrl+Tab và Ctrl+Shift+Tab trong Cài đặt dock, Bảng chính và Tải xuống.
+  Thử đổi thẻ nhanh, đi từ cuối về đầu, quay ngược và thử khi chỉ có một thẻ.
+• Với hai desktop, thử cả phím Win+Ctrl+←/→ và nút trên dock. Kiểm tra
+  Windows chỉ đổi một lần. Tắt từng công tắc, bật giảm chuyển động và
+  khởi động lại để kiểm tra lưu cấu hình.
+• Chrome/Edge trên máy thật, nếu muốn dùng tiện ích. Kiểm tra trước và
+  sau khi cấp quyền cho hai trang, thu hồi quyền từng trang, thử trên trang
+  nội bộ và khi giảm chuyển động. Xem hướng dẫn ở Huong-dan.txt.
+• Kiem-tra-Chuyen-dong.cmd chỉ dùng cửa sổ mẫu của chính ứng dụng để thử
+  hoạt ảnh. Bài thử không gửi phím toàn cục và không chuyển desktop thật.
 
 Cần kiểm tra trực tiếp với chuột, touchpad và ứng dụng thật
 • Bắt đầu bằng Chạy thử. Kéo dock qua bốn cạnh ở các mức 100%, 125%, 150%,

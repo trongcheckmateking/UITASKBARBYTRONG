@@ -1,4 +1,4 @@
-Lưu Ly Desktop 3.3 for Windows 11 x64
+Lưu Ly Desktop 3.4 for Windows 11 x64
 
 Run python tools/build.py from the outer directory. See README.md for
 the toolchain. This builds the full archive including the Rust dock, its
@@ -15,3 +15,8 @@ portable archive is the pinned copy. To rebuild only the controller in an
 extracted archive, run Source\Build.cmd with Zig 0.13.0 on Windows. It
 writes LuuLy-rebuilt.exe. Build the full archive again to refresh all four
 checksums and the QA launcher after modifying any executable.
+
+The 3.4 browser companion is optional and uses per-site permissions.
+Source/test_tabs.py covers the preview, test_tab_motion.py uses a mock
+extension interface, and test_browser.py requires CHROME_FOR_TESTING.
+The Windows-only integration sequence is in Kiem-tra-Chuyen-dong.cmd.

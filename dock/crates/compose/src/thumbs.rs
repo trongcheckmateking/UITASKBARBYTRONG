@@ -1,5 +1,27 @@
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 //! Live pictures of other windows, drawn by the window manager on top of everything else in ours.
+use smooth_motion::travel::Ramp;
 use smooth_shapes::{rect, Rect};
+use std::time::{Duration, Instant};
+
+// Scale, offset X/Y and opacity in physical monitor space.
+#[derive(Clone, Copy)]
+struct Trip {
+    curves: [Ramp; 4],
+    started: Instant,
+}
+impl Trip {
+    fn sample(self, now: Instant) -> [f32; 4] {
+        let elapsed = now.saturating_duration_since(self.started).as_secs_f32();
+        self.curves.map(|r| r.at(elapsed))
+    }
+}
+struct Journey<'a> {
+    homes: &'a [(isize, Rect)],
+    duration: Duration,
+    closing: bool,
+}
+
 use std::ffi::c_void;
 use windows::core::*;
 use windows::Win32::Foundation::*;
@@ -65,6 +87,7 @@ struct Pic {
     id: isize,
     /// Only with rounded corners.
     page: Option<IDCompositionVisual2>,
+    trip: Option<Trip>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -119,13 +142,41 @@ impl Thumbs {
     }
     /// Show exactly these windows at these places, in pixels of our window. Each is fitted inside its place.
     pub fn show(&mut self, list: &[(isize, Rect)], radius: f32) {
+        self.present(list, radius, None)
+    }
+    /// Prepare live DWM thumbnails and all four tracks in ONE compositor commit.
+    pub fn spread(&mut self, list: &[(isize, Rect)], radius: f32, homes: &[(isize, Rect)], duration: Duration) {
+        self.present(list, radius, Some(Journey { homes, duration, closing: false }))
+    }
+    pub fn gather(&mut self, homes: &[(isize, Rect)], duration: Duration) -> bool {
+        if self.shown.is_empty() || self.shown.iter().any(|p| p.page.is_none()) {
+            return false;
+        }
+        self.animate(&Journey { homes, duration, closing: true });
+        self.tree.as_ref().is_some_and(|tree| unsafe { tree.dev.Commit().is_ok() })
+    }
+    fn animate(&mut self, j: &Journey<'_>) {
+        let Some(tree) = self.tree.as_ref() else { return };
+        let now = Instant::now();
+        for pic in &mut self.shown {
+            let home = j.homes.iter().find(|x| x.0 == pic.source).map(|x| x.1);
+            if pic.fly(tree, j, home, now).is_err() {
+                pic.trip = None;
+                pic.put();
+            }
+        }
+    }
+    fn present(&mut self, list: &[(isize, Rect)], radius: f32, journey: Option<Journey<'_>>) {
         if !self.healthy() {
             self.recover();
         }
-        if self.wanted == list {
+        if self.wanted == list && journey.is_none() {
             return;
         }
         self.apply(list, radius, true);
+        if let Some(j) = journey {
+            self.animate(&j);
+        }
         let mut rebuilt = false;
         loop {
             let ok = self.tree.as_ref().is_none_or(|t| unsafe { t.dev.Commit() }.is_ok());
@@ -153,7 +204,10 @@ impl Thumbs {
             // pixels may have changed its size by one.
             let same = |p: &Pic| p.source == *source && (p.at.w - at.w).abs() < 1.5 && (p.at.h - at.h).abs() < 1.5;
             let pic = match old.iter().position(same) {
-                Some(i) => Some(old.remove(i).moved(*at)),
+                Some(i) => {
+                    let p = old.remove(i);
+                    Some(if p.at == *at { p } else { p.moved(*at) })
+                }
                 None => self.add(*source, *at, radius, rounded),
             };
             self.shown.extend(pic);
@@ -222,13 +276,13 @@ impl Thumbs {
                         let v = IUnknown::from_raw(v);
                         if let Ok(page) = place(t, &v, q, k, (w, h), radius) {
                             let _ = DwmUnregisterThumbnail(plain);
-                            return Some(Pic { source: src, at, fills: q, k, id, page: Some(page) });
+                            return Some(Pic { source: src, at, fills: q, k, id, page: Some(page), trip: None });
                         }
                         let _ = DwmUnregisterThumbnail(id);
                     }
                 }
             }
-            let p = Pic { source: src, at, fills: q, k, id: plain, page: None };
+            let p = Pic { source: src, at, fills: q, k, id: plain, page: None, trip: None };
             p.put();
             Some(p)
         }
@@ -236,7 +290,43 @@ impl Thumbs {
 }
 
 impl Pic {
+    fn fly(&mut self, tree: &Tree, j: &Journey<'_>, home: Option<Rect>, now: Instant) -> Result<()> {
+        let Some(v) = &self.page else { return Ok(()) };
+        let q = self.fills;
+        if q.w < 1. || q.h < 1. || self.k <= 0. || j.duration.is_zero() {
+            return Ok(());
+        }
+        let r = home.unwrap_or_else(|| self.at.center(q.w * 0.76, q.h * 0.76));
+        let f = (r.w / q.w).min(r.h / q.h).clamp(0.08, 1.0 / self.k);
+        let outside = [self.k * f, r.cx() - q.w * f * 0.5, r.cy() - q.h * f * 0.5, if j.closing { 0. } else { 0.14 }];
+        let inside = [self.k, q.x, q.y, 1.];
+        let (start, end) = if j.closing { (inside, outside) } else { (outside, inside) };
+        let start = self.trip.map_or(start, |trip| trip.sample(now));
+        let trip = Trip { curves: std::array::from_fn(|i| Ramp { start: start[i], end: end[i], duration: j.duration.as_secs_f32() }), started: now };
+        unsafe {
+            let animate = |r: Ramp| -> Result<IDCompositionAnimation> {
+                let a = tree.dev.CreateAnimation()?;
+                let [c, b, q, k] = r.coefficients();
+                a.AddCubic(0., c, b, q, k)?;
+                a.End(r.duration as f64, r.end)?;
+                Ok(a)
+            };
+            let matrix = tree.dev.CreateMatrixTransform()?;
+            let zoom = animate(trip.curves[0])?;
+            matrix.SetMatrixElement(0, 0, &zoom)?;
+            matrix.SetMatrixElement(1, 1, &zoom)?;
+            matrix.SetMatrixElement(2, 0, &animate(trip.curves[1])?)?;
+            matrix.SetMatrixElement(2, 1, &animate(trip.curves[2])?)?;
+            let layer = tree.dev.CreateEffectGroup()?;
+            layer.SetOpacity(&animate(trip.curves[3])?)?;
+            v.SetTransform(&matrix)?;
+            v.SetEffect(&layer)?;
+        }
+        self.trip = Some(trip);
+        Ok(())
+    }
     fn moved(mut self, at: Rect) -> Pic {
+        self.trip = None;
         self.fills = self.fills.offset(at.x - self.at.x, at.y - self.at.y);
         self.at = at;
         self.put();
@@ -246,7 +336,10 @@ impl Pic {
         let q = self.fills;
         unsafe {
             let _ = match &self.page {
-                Some(v) => v.SetTransform2(&Matrix3x2 { M11: self.k, M12: 0.0, M21: 0.0, M22: self.k, M31: q.x, M32: q.y }),
+                Some(v) => {
+                    let _ = v.SetEffect(None::<&IDCompositionEffect>);
+                    v.SetTransform2(&Matrix3x2 { M11: self.k, M12: 0.0, M21: 0.0, M22: self.k, M31: q.x, M32: q.y })
+                }
                 None => {
                     let to = RECT { left: q.x as i32, top: q.y as i32, right: q.right() as i32, bottom: q.bottom() as i32 };
                     let p = DWM_THUMBNAIL_PROPERTIES { dwFlags: DWM_TNP_VISIBLE | DWM_TNP_RECTDESTINATION, rcDestination: to, fVisible: true.into(), ..Default::default() };

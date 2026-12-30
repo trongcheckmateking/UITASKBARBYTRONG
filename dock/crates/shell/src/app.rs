@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
 //! The program: one thread that waits, hears what happened, changes the state and repaints
@@ -65,6 +66,7 @@ pub enum Tick {
     /// Icons of what is being started hop again.
     Hop,
     Switcher,
+    SettleSwipe,
     Apps,
     Files,
     Towns,
@@ -186,6 +188,7 @@ pub struct App {
     pub switch_cursor: Option<(i32, i32)>,
     /// Parts of a wheel step not used yet.
     pub wheel_input: smooth_core::pointer::Gesture,
+    pub swipe: smooth_core::switching::Swipe,
     pub grab: crate::input::Grab,
     pub focus_tray: bool,
     pub focus: Option<(isize, Slot, Place)>,
@@ -305,6 +308,7 @@ impl App {
             switch_cursor: None,
             key_used: false,
             wheel_input: Default::default(),
+            swipe: Default::default(),
             grab: crate::input::Grab::None,
             focus_tray: false,
             focus: None,
@@ -643,6 +647,7 @@ impl App {
             }
             Tick::Hop => self.hop(),
             Tick::Switcher => self.open_switcher(),
+            Tick::SettleSwipe => self.settle_swipe(),
             Tick::Apps => {
                 self.apps_at = None;
                 self.refresh_apps();

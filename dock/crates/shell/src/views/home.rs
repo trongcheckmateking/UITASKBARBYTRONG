@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 //! The pill's main panel: music, timer, things kept, the day.
 use super::bar::{greeting, music_color};
 use crate::state::*;
@@ -12,12 +13,12 @@ const W: f32 = 456.0;
 const PAD: f32 = 18.0;
 const LIST: f32 = 186.0;
 
-fn tabs(st: &State) -> Vec<Tab> {
+pub(crate) fn tabs(st: &State) -> Vec<Tab> {
     let h = &st.cfg.home;
     [(h.stash, Tab::Stash), (h.todo, Tab::Todo), (h.notifications, Tab::Notes)].into_iter().filter(|t| t.0).map(|t| t.1).collect()
 }
 /// The tab on show; the chosen one may have been switched off.
-fn tab(st: &State) -> Option<Tab> {
+pub(crate) fn tab(st: &State) -> Option<Tab> {
     let t = tabs(st);
     t.iter().copied().find(|x| *x == st.tab).or(t.first().copied())
 }

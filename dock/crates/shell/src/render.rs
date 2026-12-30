@@ -1,4 +1,5 @@
-// Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
+// Lưu Ly Desktop 3.4 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
 //! Draws any view into a file, without touching the screen: `smooth --render home out.png`.
 //! Used to look at the interface while working on it, and for the pictures in the docs.
@@ -118,7 +119,7 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
         "ll-motion" => What::Settings(Page::Look),
         "ll-pulse"=>What::Pulse,
         "ll-files"=>{
-            for (i,name) in ["Lưu Ly 3.3.zip","Alpenglow.png","Ghi chú.txt","Bản thiết kế.pdf"].iter().enumerate(){
+            for (i,name) in ["Lưu Ly 3.4.zip","Alpenglow.png","Ghi chú.txt","Bản thiết kế.pdf"].iter().enumerate(){
                 st.downloads.add(smooth_core::desk::FileEntry{path:name.to_string(),name:name.to_string(),stamp:0,bytes:5301*(i+1)as u64});
             }
             What::Downloads

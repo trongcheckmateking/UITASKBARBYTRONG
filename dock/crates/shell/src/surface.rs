@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
@@ -258,6 +259,8 @@ pub struct Page {
     turned: bool,
     /// Follows the pointer, so it is not told where to be.
     pub held: Option<String>,
+    switch_icon: Option<String>,
+    tab_index: Option<(usize, usize)>,
     pub out: Out,
 }
 
@@ -285,6 +288,8 @@ impl Page {
             sprites: HashMap::new(),
             gone: vec![],
             turned: false,
+            switch_icon: None,
+            tab_index: None,
             held: None,
             out: Out::default(),
         })
@@ -304,9 +309,32 @@ impl Page {
         Ok(())
     }
 
+    fn tab(cx: &Cx, w: &What) -> Option<(usize, usize)> {
+        match w {
+            What::Settings(p) => Some((*p as usize, crate::state::Page::ALL.len())),
+            What::Downloads => Some((cx.st.file_tab, 4)),
+            What::Home => {
+                let list = views::home::tabs(cx.st);
+                let active = views::home::tab(cx.st)?;
+                list.iter().position(|x| *x == active).map(|i| (i, list.len()))
+            }
+            _ => None,
+        }
+    }
+    fn tab_delta(&self, cx: &Cx, w: &What) -> f32 {
+        if !cx.st.cfg.bar.tab_slide || cx.motion.reduced {
+            return 0.;
+        }
+        match (self.tab_index, Self::tab(cx, w)) {
+            (Some((i, n)), Some((j, m))) if n == m => smooth_core::switching::direction(i, j, n) * cx.scale * 46.,
+            _ => 0.,
+        }
+    }
     /// `at`: the glass' target in units of the interface. `swap`: another list under the same
     /// chrome, so the list cross-fades and starts at its top, however alike the two lists are.
     fn paint(&mut self, cx: &Cx, glass: &Glass, w: &What, at: Rect, swap: bool) -> Result<()> {
+        let dx = self.tab_delta(cx, w);
+        self.tab_index = Self::tab(cx, w);
         let k = cx.scale;
         let p = px(at, k);
         if (p.w, p.h) != (self.size.w, self.size.h) {
@@ -334,6 +362,12 @@ impl Page {
                     let mut b = Body::new(cx, &self.root, area, total)?;
                     if swap {
                         b.scroll = 0.0;
+                        if dx != 0. {
+                            go(&b.scroller, h!("Offset.X"), Some(dx), 0., cx.motion.follow(), Duration::ZERO)?;
+                            if let Some(prev) = &was {
+                                go(&prev.scroller, h!("Offset.X"), None, -dx * 0.65, cx.motion.follow(), Duration::ZERO)?;
+                            }
+                        }
                         fade(&b.clip, Some(0.0), 1.0, cx.motion.content_in(), Duration::ZERO)?;
                         if let Some(old) = was {
                             self.retire(cx, old)?;
@@ -453,6 +487,17 @@ impl Page {
         Ok(())
     }
 
+    /// Keep the hit boxes stationary while dragging the selection. No texture repaint per delta.
+    pub fn scrub(&self, scale: f32, selected: usize, amount: f32, follow: Option<Spring>) {
+        let Some(frame) = &self.ring else { return };
+        let Some((r, radius)) = self.out.ring else { return };
+        let targets = &self.out.thumbs;
+        let Some(j) = smooth_core::switching::cycle(selected, targets.len(), amount < 0.) else { return };
+        let (a, b) = (targets[selected].1, targets[j].1);
+        let d = amount.abs().min(1.);
+        let at = r.offset((b.x - a.x) * d, (b.y - a.y) * d);
+        let _ = frame.go(px(at, scale), radius * scale, follow, Duration::ZERO);
+    }
     /// Match the sprites on screen with the ones the view declared: move, change, add, remove.
     fn sprites(&mut self, cx: &Cx) -> Result<()> {
         let k = cx.scale;
@@ -504,6 +549,11 @@ impl Page {
                         let ground = if s.draw == Drawn::Mark { r.h / 2.0 } else { self.ground(cx, r.h) };
                         l.visual.SetCenterPoint(Vector3 { X: r.w / 2.0, Y: ground, Z: 0.0 })?;
                     }
+                    if s.key.starts_with("switch:") && (fresh || self.out.active_icon != self.switch_icon) {
+                        let selected = self.out.active_icon.as_ref() == Some(&s.key);
+                        l.visual.SetCenterPoint(Vector3 { X: r.w / 2., Y: r.h / 2., Z: 0. })?;
+                        scale(&l.visual, if fresh { Some(1.) } else { None }, if selected { 1.24 } else { 1. }, cx.motion.follow(), Duration::ZERO)?;
+                    }
                     if fresh && s.magnify {
                         holder.SetCenterPoint(Vector3 { X: r.w / 2.0, Y: self.ground(cx, r.h), Z: 0.0 })?;
                         if cx.st.cfg.bar.magnify && !cx.motion.reduced {
@@ -517,7 +567,7 @@ impl Page {
                     if self.held.as_deref() != Some(&s.key) {
                         glide(holder, r.x, r.y, cx.motion.follow().filter(|_| !fresh))?;
                     }
-                    if fresh && !first {
+                    if fresh && !first && !s.key.starts_with("switch:") {
                         fade(holder, Some(0.0), 1.0, cx.motion.content_in(), Duration::ZERO)?;
                         scale(&l.visual, Some(0.35), 1.0, cx.motion.bounce(), Duration::ZERO)?;
                     }
@@ -540,6 +590,7 @@ impl Page {
             self.gone.push((self.above.clone(), v, Instant::now() + out));
         }
         self.out.sprites = list;
+        self.switch_icon = self.out.active_icon.clone();
         Ok(())
     }
     /// Put a held sprite under the pointer.
@@ -860,7 +911,10 @@ impl Surface {
                     fade(v, Some(0.0), 1.0, into, out.mul_f32(0.5))?;
                     // It opens up together with the glass.
                     v.SetCenterPoint(Vector3 { X: next.size.w * ax, Y: next.size.h * ay, Z: 0.0 })?;
-                    if matches!(what,What::Start) {
+                    if matches!(what, What::Downloads) {
+                        let dx = self.page.tab_delta(cx, what);
+                        self.glass.slide_page(v, next.size.w, next.size.h, dx, cx.motion.follow())?;
+                    } else if matches!(what, What::Start) {
                         // The relative offset lives on a compositor layer, never on the hit targets.
                         let dx=if cx.st.folder.is_some() || cx.st.search_page || !cx.st.draft(Field::Search).is_empty(){22.0}else{-18.0};
                         self.glass.slide_page(v,next.size.w,next.size.h,dx*cx.scale,cx.motion.follow())?;

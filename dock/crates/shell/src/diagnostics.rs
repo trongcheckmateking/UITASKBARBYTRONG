@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Luu Ly Desktop 3.1, 2026-12-29. Explicit --render ll-live diagnostics.
 // Render synthetic content in this process's own overlay. No global input,
@@ -61,7 +62,7 @@ impl Probe {
 
 pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
     let mut p=Probe{file: std::fs::File::create(file)?,times:Vec::with_capacity(900),last:Instant::now()};
-    p.note("Luu Ly 3.2 | Windows composition checks. Esc cancels.")?;
+    p.note("Luu Ly 3.4 | Windows composition checks. Esc cancels.")?;
     win::register()?;
     let mut display=util::monitors().into_iter().next().ok_or_else(Error::from_thread)?;
     util::within_work_area(&mut display);
@@ -242,7 +243,7 @@ pub fn fixture() -> Result<()> {
     }
     Ok(())
 }
-fn external_probe(p: &mut Probe, screen: &mut Overlay, st: &State, motion: Motion) -> Result<()> {
+fn external_probe(p: &mut Probe, screen: &mut Overlay, st: &mut State, motion: Motion) -> Result<()> {
     use crate::scene::Watch;
     use smooth_core::flight::Effect;
     use smooth_platform::wins;
@@ -286,6 +287,43 @@ fn external_probe(p: &mut Probe, screen: &mut Overlay, st: &State, motion: Motio
         }
         list
     };
+    // Only use the disposable test window for the real DWM path. No keyboard
+    // input or virtual desktop changes on the host.
+    let mut scene = Shown::default();
+    let original = std::mem::replace(&mut st.wins, snapshot());
+    let selected = st.selected;
+    let windows = std::mem::replace(&mut st.switch, vec![h]);
+    st.selected = 0;
+    for overview in [true, false] {
+        st.overview = overview;
+        let open = Panel { what: What::Switcher, monitor: screen.m.id, from: smooth_core::rect(0., 0., 0., 0.) };
+        for hold in [65, 360] {
+            scene.panel = Some(open.clone());
+            screen.refresh(st, motion, &scene, topic::ALL)?;
+            p.wait(screen, hold)?;
+            check(screen.surface(Slot::Sheet).is_some_and(|s| s.page.out.thumbs.iter().any(|(w, _)| *w == h)))?;
+            scene.panel = None;
+            screen.refresh(st, motion, &scene, topic::ALL)?;
+            p.wait(screen, if hold == 65 { 45 } else { 330 })?;
+        }
+    }
+    st.wins = original;
+    st.switch = windows;
+    st.selected = selected;
+    st.overview = false;
+    for tab in [0, 1, 3, 2, 0] {
+        st.file_tab = tab;
+        scene.panel = Some(Panel { what: What::Downloads, monitor: screen.m.id, from: smooth_core::rect(0., 0., 0., 0.) });
+        screen.refresh(st, motion, &scene, topic::ALL)?;
+        p.wait(screen, 90)?;
+    }
+    scene.panel = None;
+    screen.refresh(st, motion, &scene, topic::ALL)?;
+    for forward in [true, false] {
+        screen.space_shift(st, motion, forward)?;
+        p.wait(screen, 390)?;
+    }
+    p.note("PASS switcher fixture, tab direction and depth calls")?;
     for effect in [
         Effect::Open,
         Effect::Minimize,

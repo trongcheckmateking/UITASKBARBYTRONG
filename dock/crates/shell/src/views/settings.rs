@@ -1,4 +1,5 @@
-// Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
+// Lưu Ly Desktop 3.4 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
 //! Settings. Each page is a list of rows; every change applies at once.
 use super::bar::{limit, utc};
@@ -237,6 +238,12 @@ fn rows(l: &mut List, p: Page) {
             l.pick(tr("Character"), "", picks!(cfg.look.style, look.style; tr("Springy") => MotionStyle::Springy, tr("Calm") => MotionStyle::Calm));
             l.pick(tr("Speed"), "", picks!(cfg.look.speed, look.speed; tr("Relaxed") => MotionSpeed::Relaxed, tr("Normal") => MotionSpeed::Normal, tr("Snappy") => MotionSpeed::Snappy));
             l.toggle(ll("Bung và thu bảng","Expand and fold panels"),ll("Start, nhóm, Tải xuống và bản xem trước","Start, groups, downloads and previews"),cfg.bar.fold_panels,|c|c.bar.fold_panels^=true);
+            l.section(ll("Chuyển cửa sổ và tab","Windows and tabs"));
+            l.toggle(ll("Tản và gom cửa sổ","Spread and gather windows"),"Win + Tab",cfg.bar.spread_windows,|c|c.bar.spread_windows^=true);
+            l.toggle(ll("Phóng biểu tượng đang chọn","Enlarge selected icon"),"Alt + Tab  ·  Win + Tab",cfg.bar.switch_lens,|c|c.bar.switch_lens^=true);
+            l.toggle(ll("Vuốt theo ngón tay","Follow touchpad swipe"),ll("Vuốt ngắn để hủy trong Tổng quan","Short swipe cancels in Overview"),cfg.bar.scrub_windows,|c|c.bar.scrub_windows^=true);
+            l.toggle(ll("Trượt giữa các tab","Slide between tabs"),ll("Ctrl + Tab trong Lưu Ly","Ctrl + Tab in Lưu Ly"),cfg.bar.tab_slide,|c|c.bar.tab_slide^=true);
+            l.toggle(ll("Chiều sâu desktop","Desktop depth"),"Win + Ctrl + ← / →",cfg.bar.space_depth,|c|c.bar.space_depth^=true);
             l.section(ll("Cửa sổ ứng dụng","Application windows"));
             l.toggle(ll("Mở cửa sổ","Open"),"",cfg.bar.external_open,|c|c.bar.external_open^=true);
             l.toggle(ll("Thu nhỏ và khôi phục","Minimize and restore"),"",cfg.bar.external_minimize,|c|c.bar.external_minimize^=true);
@@ -522,7 +529,7 @@ fn rows(l: &mut List, p: Page) {
         }
         Page::About => {
             l.section(smooth_core::APP);
-            l.note(&format!("Lưu Ly Dock 3.3 · Smooth {}", Version::own()));
+            l.note(&format!("Lưu Ly Dock 3.4 · Smooth {}", Version::own()));
             l.note(ll("Cập nhật bằng gói Lưu Ly.","Update using the Lưu Ly package."));
             l.note(tr("Free software under the GPL 3.0 licence. An independent project, not connected with Microsoft."));
             l.button(tr("Quit"), tr("The Windows taskbar comes back at once"), tr("Quit"), Act::Quit);

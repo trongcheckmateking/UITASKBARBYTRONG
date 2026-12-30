@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
 //! Settings. One TOML file; anything missing or wrong falls back to its default.
@@ -210,6 +211,11 @@ pub struct Bar {
     pub settings_scroll:[u32;11],
     pub large_preview:bool,
     pub fold_panels:bool,
+    pub spread_windows:bool,
+    pub switch_lens:bool,
+    pub tab_slide:bool,
+    pub space_depth:bool,
+    pub scrub_windows:bool,
     pub fullscreen_hide:bool,
     pub download_popup:bool,
     pub navigate: bool,
@@ -408,7 +414,7 @@ impl Default for Bar {
             magnify: true,
             native_start: false,
             show_downloads: true, show_pulse:true, resume_apps:true, dock_align: 0,
-            rail:0,move_dock:true,group_catalog:true,settings_tab:0,settings_scroll:[0;11],large_preview:true,fold_panels:true,fullscreen_hide:true,download_popup:true, navigate: true,
+            rail:0,move_dock:true,group_catalog:true,settings_tab:0,settings_scroll:[0;11],large_preview:true,fold_panels:true,spread_windows:true,switch_lens:true,tab_slide:true,space_depth:true,scrub_windows:true,fullscreen_hide:true,download_popup:true, navigate: true,
             external_open:true,external_minimize:true,external_close:true,external_live:true,
             start_groups: BTreeMap::new(),
             group_picker: true,

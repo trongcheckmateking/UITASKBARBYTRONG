@@ -132,7 +132,7 @@ template <class Painter> void panel(Painter &p, View &v) {
     p.rect(0, 0, WIDTH, HEIGHT, 0, 0xff10111b);
     p.logo(20, 14, 33);
     p.txt(L"Lưu Ly", 60, 11, 148, 38, 20, white, 0, true);
-    p.txt(L"3.3", 138, 15, 44, 33, 11, muted, 0, true);
+    p.txt(L"3.4", 138, 15, 44, 33, 11, muted, 0, true);
     p.rect(194, 12, 222, 37, 13, boxBg, 0x25ffffff);
     p.rect(v.controls ? 304 : 198, 16, 108, 29, 10, 0xff34394f, 0x25ffffff);
     p.txt(L"Giao diện", 198, 16, 106, 29, 13, v.controls ? dim : white, 1, true);

@@ -1,4 +1,4 @@
-# Lưu Ly Dock 3.3
+# Lưu Ly Dock 3.4
 
 Modified version of the supplied Smooth 0.6.0 sources by the Lưu Ly Desktop project, 2026-12-29. GNU GPL v3 only. See LICENSE. Upstream credits are retained.
 
@@ -190,3 +190,19 @@ Changed files since 3.2
 - crates/shell/src/views/pulse.rs
 - crates/shell/src/views/settings.rs
 - crates/shell/src/views/start.rs
+
+## 3.4 · 2026-12-30
+
+Modified by the Lưu Ly Desktop project. Retains GPL-3.0-only.
+
+- compose/thumbs and motion/travel add interruptible DirectComposition
+  transforms on live thumbnails. Large sets and plain DWM use simpler previews.
+- core/switching and shell input, app and render route local tab commands,
+  precision wheel input and selection by window identity.
+- shell overlay, surface, ui, acts and views implement the icon lens, moving
+  selection, tab transitions, and two virtual desktop accent layers.
+- platform/keys observes the virtual desktop chord without consuming it.
+  Explorer controls desktop switching. Ctrl+Tab stays local to the active app.
+- core/config, settings and home expose independent controls for all five
+  effects. Diagnostics and the build script include the 3.4 fixture and version.
+- The optional Browser companion runs independently and needs a per-site grant.

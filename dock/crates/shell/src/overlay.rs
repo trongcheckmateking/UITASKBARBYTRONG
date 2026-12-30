@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
 //! One screen: its two windows, the islands and whatever is open above them.
@@ -142,6 +143,8 @@ pub struct Overlay {
     /// The islands, and what opens above them.
     pub(crate) external_root:ContainerVisual,
     pub(crate) external:crate::scene::Stage,
+    // Two tiny reusable gradient textures, never a capture of the user's desktop.
+    depth: Vec<Layer>,
     bars: ContainerVisual,
     panels: ContainerVisual,
     touch: Touch,
@@ -149,6 +152,8 @@ pub struct Overlay {
     wall: Option<Layer>,
     lens: Lens,
     thumbs: Thumbs,
+    overview_homes: Option<Vec<(isize, Rect)>>,
+    gather_until: Option<Instant>,
     thumbs_at: Option<Instant>,
     thumbs_for: Vec<(isize, Rect)>,
     strip: Option<Strip>,
@@ -213,7 +218,9 @@ impl Overlay {
             input_bounds: (0, 0, 1, 1),
             gfx: gfx.clone(),
             _target: target,
-            external_root,external:Default::default(),
+            external_root,
+            external: Default::default(),
+            depth: Vec::new(),
             bars,
             panels,
             touch,
@@ -221,6 +228,8 @@ impl Overlay {
             wall: None,
             lens: Lens::new(gfx)?,
             thumbs: Thumbs::new(show),
+            overview_homes: None,
+            gather_until: None,
             thumbs_at: None,
             thumbs_for: vec![],
             strip: None,
@@ -255,6 +264,46 @@ impl Overlay {
             0.55
         }
     }
+    /// Explorer moves the desktop. Two translucent planes travel independently
+    /// above it and below the dock. Repeated chords replace the active curves.
+    pub fn space_shift(&mut self, st: &State, motion: Motion, next: bool) -> Result<()> {
+        let d = motion.space();
+        if d.is_zero() || self.m.w <= 0 || self.m.h <= 0 {
+            return Ok(());
+        }
+        let w = self.m.w as f32;
+        for (i, width) in [w * 1.10, w * 0.38].into_iter().enumerate() {
+            if self.depth.len() <= i {
+                let layer = self.gfx.layer()?;
+                let ink = if i == 0 { st.pal.accent } else { st.pal.text };
+                layer.paint(256., 2., 1., |p| {
+                    p.fill_gradient(p.area(), 0., &[(0., ink.alpha(0.)), (0.45, ink.alpha(0.10)), (0.51, ink.alpha(0.15)), (0.6, ink.alpha(0.07)), (1., ink.alpha(0.))], true);
+                })?;
+                layer.stretch()?;
+                layer.visual.SetSize(windows_numerics::Vector2 { X: width, Y: self.m.h as f32 })?;
+                layer.visual.SetOpacity(0.)?;
+                self.external_root.Children()?.InsertAtBottom(&layer.visual)?;
+                self.depth.push(layer);
+            }
+            let v = &self.depth[i].visual;
+            let c = &self.gfx.compositor;
+            let time = smooth_compose::glass::span(d.mul_f32(if i == 0 { 1.16 } else { 0.92 }));
+            let position = c.CreateScalarKeyFrameAnimation()?;
+            let alpha = c.CreateScalarKeyFrameAnimation()?;
+            let curve = c.CreateCubicBezierEasingFunction(windows_numerics::Vector2 { X: 0.25, Y: 0.22 }, windows_numerics::Vector2 { X: 0.3, Y: 1. })?;
+            let (a, b) = if next { (w, -width) } else { (-width, w) };
+            position.InsertKeyFrame(0., a)?;
+            position.InsertKeyFrameWithEasingFunction(1., b, &curve)?;
+            position.SetDuration(time)?;
+            alpha.InsertKeyFrame(0., 0.)?;
+            alpha.InsertKeyFrame(0.22, if i == 0 { 0.94 } else { 0.7 })?;
+            alpha.InsertKeyFrame(1., 0.)?;
+            alpha.SetDuration(time)?;
+            v.StartAnimation(h!("Offset.X"), &position)?;
+            v.StartAnimation(h!("Opacity"), &alpha)?;
+        }
+        Ok(())
+    }
     /// Pixels of the window as units of the interface.
     pub fn point(&self, x: i32, y: i32) -> (f32, f32) {
         (x as f32 / self.scale, y as f32 / self.scale)
@@ -267,6 +316,9 @@ impl Overlay {
     /// Glass made of a blurred picture of the wallpaper; `None` for live blur or a plain colour.
     pub fn restyle(&mut self, st: &State, motion: Motion, solid: bool, wall: Option<&Rc<Bitmap>>) -> Result<()> {
         self.external.stop(&self.external_root);
+        for layer in self.depth.drain(..) {
+            let _ = self.external_root.Children()?.Remove(&layer.visual);
+        }
         let backdrop = match wall {
             _ if solid => Backdrop::Solid,
             Some(b) => {
@@ -487,7 +539,7 @@ impl Overlay {
         }
         self.haul(st, motion, shown.cargo.as_ref(), dirty)?;
         if self.cargo.is_none() {
-            self.pictures(motion);
+            self.pictures(st, motion);
         }
         self.mask(st);
         Ok(())
@@ -574,6 +626,8 @@ impl Overlay {
     }
     /// Drop the thumbnail composition device after a display or graphics reset and refresh any open preview.
     pub fn recover_thumbs(&mut self) {
+        self.overview_homes = None;
+        self.gather_until = None;
         self.thumbs.recover();
         self.thumbs_for.clear();
         let list = self.wanted_pictures();
@@ -590,11 +644,51 @@ impl Overlay {
             self.recover_thumbs();
         }
     }
-    /// Live pictures of windows belong to the compositor, not to our glass, so they are placed by hand. They
-    /// cannot travel with it: they go when it sets out, and come when it is there.
-    fn pictures(&mut self, motion: Motion) {
+    /// Animate only on the edges of Overview, never on a hover or a search refresh.
+    fn pictures(&mut self, st: &State, motion: Motion) {
         let list = self.wanted_pictures();
         let now = Instant::now();
+        let overview = st.overview && self.sheet.as_ref().is_some_and(|s| s.what == What::Switcher);
+        let enabled = st.cfg.bar.spread_windows && st.cfg.bar.animations && !motion.reduced && self.side != Side::Gone;
+        if let Some(end) = self.gather_until {
+            if enabled && list.is_empty() && self.sheet.is_none() && self.pop.is_none() && now < end {
+                return;
+            }
+            self.gather_until = None;
+            if !overview || !enabled || list.is_empty() || list.len() > 24 {
+                self.thumbs.clear();
+            }
+        }
+        if overview && enabled && !list.is_empty() && list.len() <= 24 {
+            let first = self.overview_homes.is_none();
+            if first || !self.thumbs.shows(&list) {
+                let monitor = rect(self.m.x as f32, self.m.y as f32, self.m.w as f32, self.m.h as f32);
+                let homes = list
+                    .iter()
+                    .filter_map(|(h, _)| {
+                        let win = smooth_platform::wins::animation_bounds(*h)?;
+                        Some((*h, smooth_core::flight::on_screen(win, monitor)?))
+                    })
+                    .collect::<Vec<_>>();
+                self.thumbs_at = None;
+                self.thumbs_for.clear();
+                if first {
+                    self.thumbs.spread(&list, 9. * self.scale, &homes, motion.scatter(false));
+                } else {
+                    self.thumbs.show(&list, 9. * self.scale);
+                }
+                self.overview_homes = Some(homes);
+            }
+            return;
+        }
+        if let Some(homes) = self.overview_homes.take() {
+            let duration = motion.scatter(true);
+            if enabled && !overview && list.is_empty() && self.sheet.is_none() && self.pop.is_none() && self.thumbs.gather(&homes, duration) {
+                self.gather_until = Some(now + duration);
+                return;
+            }
+            self.thumbs.clear();
+        }
         let there = self.pop.as_ref().map_or(Duration::ZERO, |s| s.glass.left(now));
         let delay = if self.sheet.is_some() { motion.content_out() / 2 } else { motion.popover().max(there) };
         match plan_thumbs(&list, self.thumbs.shows(&list), self.thumbs_at, &self.thumbs_for, now, delay) {
@@ -958,6 +1052,11 @@ impl Overlay {
             self.thumbs.show(&list, 9.0 * self.scale);
         }
         soon(self.thumbs_at);
+        if self.gather_until.is_some_and(|end| now >= end) {
+            self.gather_until = None;
+            self.thumbs.clear();
+        }
+        soon(self.gather_until);
         soon(self.external.tick(&self.external_root,now));
         let panels = &self.panels;
         self.fading_drags.retain(|(v, t)| {

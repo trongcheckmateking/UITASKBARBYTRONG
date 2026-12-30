@@ -1,17 +1,39 @@
-# Lưu Ly Desktop 3.3
+# Lưu Ly Desktop 3.4
 
 Thanh tác vụ và trình khởi chạy cho Windows 11 x64. Có thể thử dock song song với thanh tác vụ gốc trước khi chọn thay thế. Bảng điều khiển dùng Win32 và GDI+. Dock chạy trong tiến trình Rust riêng.
 
 ## Dùng bản portable
 
-1. Thoát hẳn phiên bản cũ. Giải nén toàn bộ gói **LuuLy-Desktop-3.3-Win11-x64.zip** sang một thư mục mới. Gói tải mã nguồn từ GitHub cần được biên dịch theo hướng dẫn bên dưới.
+1. Thoát hẳn phiên bản cũ. Giải nén toàn bộ gói **LuuLy-Desktop-3.4-Win11-x64.zip** sang một thư mục mới. Gói tải mã nguồn từ GitHub cần được biên dịch theo hướng dẫn bên dưới.
 2. Mở **LuuLy.exe → Chạy thử** để giữ thanh tác vụ Windows. Trong chế độ này, hãy thử Start, Tìm kiếm và Tổng quan bằng các nút trên dock. Phím tắt toàn cục vẫn do Windows xử lý.
 3. Muốn dùng menu Lưu Ly cho cả nút Start và phím Win, chọn **Dừng dock → Áp dụng dock**, tắt **Start của Windows** trong **Thanh tác vụ → Nút và nhóm** và bật phím Win trong **Cài đặt dock → Phím tắt**.
 4. Nhấn **×** để ẩn bảng điều khiển và tiếp tục chạy nền. Mở lại từ khay hệ thống hoặc chạy lại LuuLy.exe. Chọn **Thoát hẳn** để dừng dock và trả lại thanh Windows. Nếu cần khôi phục, chạy **Khoi-phuc.cmd** trong thư mục đã giải nén.
 
 Các tệp chạy chưa ký số. Dùng tài khoản thông thường và giữ nguyên các biện pháp bảo vệ trên máy. Xem [hướng dẫn chi tiết](Huong-dan.txt) và [quy trình kiểm thử Windows](Kiem-thu.txt).
 
-## Điểm mới trong 3.3
+## Điểm mới trong 3.4
+
+Mở **Chuyen-tab.html** để xem mô phỏng bốn nhóm phím bằng dữ liệu mẫu. Tệp này dùng ảnh nền trong thư mục Art. Các thông số thời gian bên dưới là thời lượng thiết kế ở tốc độ 1×.
+
+| Thao tác | Hiệu ứng và giới hạn |
+| --- | --- |
+| Win + Tab | Từng ảnh xem trước thu từ vị trí cửa sổ về lưới trong 310 ms. Khi chọn hoặc thoát, các ảnh bung về và mờ dần trong 205 ms. Có thể đảo chiều giữa chừng. Trên 24 cửa sổ hoặc khi thiếu hỗ trợ đồ họa, dùng đường hiển thị đơn giản hơn. |
+| Alt + Tab | Bật **Cài đặt dock → Phím tắt → Alt+Tab** nếu muốn dùng bộ chuyển của Lưu Ly. Giữ Alt, nhấn Tab hoặc Shift + Tab để di chuyển khung chọn và phóng biểu tượng lên 1,24 lần. Thả Alt để chuyển. |
+| Ctrl + Tab / Ctrl + Shift + Tab | Khi bảng có tiêu điểm, chuyển thẻ trong Cài đặt dock, Tải xuống hoặc Bảng chính. Phím tắt trong ứng dụng khác vẫn do ứng dụng đó xử lý. |
+| Win + Ctrl + ← / → | Windows chuyển màn hình ảo. Lưu Ly thêm hai lớp sáng chuyển động lệch nhịp khi nhận tổ hợp phím hoặc lệnh chuyển từ dock. Hiệu ứng phản hồi lệnh nên có thể xuất hiện ở màn hình ảo cuối. |
+| Chuột và touchpad | Trong Tổng quan, cuộn dọc đổi lựa chọn. Vuốt ngang trên touchpad hỗ trợ cuộn ngang để kéo khung chọn. Vuốt ngắn hoặc kéo ngược trước ngưỡng để hủy. Lọc phần quán tính sau khi chọn. |
+
+**Cài đặt dock → Giao diện → Chuyển cửa sổ và tab** có năm công tắc riêng. Tắt chuyển động trong Windows hoặc tắt hoạt ảnh trên dock để giảm hiệu ứng. Tính năng vuốt cần bật **Vuốt và Back**. Bản Chạy thử giữ phím tắt hệ thống.
+
+### Tùy chọn cho Chrome và Edge
+
+1. Mở `chrome://extensions` hoặc `edge://extensions`, bật chế độ nhà phát triển và chọn **Load unpacked** (Tải tiện ích đã giải nén). Chọn thư mục **Browser**.
+2. Trên từng trang cần hiệu ứng, mở **Lưu Ly · Chuyển tab** và chọn **Bật trên trang này**. Chấp thuận quyền của trang nếu đồng ý. Tắt lại từ cùng nút hoặc gỡ tiện ích để dừng hoàn toàn.
+3. Thử chuyển qua lại giữa hai tab đã bật. Tiện ích trượt nội dung trang đích trong 210 ms khi trình duyệt báo tab được kích hoạt, kể cả khi nhấp chuột. Hướng dựa vào vị trí tab. Tiện ích hoạt động độc lập với công tắc của dock.
+
+Tiện ích không chặn phím, không gửi dữ liệu lên mạng và không yêu cầu quyền đọc mọi trang khi cài đặt. Chỉ áp dụng sau khi cấp quyền cho trang HTTP(S) cụ thể. Bỏ qua trang nội bộ, trang toàn màn hình, trang có biến đổi sẵn trên phần tử gốc và chế độ giảm chuyển động. Hiệu ứng có thể bị bỏ qua khi tab chưa tải xong hoặc phản hồi muộn.
+
+### Tiện ích trên dock
 
 | Vị trí | Thao tác |
 | --- | --- |
@@ -38,7 +60,7 @@ rustup target add x86_64-pc-windows-gnu
 python tools/build.py
 ```
 
-Trên Linux có thể dùng `python3`. Đặt `WINDRES` và `RC_x86_64_pc_windows_gnu` thành `x86_64-w64-mingw32-windres` nếu cần. Bản dựng dùng Cargo.lock và sinh **dist/LuuLy-Desktop-3.3-Win11-x64.zip**. Script cập nhật mã SHA-256 của dock trong bản sao mã nguồn điều khiển, biên dịch hai chương trình kiểm thử Windows, kiểm tra định dạng x64 và đóng gói cùng mã nguồn. Hãy giữ LuuLy.exe và Engine/smooth.exe cùng phiên bản.
+Trên Linux có thể dùng `python3`. Đặt `WINDRES` và `RC_x86_64_pc_windows_gnu` thành `x86_64-w64-mingw32-windres` nếu cần. Bản dựng dùng Cargo.lock và sinh **dist/LuuLy-Desktop-3.4-Win11-x64.zip**. Script cập nhật mã SHA-256 của dock trong bản sao mã nguồn điều khiển, biên dịch hai chương trình kiểm thử Windows, kiểm tra định dạng x64 và đóng gói cùng mã nguồn. Hãy giữ LuuLy.exe và Engine/smooth.exe cùng phiên bản.
 
 ### Kiểm thử
 
@@ -51,7 +73,11 @@ python -m pip install playwright
 python -m playwright install chromium
 python Source/test_motion.py
 python Source/test_preview.py
+python Source/test_tabs.py
+python Source/test_tab_motion.py
 ```
+
+Bài thử chuyển tab kiểm tra bản mô phỏng và hoạt ảnh DOM trong Chromium với API tiện ích giả lập. Để chạy riêng kiểm thử cài tiện ích trong hồ sơ tạm, đặt `CHROME_FOR_TESTING` thành đường dẫn tới Chrome for Testing đầy đủ và chạy `python Source/test_browser.py`. Bài thử cần hỗ trợ tiện ích và một máy chủ cục bộ. Quyền cho địa chỉ thử chỉ có trong bản sao tạm.
 
 Kiểm thử chạy nền dùng g++ và mô phỏng Windows Shell. Có thể đặt biến môi trường `CHROMIUM_PATH` để dùng trình duyệt đã cài. Với bố cục, biên dịch `Source/check.cpp` bằng g++ C++17 và chạy trong thư mục tạm. Tạo thư mục `build/toml` trong đó và đặt `LL_PROFILE_TEST=1` để xuất cấu hình kiểm tra.
 
