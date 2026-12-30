@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
@@ -695,8 +696,8 @@ impl App {
         use smooth_core::switching::cycle;
         match self.panel().cloned() {
             Some(What::Settings(p)) => {
-                let Some(j) = cycle(p as usize, Page::ALL.len(), back) else { return false };
-                self.open(What::Settings(Page::ALL[j]), None, None);
+                let Some(j) = cycle(p.index(), Page::NAV.len(), back) else { return false };
+                self.open(What::Settings(Page::NAV[j]), None, None);
             }
             Some(What::Downloads) => {
                 let Some(j) = cycle(self.st.file_tab, 4, back) else { return false };
@@ -814,6 +815,19 @@ impl App {
     // Text.
 
     /// The field that has the caret when nothing else does.
+    pub(crate) fn clear_settings_query(&mut self) {
+        self.show_focus(None);
+        self.set_field(Some(Field::SettingsQuery));
+        self.st.drafts.insert(Field::SettingsQuery, TextBox::default());
+        self.dirty |= topic::EDIT;
+    }
+    fn first_setting(&mut self) {
+        let Some((n, slot)) = self.front() else { return };
+        let Some(s) = self.screens[n].surface(slot) else { return };
+        if let Some(target) = s.page.order().into_iter().find(|p| matches!(p, Place::Body(_))) {
+            self.focus_on(n,slot,target);
+        }
+    }
     fn home_field(&self) -> Option<Field> {
         match self.panel()? {
             What::Start => Some(Field::Search),
@@ -843,6 +857,9 @@ impl App {
         }
         self.cancel_ime();
         self.commit_field();
+        if f == Some(Field::SettingsQuery) {
+            self.remember_settings();
+        }
         self.st.field = f;
         if let Some(f) = f {
             self.st.drafts.entry(f).or_default();
@@ -968,6 +985,24 @@ impl App {
             return;
         }
         let menu = self.shown.menu.is_some();
+        if !menu && matches!(self.panel(), Some(What::Settings(_))) {
+            if ctrl && !win::held(VK_MENU) && k == VK_F {
+                self.show_focus(None);
+                self.set_field(Some(Field::SettingsQuery));
+                self.st.drafts.entry(Field::SettingsQuery).or_default().select_all();
+                self.dirty |= topic::EDIT;
+                self.key_used = true;
+                return;
+            }
+            if k == VK_ESCAPE && !self.st.draft(Field::SettingsQuery).is_empty() {
+                self.clear_settings_query();
+                return;
+            }
+            if k == VK_RETURN && self.st.field == Some(Field::SettingsQuery) {
+                self.first_setting();
+                return;
+            }
+        }
         if !menu && ctrl && k == VK_TAB && !win::held(VK_MENU) && self.cycle_tabs(shift) {
             self.key_used = true;
             return;

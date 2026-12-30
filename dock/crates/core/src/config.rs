@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
@@ -208,7 +209,8 @@ pub struct Bar {
     pub move_dock:bool,
     pub group_catalog:bool,
     pub settings_tab:u8,
-    pub settings_scroll:[u32;11],
+    #[serde(deserialize_with = "crate::settings::scrolls")]
+    pub settings_scroll: [u32; crate::settings::COUNT],
     pub large_preview:bool,
     pub fold_panels:bool,
     pub spread_windows:bool,
@@ -414,7 +416,7 @@ impl Default for Bar {
             magnify: true,
             native_start: false,
             show_downloads: true, show_pulse:true, resume_apps:true, dock_align: 0,
-            rail:0,move_dock:true,group_catalog:true,settings_tab:0,settings_scroll:[0;11],large_preview:true,fold_panels:true,spread_windows:true,switch_lens:true,tab_slide:true,space_depth:true,scrub_windows:true,fullscreen_hide:true,download_popup:true, navigate: true,
+            rail:0,move_dock:true,group_catalog:true,settings_tab:0,settings_scroll:[0;crate::settings::COUNT],large_preview:true,fold_panels:true,spread_windows:true,switch_lens:true,tab_slide:true,space_depth:true,scrub_windows:true,fullscreen_hide:true,download_popup:true, navigate: true,
             external_open:true,external_minimize:true,external_close:true,external_live:true,
             start_groups: BTreeMap::new(),
             group_picker: true,
@@ -550,7 +552,7 @@ impl Config {
     }
     pub fn repair(&mut self) {
         if !matches!(self.bar.rail,2|3){self.bar.rail=0;}
-        if self.bar.settings_tab>=11{self.bar.settings_tab=0;}
+        if self.bar.settings_tab as usize >= crate::settings::COUNT{self.bar.settings_tab=0;}
         self.general.updates = false; // The original updater cannot replace a fork.
         // A language this version does not have, from a newer one or a typo, follows the system.
         if crate::i18n::find(&self.general.language).is_none() {

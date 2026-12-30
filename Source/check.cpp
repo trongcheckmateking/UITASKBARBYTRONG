@@ -61,6 +61,7 @@ int main() {
     if (getenv("LL_SECTION"))
         v.section = atoi(getenv("LL_SECTION")) % 4;
     v.controls = getenv("LL_CONTROLS") != nullptr;
+    v.quick = getenv("LL_QUICK") != nullptr;
     Check p;
     p.begin();
     panel(p, v);
@@ -111,13 +112,23 @@ int main() {
                                     fwrite(a, 1, l, test);
                                     fclose(test);
                                 }
-                                for (int page = 0; page < 5; page++)
+                                for (int page = 0; page < 6; page++)
                                     for (int mode = 0; mode <= 2; mode++) {
-                                        v.controls = page != 0;
-                                        v.section = page ? page - 1 : 0;
+                                        v.quick = page == 5;
+                                        v.controls = !v.quick && page != 0;
+                                        v.section = v.controls ? page - 1 : 0;
                                         v.mode = mode;
                                         panel(p, v);
                                         assert(v.n < CMD_MAX);
+                                        assert(v.at(205, 29) == PAGE_QUICK && v.at(285, 29) == PAGE_STYLE &&
+                                               v.at(380, 29) == PAGE_DOCK);
+                                        if (v.quick) {
+                                            for (int j = 0; j < 3; j++)
+                                                assert(v.at(223 + j * 115, 348) == (mode ? NONE : HIDE_NEVER + j));
+                                            for (int j = 0; j < 6; j++)
+                                                assert(v.at(60 + 254 * (j % 2), 452 + 46 * (j / 2)) ==
+                                                       (mode ? NONE : PREF_FIRST + quickPrefs[j]));
+                                        }
                                         assert(v.at(500, 29) == EXIT_APP);
                                         assert(v.at(477, 594) == (v.busy ? NONE : QUIT_ALL));
                                         for (int j = 0; j < v.n; j++) {
@@ -205,6 +216,35 @@ int main() {
             fclose(out);
     }
     bool seen[PREF_COUNT] = {};
+    v.mode = 0;
+    v.quick = true;
+    v.controls = false;
+    v.o = Options{};
+    assert(v.o.tools[MOVE_DOCK] == 1 && v.o.tools[FULLSCREEN_HIDE] == 1);
+    panel(p, v);
+    assert(v.at(200, 402) == BELOW && v.at(295, 402) == ABOVE);
+    assert(v.at(375, 402) == LEFT_EDGE && v.at(485, 402) == RIGHT_EDGE);
+    for (int j = 0; j < 6; ++j) {
+        int idx = quickPrefs[j];
+        assert(v.at(64 + 254 * (j % 2), 452 + 46 * (j / 2)) == PREF_FIRST + idx);
+        if (idx >= FULLSCREEN_HIDE) seen[idx] = true;
+    }
+    v.cyclePage(true);
+    assert(v.controls && !v.quick);
+    v.cyclePage(false);
+    assert(v.quick && !v.controls);
+    v.cyclePage(false);
+    assert(!v.quick && !v.controls);
+    for (int i = 0; i < 4; i++) {
+        FILE *file = tmpfile();
+        assert(file);
+        fputs("[bar]\nfullscreen_hide = false\nmove_dock = false\n[bar.icons]\nmove_dock = true\n",file);
+        rewind(file);
+        Options opts;
+        importQuickChoices(file,opts,i & 1,i & 2);
+        assert(opts.tools[FULLSCREEN_HIDE] == !(i & 1) && opts.tools[MOVE_DOCK] == !(i & 2));
+        fclose(file);
+    }
     for (int a = 0; a < 4; a++) {
         v.controls = true;
         v.mode = 0;
@@ -270,5 +310,5 @@ int main() {
     assert(f.seconds() == 3000);
     f.reset(0);
     assert(!f.end && f.seconds() == 900);
-    fprintf(stderr, "PASS: 864 profiles, 38880 layouts, 42 controls, timer and custom settings.\n");
+    fprintf(stderr, "PASS: 864 profiles, 46656 layouts, 44 controls, timer and custom settings.\n");
 }

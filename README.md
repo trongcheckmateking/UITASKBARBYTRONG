@@ -1,17 +1,36 @@
-# Lưu Ly Desktop 3.4
+# Lưu Ly Desktop 3.4.1
 
 Thanh tác vụ và trình khởi chạy cho Windows 11 x64. Có thể thử dock song song với thanh tác vụ gốc trước khi chọn thay thế. Bảng điều khiển dùng Win32 và GDI+. Dock chạy trong tiến trình Rust riêng.
 
 ## Dùng bản portable
 
-1. Thoát hẳn phiên bản cũ. Giải nén toàn bộ gói **LuuLy-Desktop-3.4-Win11-x64.zip** sang một thư mục mới. Gói tải mã nguồn từ GitHub cần được biên dịch theo hướng dẫn bên dưới.
+1. Thoát hẳn phiên bản cũ. Giải nén toàn bộ gói **LuuLy-Desktop-3.4.1-Win11-x64.zip** sang một thư mục mới. Gói tải mã nguồn từ GitHub cần được biên dịch theo hướng dẫn bên dưới.
 2. Mở **LuuLy.exe → Chạy thử** để giữ thanh tác vụ Windows. Trong chế độ này, hãy thử Start, Tìm kiếm và Tổng quan bằng các nút trên dock. Phím tắt toàn cục vẫn do Windows xử lý.
 3. Muốn dùng menu Lưu Ly cho cả nút Start và phím Win, chọn **Dừng dock → Áp dụng dock**, tắt **Start của Windows** trong **Thanh tác vụ → Nút và nhóm** và bật phím Win trong **Cài đặt dock → Phím tắt**.
 4. Nhấn **×** để ẩn bảng điều khiển và tiếp tục chạy nền. Mở lại từ khay hệ thống hoặc chạy lại LuuLy.exe. Chọn **Thoát hẳn** để dừng dock và trả lại thanh Windows. Nếu cần khôi phục, chạy **Khoi-phuc.cmd** trong thư mục đã giải nén.
 
 Các tệp chạy chưa ký số. Dùng tài khoản thông thường và giữ nguyên các biện pháp bảo vệ trên máy. Xem [hướng dẫn chi tiết](Huong-dan.txt) và [quy trình kiểm thử Windows](Kiem-thu.txt).
 
-## Điểm mới trong 3.4
+## Cài đặt trong 3.4.1
+
+Mở **Cai-dat.html** để xem trước bố cục, tìm kiếm và thử công tắc bằng dữ liệu mẫu. Giữ thư mục Art bên cạnh. Bản mô phỏng chạy cục bộ, mọi thay đổi chỉ tồn tại trong lần xem đó. Các lệnh mở chương trình và kết nối dịch vụ cần dùng ứng dụng Windows.
+
+Ở cửa sổ **LuuLy.exe**, chọn **Nhanh** để đặt chế độ tự ẩn, vị trí và các công tắc thường dùng trước khi chạy. **Ctrl + Tab** và **Ctrl + Shift + Tab** chuyển qua ba thẻ. Khi dock đã chạy, chọn **Cài đặt dock** để thay đổi trực tiếp.
+
+| Bạn muốn chỉnh gì? | Mục trong Cài đặt dock |
+| --- | --- |
+| Tự ẩn, toàn màn hình, vị trí, khởi động cùng Windows | Cài đặt nhanh |
+| Căn dock, kéo sang cạnh khác, cỡ biểu tượng, Tải xuống | Thanh tác vụ |
+| Tốc độ, Win + Tab, mở, thu nhỏ và đóng cửa sổ | Hiệu ứng |
+| Cuộn, vuốt, xem trước, kéo thả, nhấp giữa | Chuột và touchpad |
+| Phím Win, Alt + Tab | Phím tắt |
+| Màu, kính, phông chữ và ngôn ngữ | Giao diện |
+| Ứng dụng vừa dùng, nhóm ứng dụng, tìm tệp | Start và tìm kiếm |
+| Giờ, mạng, pin, âm lượng | Khay hệ thống |
+
+Nhấn **Ctrl + F** để tìm trên các trang. Thử gõ “tu an”, “win tab” hoặc “touchpad”. Thay đổi ngay trong kết quả hoặc nhấn **Enter** để đưa tiêu điểm tới lựa chọn đầu tiên. Nhấn **Esc** để xóa truy vấn và trở về vị trí trước đó. Mỗi trang giữ vị trí cuộn riêng. Từ khóa chỉ ở trong bộ nhớ khi bảng đang mở.
+
+## Chuyển động và phím tắt
 
 Mở **Chuyen-tab.html** để xem mô phỏng bốn nhóm phím bằng dữ liệu mẫu. Tệp này dùng ảnh nền trong thư mục Art. Các thông số thời gian bên dưới là thời lượng thiết kế ở tốc độ 1×.
 
@@ -23,7 +42,7 @@ Mở **Chuyen-tab.html** để xem mô phỏng bốn nhóm phím bằng dữ li�
 | Win + Ctrl + ← / → | Windows chuyển màn hình ảo. Lưu Ly thêm hai lớp sáng chuyển động lệch nhịp khi nhận tổ hợp phím hoặc lệnh chuyển từ dock. Hiệu ứng phản hồi lệnh nên có thể xuất hiện ở màn hình ảo cuối. |
 | Chuột và touchpad | Trong Tổng quan, cuộn dọc đổi lựa chọn. Vuốt ngang trên touchpad hỗ trợ cuộn ngang để kéo khung chọn. Vuốt ngắn hoặc kéo ngược trước ngưỡng để hủy. Lọc phần quán tính sau khi chọn. |
 
-**Cài đặt dock → Giao diện → Chuyển cửa sổ và tab** có năm công tắc riêng. Tắt chuyển động trong Windows hoặc tắt hoạt ảnh trên dock để giảm hiệu ứng. Tính năng vuốt cần bật **Vuốt và Back**. Bản Chạy thử giữ phím tắt hệ thống.
+**Cài đặt dock → Hiệu ứng → Chuyển cửa sổ và tab** có năm công tắc riêng. Tắt chuyển động trong Windows hoặc tắt hoạt ảnh trên dock để giảm hiệu ứng. Tính năng vuốt cần bật **Vuốt và Back**. Bản Chạy thử giữ phím tắt hệ thống.
 
 ### Tùy chọn cho Chrome và Edge
 
@@ -40,13 +59,13 @@ Tiện ích không chặn phím, không gửi dữ liệu lên mạng và không
 | Start → Vừa dùng | Quay lại tối đa ba ứng dụng vừa dùng có trong danh mục. Chỉ ghi nhớ trong phiên hiện tại. Tắt công tắc để xóa danh sách. |
 | Tải xuống | Chọn Tất cả, Tài liệu, Ảnh hoặc Tệp nén. Mỗi thẻ giữ tối đa tám tệp gần nhất. Kéo để sao chép, giữ Shift khi kéo để cho phép di chuyển. |
 | Chuột phải Start → Hiệu năng | Xem CPU, RAM, tốc độ mạng và tối đa năm tiến trình. Bấm CPU hoặc RAM để đổi thứ tự. Có nút mở Task Manager. |
-| Cài đặt dock → Chung → Truy cập nhanh | Bật, tắt từng mục trên, tự ẩn, xem trước cửa sổ và kéo dock sang bốn cạnh. Khởi động cùng Windows là tùy chọn. |
+| Cài đặt dock → Cài đặt nhanh | Tự ẩn, xem trước cửa sổ và chọn cạnh. Khởi động cùng Windows là tùy chọn. |
 
 Nút Hiệu năng xuất hiện khi bật nhóm nút Windows và dock có đủ chỗ. Menu chuột phải Start vẫn có lệnh này trên màn hình nhỏ. Tải xuống quét một lượt trên luồng nền, bỏ qua các mục ẩn, mục hệ thống và một số đuôi tệp đang tải.
 
 ### Chuyển động và điều khiển
 
-- Trong **Cài đặt dock → Giao diện**, chọn riêng hiệu ứng bung bảng, mở cửa sổ, thu nhỏ, khôi phục và đóng. Mở **Chuyen-dong.html** để thử quỹ đạo mô phỏng ở ba tốc độ. Giữ thư mục Art bên cạnh tệp HTML.
+- Trong **Cài đặt dock → Hiệu ứng**, chọn riêng hiệu ứng bung bảng, mở cửa sổ, thu nhỏ, khôi phục và đóng. Mở **Chuyen-dong.html** để thử quỹ đạo mô phỏng ở ba tốc độ. Giữ thư mục Art bên cạnh tệp HTML.
 - Với ứng dụng khác, Lưu Ly dùng hình thu nhỏ do Windows cung cấp hoặc thẻ đại diện. Khi cửa sổ đã đóng, hiệu ứng có thể chỉ còn biểu tượng. Chế độ toàn màn hình, giảm chuyển động và nội dung được bảo vệ có thể làm thay đổi hoặc bỏ qua hiệu ứng.
 - Rê chuột trên ứng dụng để xem trước. Kéo vạch nhỏ để đổi cạnh. Có tùy chọn cho cuộn, vuốt, nút Back và cảm ứng trên touchpad.
 - **Win + S** mở Tìm kiếm, **Win + Tab** mở Tổng quan khi đã áp dụng dock và bật phím tắt. Xem **Xem-truoc.html** để thử giao diện mô phỏng 3.0. Một số tính năng gốc như Jump Lists vẫn cần thanh Windows.
@@ -60,7 +79,7 @@ rustup target add x86_64-pc-windows-gnu
 python tools/build.py
 ```
 
-Trên Linux có thể dùng `python3`. Đặt `WINDRES` và `RC_x86_64_pc_windows_gnu` thành `x86_64-w64-mingw32-windres` nếu cần. Bản dựng dùng Cargo.lock và sinh **dist/LuuLy-Desktop-3.4-Win11-x64.zip**. Script cập nhật mã SHA-256 của dock trong bản sao mã nguồn điều khiển, biên dịch hai chương trình kiểm thử Windows, kiểm tra định dạng x64 và đóng gói cùng mã nguồn. Hãy giữ LuuLy.exe và Engine/smooth.exe cùng phiên bản.
+Trên Linux có thể dùng `python3`. Đặt `WINDRES` và `RC_x86_64_pc_windows_gnu` thành `x86_64-w64-mingw32-windres` nếu cần. Bản dựng dùng Cargo.lock và sinh **dist/LuuLy-Desktop-3.4.1-Win11-x64.zip**. Script cập nhật mã SHA-256 của dock trong bản sao mã nguồn điều khiển, biên dịch hai chương trình kiểm thử Windows, kiểm tra định dạng x64 và đóng gói cùng mã nguồn. Hãy giữ LuuLy.exe và Engine/smooth.exe cùng phiên bản.
 
 ### Kiểm thử
 
@@ -74,6 +93,7 @@ python -m playwright install chromium
 python Source/test_motion.py
 python Source/test_preview.py
 python Source/test_tabs.py
+python Source/test_settings.py
 python Source/test_tab_motion.py
 ```
 

@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
@@ -83,23 +84,7 @@ pub enum Menu {
     Tray(Option<u32>, String),
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Page {
-    General,
-    Look,
-    Bar,
-    Home,
-    Search,
-    Alerts,
-    Keys,
-    Ai,
-    Feeds,
-    Privacy,
-    About,
-}
-impl Page {
-    pub const ALL: [Page; 11] = [Page::General, Page::Look, Page::Bar, Page::Home, Page::Search, Page::Alerts, Page::Keys, Page::Ai, Page::Feeds, Page::Privacy, Page::About];
-}
+pub use smooth_core::settings::Page;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Tab {
@@ -111,6 +96,7 @@ pub enum Tab {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Field {
+    SettingsQuery,
     Search,
     Todo,
     Agenda,
@@ -161,6 +147,7 @@ pub enum Claude {
 /// What happens when something is clicked.
 #[derive(Clone)]
 pub enum Act {
+    ClearSettingsQuery,
     None,
     Desktop(Desk),
     Folder(Option<u8>),

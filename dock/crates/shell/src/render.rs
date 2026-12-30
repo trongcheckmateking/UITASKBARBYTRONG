@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
@@ -116,10 +117,17 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
         "ll-tools" => What::Menu(Menu::Tools),
         "ll-desktops" => What::Menu(Menu::Desktops),
         "ll-settings" => What::Settings(Page::Bar),
-        "ll-motion" => What::Settings(Page::Look),
+        "ll-motion" => What::Settings(Page::Motion),
+        "ll-pointer" => What::Settings(Page::Pointer),
+        "ll-appearance" => What::Settings(Page::Look),
+        "ll-status" => What::Settings(Page::Tray),
+        "ll-find-settings" => {
+            st.drafts.insert(Field::SettingsQuery,TextBox::new("win tab"));
+            What::Settings(Page::General)
+        }
         "ll-pulse"=>What::Pulse,
         "ll-files"=>{
-            for (i,name) in ["Lưu Ly 3.4.zip","Alpenglow.png","Ghi chú.txt","Bản thiết kế.pdf"].iter().enumerate(){
+            for (i,name) in ["Lưu Ly 3.4.1.zip","Alpenglow.png","Ghi chú.txt","Bản thiết kế.pdf"].iter().enumerate(){
                 st.downloads.add(smooth_core::desk::FileEntry{path:name.to_string(),name:name.to_string(),stamp:0,bytes:5301*(i+1)as u64});
             }
             What::Downloads

@@ -1,6 +1,23 @@
 #pragma once
 #include "model.h"
 #include <string.h>
+// Import only values that were not already saved in the controller.
+static void importQuickChoices(FILE *file, Options &o, bool fullscreen, bool drag) {
+    bool bar = false;
+    char line[8192];
+    while (fgets(line, sizeof(line), file)) {
+        if (line[0] == '[')
+            bar = !strncmp(line, "[bar]", 5);
+        char key[64] = {}, value[16] = {};
+        if (!bar || sscanf(line, "%63s = %15s", key, value) != 2 ||
+            (strcmp(value, "true") && strcmp(value, "false")))
+            continue;
+        if (fullscreen && !strcmp(key, fields[FULLSCREEN_HIDE]))
+            o.tools[FULLSCREEN_HIDE] = !strcmp(value, "true");
+        if (drag && !strcmp(key, fields[MOVE_DOCK]))
+            o.tools[MOVE_DOCK] = !strcmp(value, "true");
+    }
+}
 // Preserve Smooth's own settings, pin lists, sub-tables and the current session's data.
 // Update only scalar appearance fields written by Smooth's TOML serializer.
 static bool patchProfile(FILE *old, FILE *out, const Options &o, bool preserveMotion = true) {

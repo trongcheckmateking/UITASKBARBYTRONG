@@ -101,11 +101,19 @@ static bool initPaths() {
     o.widget = get(L"widget", 1) != 0;
     o.autohide = clamp(get(L"hide", 0), 0, 2);
     v.controls = get(L"controls", 0) != 0;
+    v.quick = get(L"quickPage", get(L"controls", -1) < 0) != 0;
     v.section = clamp(get(L"section", 0), 0, 3);
     o.zoom = get(L"zoom", 1) != 0;
     o.minutes = clamp(get(L"focus", 1), 0, 2);
     for (int i = 0; i < PREF_COUNT; i++)
         o.tools[i] = get(keys[i], o.tools[i]) != 0;
+    // Profiles from 3.4.1 stored these two choices only in the live dock.
+    if (get(keys[FULLSCREEN_HIDE], -1) < 0 || get(keys[MOVE_DOCK], -1) < 0) {
+        if (FILE *f = _wfopen(conf, L"rb")) {
+            importQuickChoices(f, o, get(keys[FULLSCREEN_HIDE], -1) < 0, get(keys[MOVE_DOCK], -1) < 0);
+            fclose(f);
+        }
+    }
     v.timer.reset(o.minutes);
     v.wall = get(L"wall", 0) != 0;
     return true;
@@ -116,6 +124,7 @@ static void save() {
     num(L"size", o.size);
     num(L"top", o.top);
     num(L"controls", v.controls);
+    num(L"quickPage", v.quick);
     num(L"section", v.section);
     num(L"dockAlign", o.align);
     num(L"hide", o.autohide);
@@ -154,7 +163,7 @@ static HANDLE verifyEngine() {
         CreateFileW(engine, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (f == INVALID_HANDLE_VALUE)
         return NULL;
-    static const BYTE expected[] = {0x0a, 0x77, 0x98, 0x30, 0x45, 0xff, 0x1c, 0x95, 0x59, 0x69, 0xd9, 0xb5, 0x2d, 0xff, 0x5a, 0x79, 0xcd, 0x4e, 0xe8, 0xcf, 0x1e, 0xde, 0xf3, 0x42, 0xbc, 0x91, 0x7c, 0x6f, 0x77, 0x93, 0x44, 0xab};
+    static const BYTE expected[] = {0x00, 0x41, 0x5e, 0x25, 0x43, 0x06, 0xf2, 0xdc, 0x95, 0xb3, 0x5e, 0xa6, 0x3a, 0x7b, 0x41, 0x92, 0x11, 0xac, 0x91, 0x8c, 0x42, 0xc6, 0xfe, 0xa9, 0xf6, 0x87, 0xcd, 0xac, 0x45, 0x69, 0x0e, 0xc1};
     BCRYPT_ALG_HANDLE alg = NULL;
     BCRYPT_HASH_HANDLE hash = NULL;
     BYTE bytes[16384], sum[32];
@@ -204,7 +213,7 @@ static bool otherDock() {
 static HANDLE smooth(const wchar_t *args) {
     HANDLE lock = verifyEngine();
     if (!lock) {
-        alert(L"Thiếu tệp Lưu Ly Dock 3.4 hoặc nội dung đã thay đổi. Hãy kiểm tra lại thư mục Engine.");
+        alert(L"Thiếu tệp Lưu Ly Dock 3.4.1 hoặc nội dung đã thay đổi. Hãy kiểm tra lại thư mục Engine.");
         return NULL;
     }
     STARTUPINFOW si = {};
@@ -302,7 +311,7 @@ static void dock(int m, bool atLogin = false) {
                  L"hoặc Thoát hẳn để trả lại thanh cũ. Tiếp tục?"))
         return;
     if (m && !get(L"notice3", 0)) {
-        if (!confirm(L"Lưu Ly Dock 3.4 dùng mã Smooth đã sửa đổi. Tệp chưa ký số. Chỉ tiếp tục nếu bạn tin "
+        if (!confirm(L"Lưu Ly Dock 3.4.1 dùng mã Smooth đã sửa đổi. Tệp chưa ký số. Chỉ tiếp tục nếu bạn tin "
                      L"cậy nguồn tệp. Mở dock?"))
             return;
         num(L"notice3", 1);
@@ -690,8 +699,9 @@ static void motion() {
     }
 }
 static void act(int id) {
-    if (id == PAGE_STYLE || id == PAGE_DOCK || id == MINIATURE) {
-        v.controls = id != PAGE_STYLE;
+    if (id == PAGE_QUICK || id == PAGE_STYLE || id == PAGE_DOCK || id == MINIATURE) {
+        v.quick = id == PAGE_QUICK;
+        v.controls = id == PAGE_DOCK || id == MINIATURE;
         save();
         v.focus = 0;
         v.n = 0;
@@ -784,8 +794,8 @@ static void act(int id) {
         v.o.top = id == ABOVE ? 1 : id == BELOW ? 0 : id == LEFT_EDGE ? 2 : 3;
     else if (id == MAGNIFY && v.o.theme != 3)
         v.o.zoom ^= 1;
-    else if (id == HIDE_BAR)
-        v.o.autohide = !v.o.autohide;
+    else if (id >= HIDE_NEVER && id <= HIDE_ALWAYS)
+        v.o.autohide = id == HIDE_COVERED ? 2 : id == HIDE_ALWAYS ? 1 : 0;
     save();
     paint();
 }
@@ -982,7 +992,11 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         paint();
         return 0;
     case WM_KEYDOWN:
-        if (wp == VK_TAB) {
+        if (wp == VK_TAB && GetKeyState(VK_CONTROL) < 0) {
+            v.cyclePage(GetKeyState(VK_SHIFT) < 0);
+            save();
+            paint();
+        } else if (wp == VK_TAB) {
             v.tab(GetKeyState(VK_SHIFT) < 0 ? -1 : 1);
             paint();
         } else if (wp == VK_ESCAPE)
@@ -1100,6 +1114,20 @@ static int checkPanel(HINSTANCE hi) {
         Bitmap canvas((INT)ceilf(WIDTH * k), (INT)ceilf(HEIGHT * k), PixelFormat32bppPARGB);
         if (canvas.GetLastStatus() != Ok)
             return 23;
+        test.quick = true;
+        {
+            Graphics g(&canvas);
+            Painter painter(g, k);
+            panel(painter, test);
+            g.Flush(FlushIntentionSync);
+        }
+        if (test.at(205, 348) != HIDE_NEVER || test.at(330, 348) != HIDE_COVERED ||
+            test.at(460, 348) != HIDE_ALWAYS || test.at(490, 400) != RIGHT_EDGE)
+            return 28;
+        for (int j = 0; j < 6; ++j)
+            if (test.at(60 + 254 * (j % 2), 452 + 46 * (j / 2)) != PREF_FIRST + quickPrefs[j])
+                return 29;
+        test.quick = false;
         for (int t = 0; t < 4; t++) {
             test.section = t;
             test.o.theme = t;

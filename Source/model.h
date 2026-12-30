@@ -18,11 +18,12 @@ static const wchar_t *days[] = {L"Chủ nhật", L"Thứ Hai", L"Thứ Ba", L"Th
                                 L"Thứ Năm",  L"Thứ Sáu", L"Thứ Bảy"};
 static const wchar_t *dates[] = {L"CHỦ NHẬT", L"THỨ HAI", L"THỨ BA", L"THỨ TƯ",
                                  L"THỨ NĂM",  L"THỨ SÁU", L"THỨ BẢY"};
-static constexpr int PREF_COUNT = 42;
+static constexpr int FULLSCREEN_HIDE = 42, MOVE_DOCK = 43, PREF_COUNT = 44;
+static constexpr int quickPrefs[] = {FULLSCREEN_HIDE, MOVE_DOCK, 30, 28, 24, 40};
 struct Options {
     int align = 0, theme = 0, size = 1, top = 0, widget = 0, zoom = 1, autohide = 0, minutes = 1;
     int tools[PREF_COUNT] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-                             0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1};
+                             0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1};
     bool bounce() const {
         return zoom && theme != 3;
     }
@@ -99,7 +100,7 @@ static const char *fields[PREF_COUNT] = {"native_start",
                                          "entry_wave",
                                          "light_effect",
                                          "show_downloads",
-                                         "navigate"};
+                                         "navigate", "fullscreen_hide", "move_dock"};
 static const wchar_t *keys[PREF_COUNT] = {L"windowsStartV3",
                                           L"buttons",
                                           L"status",
@@ -141,7 +142,7 @@ static const wchar_t *keys[PREF_COUNT] = {L"windowsStartV3",
                                           L"entry_wave",
                                           L"light_effect",
                                           L"downloads",
-                                          L"navigate"};
+                                          L"navigate", L"fullscreenHide", L"moveDock"};
 static const wchar_t *captions[PREF_COUNT] = {L"Start của Windows",
                                               L"Nhóm phím tắt",
                                               L"Phím tắt khay",
@@ -170,9 +171,9 @@ static const wchar_t *captions[PREF_COUNT] = {L"Start của Windows",
                                               L"Kéo để sắp xếp",
                                               L"Giữ tệp để mở cửa sổ",
                                               L"Dùng chuột giữa",
-                                              L"Mọi chuyển động",
+                                              L"Bật hiệu ứng",
                                               L"Biểu tượng nảy",
-                                              L"Xem trước khi rê",
+                                              L"Xem trước cửa sổ",
                                               L"Đếm cửa sổ",
                                               L"Ngày",
                                               L"Biểu tượng khay ghim",
@@ -183,7 +184,7 @@ static const wchar_t *captions[PREF_COUNT] = {L"Start của Windows",
                                               L"Sóng khi hiện dock",
                                               L"Ánh sáng khi nhấn",
                                               L"Tải xuống",
-                                              L"Vuốt và Back"};
+                                              L"Vuốt và Back", L"Ẩn khi toàn màn hình", L"Kéo dock sang cạnh khác"};
 static constexpr int sections[4][10] = {{7, 0, 1, 8, 9, 10, 11, 19, 5, 3},
                                         {2, 12, 13, 18, 14, 15, 16, 33, 32, 17},
                                         {24, 25, 20, 21, 22, 23, 26, 34, 27, 36},
@@ -203,7 +204,7 @@ static int profile(char *buf, size_t cap, const Options &o) {
     }
     return snprintf(
         buf, cap,
-        "# Luu Ly Desktop 3.4 | modified Smooth 0.6.0\n"
+        "# Luu Ly Desktop 3.4.1 | modified Smooth 0.6.0\n"
         "[general]\nlanguage = \"vi\"\nname = \"\"\nsize = \"normal\"\n"
         "replace_taskbar = true\nwin_key = true\nalt_tab = false\nmedia_keys = false\nclips_key = false\n"
         "clock = \"h24\"\nweek_starts_monday = true\nwelcomed = true\nupdates = false\n\n"

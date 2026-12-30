@@ -23,7 +23,9 @@ enum Act {
     LEFT_EDGE,
     RIGHT_EDGE,
     MAGNIFY,
-    HIDE_BAR,
+    HIDE_NEVER,
+    HIDE_COVERED,
+    HIDE_ALWAYS,
     CLOCK,
     WALLPAPER,
     TRY_DOCK,
@@ -31,6 +33,7 @@ enum Act {
     STOP_DOCK,
     SETTINGS,
     ACTIVE_CLOCK,
+    PAGE_QUICK,
     PAGE_STYLE,
     PAGE_DOCK,
     MINIATURE,
@@ -51,7 +54,7 @@ struct RectHit {
 };
 struct View {
     Options o;
-    bool controls = false;
+    bool quick = false, controls = false;
     int section = 0;
     float cursor = 0, target = 0;
     Focus timer;
@@ -67,6 +70,13 @@ struct View {
             if (hit[i].inside(x, y))
                 return hit[i].id;
         return 0;
+    }
+    void cyclePage(bool reverse) {
+        const int next = ((quick ? 0 : controls ? 2 : 1) + (reverse ? 2 : 1)) % 3;
+        quick = next == 0;
+        controls = next == 2;
+        focus = PAGE_QUICK + next;
+        n = 0;
     }
     void tab(int delta) {
         if (!n)
@@ -131,14 +141,19 @@ template <class Painter> void panel(Painter &p, View &v) {
     };
     p.rect(0, 0, WIDTH, HEIGHT, 0, 0xff10111b);
     p.logo(20, 14, 33);
-    p.txt(L"Lưu Ly", 60, 11, 148, 38, 20, white, 0, true);
-    p.txt(L"3.4", 138, 15, 44, 33, 11, muted, 0, true);
-    p.rect(194, 12, 222, 37, 13, boxBg, 0x25ffffff);
-    p.rect(v.controls ? 304 : 198, 16, 108, 29, 10, 0xff34394f, 0x25ffffff);
-    p.txt(L"Giao diện", 198, 16, 106, 29, 13, v.controls ? dim : white, 1, true);
-    p.txt(L"Thanh tác vụ", 304, 16, 108, 29, 13, v.controls ? white : dim, 1, true);
-    reg(PAGE_STYLE, 198, 16, 106, 29, 10);
-    reg(PAGE_DOCK, 304, 16, 108, 29, 10);
+    p.txt(L"Lưu Ly", 60, 11, 72, 38, 19, white, 0, true);
+    p.txt(L"3.4.1", 129, 15, 39, 33, 10.5f, muted, 0, true);
+    p.rect(169, 12, 266, 37, 13, boxBg, 0x25ffffff);
+    const wchar_t *pages[] = {L"Nhanh", L"Giao diện", L"Thanh tác vụ"};
+    const int left[] = {173, 243, 328, 431};
+    const int page = v.quick ? 0 : v.controls ? 2 : 1;
+    for (int i = 0; i < 3; ++i) {
+        const int w = left[i + 1] - left[i];
+        if (page == i)
+            p.rect(left[i], 16, w, 29, 10, mix(boxBg, c, .20f), 0x25ffffff);
+        p.txt(pages[i], left[i], 16, w, 29, 12.5f, page == i ? c : dim, 1, true);
+        reg(PAGE_QUICK + i, left[i], 16, w, 29, 10);
+    }
     reg(MINIMIZE, 439, 11, 39, 36, 10);
     p.line(452, 30, 465, 30, 1.35f, dim);
     reg(EXIT_APP, 483, 11, 39, 36, 10);
@@ -292,7 +307,43 @@ template <class Painter> void panel(Painter &p, View &v) {
             p.line(x, y, x, y + (j / 2 ? -4 : 4), 1.4f, white);
         }
     }
-    if (!v.controls) {
+    if (v.quick) {
+        p.txt(L"Cài đặt nhanh", 24, 290, 160, 33, 15, white, 0, true);
+        p.txt(v.mode ? L"Mở Cài đặt dock để chỉnh trực tiếp" : L"Thay đổi được lưu tự động",
+              191, 290, 329, 33, 12, dim, 2);
+        auto choose = [&](int y, const wchar_t *label, int active, const wchar_t **names, const int *ids, int count) {
+            p.rect(22, y, 500, 46, 13, boxBg, 0x19ffffff);
+            p.txt(label, 35, y, 125, 46, 13, edit ? white : dim, 0, true);
+            p.rect(163, y + 6, 352, 34, 10, 0xff121420);
+            float w = 346.f / count;
+            for (int i = 0; i < count; ++i) {
+                float x = 166 + w * i;
+                if (active == i)
+                    p.rect(x, y + 9, w, 28, 8, mix(boxBg, c, .20f), 0x22ffffff);
+                p.txt(names[i], x, y + 9, w, 28, 12.5f, active == i ? c : dim, 1, active == i);
+                reg(ids[i], x, y + 9, w, 28, 8, edit);
+            }
+        };
+        const wchar_t *hides[] = {L"Tắt", L"Khi bị che", L"Luôn ẩn"};
+        const int hideIds[] = {HIDE_NEVER, HIDE_COVERED, HIDE_ALWAYS};
+        choose(325, L"Tự ẩn dock", v.o.autohide == 2 ? 1 : v.o.autohide == 1 ? 2 : 0, hides, hideIds, 3);
+        const wchar_t *sides[] = {L"Dưới", L"Trên", L"Trái", L"Phải"};
+        const int sideIds[] = {BELOW, ABOVE, LEFT_EDGE, RIGHT_EDGE};
+        choose(378, L"Vị trí dock", v.o.top, sides, sideIds, 4);
+
+        const wchar_t *labels[] = {L"Ẩn khi toàn màn hình", L"Kéo dock sang cạnh khác",
+                                   L"Xem trước cửa sổ", L"Bật hiệu ứng",
+                                   L"Chế độ touchpad", L"Nút Tải xuống"};
+        for (int j = 0; j < 6; ++j) {
+            const int i = quickPrefs[j], x = 22 + (j % 2) * 254, y = 433 + (j / 2) * 46;
+            const bool on = v.o.tools[i];
+            p.rect(x, y, 246, 40, 12, boxBg, 0x19ffffff);
+            p.txt(labels[j], x + 13, y, 181, 40, 12.5f, edit ? white : dim, 0);
+            p.rect(x + 196, y + 9, 38, 22, 11, on ? (edit ? c : mix(boxBg, c, .52f)) : 0xff41455a);
+            p.rect(x + 199 + (on ? 16 : 0), y + 12, 16, 16, 8, on ? ink : white);
+            reg(PREF_FIRST + i, x, y, 246, 40, 12, edit);
+        }
+    } else if (!v.controls) {
         p.txt(L"Chủ đề", 24, 293, 180, 33, 15, white, 0, true);
         const wchar_t *desc[] = {L"Kính trong  ·  Nảy nhẹ", L"Kính đen  ·  Phản hồi nhanh",
                                  L"Kính sáng  ·  Chậm rãi", L"Nền đặc  ·  Ít hiệu ứng"};
@@ -335,7 +386,7 @@ template <class Painter> void panel(Painter &p, View &v) {
         };
         toggle(22, 477, L"Phóng to khi rê chuột", v.o.bounce(), MAGNIFY, edit && v.o.theme != 3);
         toggle(277, 477, v.o.autohide == 2 ? L"Ẩn khi bị che" : L"Tự ẩn, rê cạnh để mở", v.o.autohide,
-               HIDE_BAR, edit);
+               v.o.autohide ? HIDE_NEVER : HIDE_ALWAYS, edit);
         toggle(22, 520, L"Đồng hồ trên desktop", v.o.widget, CLOCK, !v.busy);
         p.rect(277, 522, 245, 36, 10, boxBg, 0x20ffffff, 1);
         p.txt(v.wall ? L"Khôi phục hình nền" : L"Đặt hình nền núi tuyết", 277, 522, 245, 36, 13, c, 1, true);

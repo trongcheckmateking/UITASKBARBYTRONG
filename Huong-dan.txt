@@ -1,4 +1,19 @@
-LƯU LY DESKTOP 3.4     /     WINDOWS 11 x64
+LƯU LY DESKTOP 3.4.1     /     WINDOWS 11 x64
+
+CÀI ĐẶT NHANH
+
+• Mở Cai-dat.html để thử bố cục bằng dữ liệu mẫu. Các thay đổi trong
+  bản xem thử chỉ có hiệu lực trong trình duyệt đến khi tải lại trang.
+• Trước khi chạy dock, mở thẻ Nhanh ở LuuLy.exe. Chọn Tắt để giữ dock
+  trên màn hình, Khi bị che để tự tránh cửa sổ, hoặc Luôn ẩn để gọi dock
+  khi rê chuột tới cạnh. Chọn một trong bốn cạnh ở hàng Vị trí dock.
+• Khi dock chạy, chọn Cài đặt dock. Nhấn Ctrl + F và gõ “tu an”, “win tab”
+  hoặc “chuot”. Chỉnh trực tiếp trong danh sách. Enter đưa tiêu điểm đến
+  điều khiển đầu tiên. Esc xóa từ khóa và trở về vị trí cuộn trước đó.
+• Dùng Ctrl + Tab hoặc Ctrl + Shift + Tab để chuyển trang theo thứ tự menu.
+  Hiệu ứng, Chuột và touchpad, Khay hệ thống đều có trang riêng.
+• Màu sắc và ngôn ngữ nằm trong Giao diện. Cỡ biểu tượng và căn chỉnh
+  nằm trong Thanh tác vụ. Thay đổi được lưu tự động.
 
 CHUYỂN CỬA SỔ VÀ TAB
 
@@ -15,7 +30,7 @@ CHUYỂN CỬA SỔ VÀ TAB
   Tải xuống hoặc Bảng chính có tiêu điểm. Ứng dụng ngoài tự xử lý các phím này.
 • Win + Ctrl + ← / → dùng thao tác đổi desktop của Windows. Lưu Ly thêm
   hai lớp sáng theo hướng phím. Ở desktop cuối vẫn có thể thấy lớp sáng.
-• Năm công tắc riêng nằm trong Cài đặt dock → Giao diện → Chuyển cửa sổ
+• Năm công tắc riêng nằm trong Cài đặt dock → Hiệu ứng → Chuyển cửa sổ
   và tab. Tắt hoạt ảnh trên dock để dừng các chuyển động của dock.
 
 CHROME VÀ EDGE (TÙY CHỌN)
@@ -38,9 +53,10 @@ CÁC TIỆN ÍCH KHÁC
 • Nhấp phải Start → Hiệu năng để xem biểu đồ CPU, RAM và tốc độ mạng.
   Nhấn CPU hoặc RAM để xếp hạng tối đa năm tiến trình. Khi đủ chỗ,
   bạn có thể để nút này ngay trên dock. Chờ vài mẫu để biểu đồ có dữ liệu.
-• Đổi các tùy chọn trong Cài đặt dock → Chung → Truy cập nhanh.
+• Trong Cài đặt dock, mở Start và tìm kiếm để chỉnh ứng dụng vừa dùng.
+  Mở Thanh tác vụ để chỉnh Tải xuống và Hiệu năng.
 
-BẮT ĐẦU VỚI 3.4
+BẮT ĐẦU VỚI 3.4.1
 
 • Dừng bản cũ, giải nén gói mới vào thư mục riêng và mở LuuLy.exe.
   Khi chọn Chạy thử, bấm các nút trên dock để thử giao diện riêng.
@@ -52,7 +68,7 @@ BẮT ĐẦU VỚI 3.4
 • Nhấn × hoặc Alt + F4 trên bảng Lưu Ly để ẩn bảng, giữ dock và đồng hồ
   đang chạy. Nhấp biểu tượng Lưu Ly ở khay hoặc mở lại LuuLy.exe để trở về.
   Nếu Windows chưa tạo được biểu tượng khay, bảng sẽ thu nhỏ.
-• Muốn chạy khi đăng nhập, mở Cài đặt dock → Chung → Truy cập nhanh,
+• Muốn chạy khi đăng nhập, mở Cài đặt dock → Cài đặt nhanh,
   bật Khởi động cùng Windows. Tùy chọn này mặc định tắt. Lưu Ly sẽ dùng
   chế độ gần nhất, gồm cả Áp dụng dock nếu bạn đã chọn chế độ đó.
   Muốn giữ thanh Windows, chuyển sang Chạy thử trước khi đăng xuất.
@@ -66,16 +82,16 @@ BẮT ĐẦU VỚI 3.4
   Nếu từng bật tự chạy Smooth độc lập, kiểm tra mục Smooth trong phần ứng dụng
   khởi động của Windows để tránh hai dock cùng chạy.
 
-DÙNG DOCK 3.4
+DÙNG DOCK 3.4.1
 
 • Giữ vạch nhỏ ở đầu dock rồi kéo đến cạnh trái, phải, trên hoặc dưới.
   Thả gần giữa hoặc về phía một đầu của cạnh đã chọn. Phím Esc giúp hủy kéo.
   Có thể chọn cạnh và vị trí từ bảng Giao diện trước khi chạy. Dock dọc
   dùng kiểu thu gọn, các nút khay và đồng hồ không hiển thị đủ như dock ngang.
-• Trong Cài đặt dock → Chung, ưu tiên chỉnh tự ẩn, toàn màn hình, chế độ
+• Trong Cài đặt dock → Cài đặt nhanh, ưu tiên chỉnh tự ẩn, toàn màn hình, chế độ
   chơi game, vị trí và xem trước. Chọn tự ẩn rồi rê sát cạnh để gọi lại.
   Có thể khóa thao tác kéo. Khi quay lại, Lưu Ly nhớ mục và vị trí cuộn
-  gần nhất của từng trang cài đặt. Bấm Chung để về phần đầu.
+  gần nhất của từng trang cài đặt. Chọn Cài đặt nhanh để đổi chế độ ẩn.
 • Rê lên ứng dụng đang chạy. Nhấp thẻ để chuyển đến cửa sổ đó hoặc ×
   trên thẻ để yêu cầu đóng. Windows có thể giới hạn nội dung hoặc chỉ cho
   hình gần nhất khi cửa sổ thu nhỏ. Lúc đó có thể thấy biểu tượng ứng dụng.
@@ -90,12 +106,12 @@ DÙNG DOCK 3.4
   Phân loại dựa trên tên và mã ứng dụng, ưu tiên AI nên Copilot nằm ở AI.
   Chuyển sang Danh sách để tìm ứng dụng nếu phân loại chưa đúng. Nhóm ứng
   dụng ghim vẫn chỉnh bằng chuột phải như trước.
-• Trong Giao diện, mục Bung và thu bảng điều khiển chuyển động của Start,
-  Tải xuống và các bảng nổi. Mọi chuyển động là công tắc tổng.
+• Trong Hiệu ứng, mục Bung và thu bảng điều khiển chuyển động của Start,
+  Tải xuống và các bảng nổi. Bật hiệu ứng là công tắc tổng.
 
 HIỆU ỨNG CỬA SỔ ỨNG DỤNG
 
-• Chọn Chạy thử, bấm Cài đặt dock → Giao diện → Cửa sổ ứng dụng.
+• Chọn Chạy thử, bấm Cài đặt dock → Hiệu ứng → Cửa sổ ứng dụng.
   Có thể bật tắt riêng Mở cửa sổ, Thu nhỏ và khôi phục, Đóng cửa sổ,
   Xem trước khi chuyển động. Các công tắc này nằm trong dock đang chạy.
 • Thử kiểu Nảy nhẹ và tốc độ Bình thường. Nếu thấy hình cửa sổ chồng lên
@@ -117,7 +133,7 @@ HIỆU ỨNG CỬA SỔ ỨNG DỤNG
 THỬ TRƯỚC KHI ÁP DỤNG
 
 • Đã có Windows Sandbox trên Windows 11 x64, mở Thu-trong-Sandbox.cmd để
-  chạy bản 3.4 trong máy ảo. Báo cáo nằm ở Ket-qua\Run-3.4.
+  chạy bản 3.4.1 trong máy ảo. Báo cáo nằm ở Ket-qua\Run-3.4.1.
   Mở Tong-hop.txt để biết mã thoát. Mã 0 là bộ kiểm tra đã chạy đạt.
 • Kiem-tra-Win11.cmd kiểm thử không hiện dock. Kiem-tra-Chuyen-dong.cmd
   thêm dock minh họa và một cửa sổ tạm của tiến trình thử riêng.
@@ -141,7 +157,7 @@ DÙNG LẦN ĐẦU
    huy hiệu hoặc thanh tiến trình trên thanh gốc. Chọn Chỉ hiện dock để quay
    lại. Lựa chọn này chỉ áp dụng trong phiên chạy hiện tại.
 
-TÙY CHỈNH NHANH TRONG BẢN 3.4
+TÙY CHỈNH NHANH TRONG BẢN 3.4.1
 
 • Mục Thanh tác vụ có 42 công tắc chia thành bốn nhóm. Đặt lại nhóm chỉ
   khôi phục các lựa chọn của nhóm đang xem. Khi dock đang chạy, dùng nút
@@ -155,7 +171,7 @@ TÙY CHỈNH NHANH TRONG BẢN 3.4
   cuộn đổi cửa sổ và nút giữa. Ctrl để chỉnh âm và cuộn dọc đổi cửa sổ mặc
   định tắt. Chỉ cuộn đúng trên loa mới chỉnh âm lượng. Chuột giữa đóng nhóm
   mặc định tắt vì có thể đóng nhiều cửa sổ của cùng ứng dụng.
-• Bản 3.4 lọc rung nhỏ khi cuộn, giữ hướng vuốt khi nhận dữ liệu chéo
+• Bản 3.4.1 lọc rung nhỏ khi cuộn, giữ hướng vuốt khi nhận dữ liệu chéo
   và chặn quán tính từ biểu tượng trước truyền sang ứng dụng khác hoặc loa.
   Khi giữ Ctrl để chỉnh âm lượng, dock xét Ctrl tại thời điểm nhận sự kiện.
   Thao tác kéo lệch rõ rệt trên ứng dụng được hủy để tránh bấm nhầm.
@@ -167,7 +183,7 @@ TÙY CHỈNH NHANH TRONG BẢN 3.4
   cùng ứng dụng. Một lần vuốt liên tục chỉ đổi một cửa sổ. Trình điều
   khiển phải gửi sự kiện cuộn ngang cho ứng dụng. Cuộn dọc là lựa chọn
   riêng. Có thể dùng Ctrl + nhấp khi máy giữ cử chỉ cho hệ điều hành.
-• Hiệu ứng có công tắc tổng Mọi chuyển động. Tắt để giảm chuyển động
+• Hiệu ứng có công tắc tổng Bật hiệu ứng. Tắt để giảm chuyển động
   trong dock và bảng chính, giữ lại cấu hình từng hiệu ứng. Tắt riêng
   phóng to ở Giao diện. Tắt riêng nhãn, đếm cửa sổ và xem trước ở Hiệu ứng.
 • Mở Kiem-thu.txt để xem kết quả và các bước còn chờ thử trên máy thật.
@@ -259,7 +275,7 @@ TÙY CHỈNH
 
 XEM TRƯỚC
 
-Chuyen-dong.html cho phép thử bốn chuyển động của bản 3.4 ở tốc độ
+Chuyen-dong.html cho phép thử bốn chuyển động của bản 3.4.1 ở tốc độ
 0,25×, 0,5× và 1×. Chọn Chạy thử để phát cả chuỗi. Quỹ đạo lấy từ mã Rust.
 Kéo vạch nhỏ để đổi cạnh, bấm vào vạch để chuyển lần lượt bốn hướng.
 Cửa sổ ảnh và độ mờ được mô phỏng trong trình duyệt. Hiệu ứng DWM cho
@@ -302,7 +318,7 @@ KHÔI PHỤC VÀ DỮ LIỆU
 THÀNH PHẦN VÀ KIỂM TRA
 
 LuuLy.exe là bảng điều khiển và đồng hồ Win32 viết bằng C++.
-Engine\smooth.exe là Lưu Ly Dock 3.4, biên dịch từ mã Smooth 0.6.0 đã sửa đổi
+Engine\smooth.exe là Lưu Ly Dock 3.4.1, biên dịch từ mã Smooth 0.6.0 đã sửa đổi
 ngày 29/12/2026. Bản gốc của Smooth contributors phát hành theo GPL-3.0-only.
 Xem Engine\LICENSE.txt, thư mục dock và Source\README.txt.
 Không kèm Hạo Thiên. Tệp HTML chứa giấy phép bộ chữ số Open Sans Light.

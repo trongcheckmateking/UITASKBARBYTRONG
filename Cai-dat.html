@@ -1,0 +1,1743 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lưu Ly 3.4.1 · Cài đặt</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f6f8ff;--soft:#c3cde1;--faint:#a3b2ce;--accent:#adcaff;--line:#eef5ff21;--panel:linear-gradient(145deg,#19253beb,#101420e8);--card:#eef4ff0d;--base:#0c111f99;--chosen:#d9e5ff29;--glow:#a9ccff21}
+body{margin:0;min-height:100dvh;padding:24px;display:grid;place-items:center;color:var(--ink);background:#101a30;font:14px/1.4 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+body:before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(#1020482b,#02071455),url(Art/Alpenglow.png) center/cover}
+.light{color-scheme:light;--ink:#111c34;--soft:#404d69;--faint:#55647d;--accent:#1b51a5;--line:#1f31502a;--panel:linear-gradient(155deg,#f4f9ffed,#e0e7f6e8);--card:#ffffff82;--base:#22385814;--chosen:#fff;--glow:#356be019}
+body.solid{--panel:#171e31}body.solid.light{--panel:#eef3fc}
+.wrapper{width:min(900px,100%);min-width:0}
+main{display:grid;grid-template-columns:220px minmax(0,1fr);background:var(--panel);border-radius:26px;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff28,0 0 0 1px #bbcffe44,0 32px 90px #01041077;backdrop-filter:blur(36px) saturate(1.3);height:clamp(458px,calc(100dvh - 108px),660px)}
+aside{min-height:0;padding:14px 12px 18px;overflow:auto;border-right:1px solid var(--line);background:var(--card)}
+.brand,button,header,.search,.row,.pick,footer,.mark{display:flex;align-items:center}
+.brand{font-size:18px;letter-spacing:-.5px;font-weight:650;padding:5px 12px 7px;gap:11px}
+.mark{width:21px;height:21px;display:grid;grid-template-columns:1fr 1fr;gap:2px;transform:rotate(-3deg)}
+.mark i{height:9.5px;border-radius:3px;background:var(--accent)}.mark i:nth-child(2),.mark i:nth-child(3){background:var(--soft)}
+.brand small{font-size:11px;font-weight:500;letter-spacing:.1px;color:var(--faint);margin-left:auto}
+button,input{font:inherit;background:none;border:0;color:inherit;cursor:pointer}
+input{cursor:text;min-width:0}button{justify-content:center;border-radius:10px;transition:background .14s,transform .14s}
+button:hover,.toggle:hover{background:var(--chosen)}button:active{transform:scale(.982)}
+button:focus-visible,.search:focus-within,.row:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+nav button{width:100%;height:35px;padding:0 10px;gap:11px;justify-content:flex-start;font-size:13px;white-space:nowrap;text-align:left;margin-top:2px}
+nav button svg{color:var(--soft)}nav button.sel{background:var(--glow);box-shadow:0 0 0 1px var(--accent) inset;color:var(--accent);font-weight:600}nav button.sel svg{color:inherit}
+svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav h3{color:var(--faint);font-size:10px;letter-spacing:1.25px;font-weight:650;margin:12px 10px 6px}
+section{min-width:0;min-height:0;display:flex;flex-direction:column}
+header{padding:21px 24px 12px;justify-content:space-between;gap:6px}
+h1{font-size:21px;letter-spacing:-.55px;margin:0;font-weight:650}
+.search{min-width:0;width:47%;height:38px;gap:9px;flex-shrink:1;background:var(--base);border:1px solid var(--line);border-radius:13px;padding:0 10px 0 12px;color:var(--soft);font-size:13px}
+.search input{flex:1;outline:0;color:var(--ink);width:0}.search input::placeholder{color:var(--faint)}
+kbd{font:500 11.5px 'Segoe UI',system-ui,sans-serif;color:var(--soft);background:var(--chosen);border-radius:6px;padding:3px 7px;white-space:nowrap}
+#clear{padding:4px}#clear svg{width:15px;height:15px}
+#scroll{flex:1;padding:0 22px 16px;overflow:auto;scrollbar-gutter:stable}
+*{scrollbar-color:#9eb5dc77 transparent;scrollbar-width:thin}
+h2{font-size:13px;color:var(--soft);margin:17px 4px 7px;font-weight:600}h2:first-child{margin-top:4px}
+.row{justify-content:space-between;gap:12px;width:100%;min-height:45px;padding:8px 15px;text-align:left;border-radius:13px;background:var(--card);margin:0 0 6px;box-shadow:inset 0 0 0 1px #e6f1ff07;font-size:13.5px;font-weight:500}
+.row small{display:block;color:var(--soft);font-size:12px;font-weight:400;line-height:18px;margin-top:2px}
+.toggle{cursor:pointer}.toggle i{width:39px;height:22px;border-radius:20px;background:#77839b6b;position:relative;box-shadow:inset 0 0 0 1px var(--line);flex:none;transition:background .18s}
+.toggle i:after{position:absolute;content:'';border-radius:50%;background:var(--ink);width:16px;height:16px;top:3px;left:3px;transition:transform .24s cubic-bezier(.2,1.3,.3,1)}
+.toggle[aria-checked=true] i{background:var(--accent)}.toggle[aria-checked=true] i:after{transform:translateX(17px);background:#15203a}.light .toggle[aria-checked=true] i:after{background:white}
+.pick{background:var(--base);padding:3px;border-radius:11px;flex:none;gap:3px}.pick button{font-size:12.5px;border-radius:8px;min-height:28px;padding:3px 13px;color:var(--soft);white-space:nowrap;flex:1}
+.pick button[aria-pressed=true]{color:var(--ink);background:var(--chosen);font-weight:600;box-shadow:0 1px 4px #0c0f1b15}
+p{font-size:12.5px;color:var(--soft);line-height:1.6;margin:10px 5px}
+.row input{accent-color:var(--accent);cursor:pointer;max-width:180px}.row span{overflow-wrap:anywhere}
+.demo{display:inline-flex;align-items:center;gap:6px;color:var(--faint);font-size:12px}
+footer{margin:12px auto 0;max-width:max-content;gap:15px;padding:6px 8px 6px 16px;border-radius:16px;font-size:12px;color:#d3dff8;background:#090f20ca;backdrop-filter:blur(12px)}footer button{color:#c9dfff;padding:6px 10px;background:#ffffff10;gap:6px;font-weight:600}footer svg{width:14px;height:14px}
+[hidden]{display:none!important}.still *{transition:none!important;animation:none!important}
+@media(min-width:751px) and (max-height:744px){nav button{height:calc((100dvh - 258px)/14);min-height:26px;font-size:12px}nav h3{margin-top:8px}}
+@media(max-width:850px){main{grid-template-columns:195px minmax(0,1fr)}.pick button{padding:3px 8px}.row:has(.pick){align-items:stretch;flex-direction:column;gap:7px}nav button{font-size:12px}header{padding-inline:16px}#scroll{padding-inline:14px}kbd{display:none}}
+@media(max-width:690px){body{padding:10px}main{grid-template-columns:1fr;grid-template-rows:max-content minmax(0,1fr);height:calc(100dvh - 90px);border-radius:21px}aside{padding:7px 8px 3px;border:0;border-bottom:1px solid var(--line)}.brand{font-size:16px}nav{display:flex;overflow:auto;gap:5px;padding-bottom:6px}nav button{width:auto;gap:6px;flex:none}nav h3{display:none}header{padding:12px;flex-wrap:wrap}h1{font-size:17px}.search{width:100%;margin-top:4px}.pick{overflow:auto}#scroll{padding-inline:10px}.row{padding:10px;font-size:13px}.pick button{padding:4px 7px;font-size:12px}footer{gap:6px;font-size:11px}footer button{white-space:nowrap}.row input{max-width:110px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="wrapper">
+<main>
+<aside><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>Lưu Ly<small>3.4.1</small></div><nav aria-label="Danh mục"></nav></aside>
+<section><header><h1>Cài đặt nhanh</h1><div class="search"><input aria-label="Tìm cài đặt" placeholder="Tìm cài đặt" spellcheck="false" maxlength="80"><kbd>Ctrl + F</kbd><button id="clear" aria-label="Xóa tìm kiếm" hidden></button></div></header>
+<div id="scroll"><div id="content"></div></div></section>
+</main><footer><span>Mô phỏng · Chỉ thay đổi trong bản xem thử</span><button id="reset">Đặt lại</button></footer></div>
+<script>
+const pages=[
+ [
+  "Cài đặt nhanh",
+  "General",
+  [
+   [
+    "section",
+    "Hiển thị và vị trí"
+   ],
+   [
+    "pick",
+    "Tự ẩn dock",
+    "Rê tới cạnh để hiện lại",
+    [
+     [
+      "Tắt",
+      true
+     ],
+     [
+      "Khi bị che",
+      false
+     ],
+     [
+      "Luôn ẩn",
+      false
+     ]
+    ],
+    "Tự ẩn dock"
+   ],
+   [
+    "toggle",
+    "Ẩn khi toàn màn hình",
+    "Dành trọn màn hình cho ứng dụng",
+    true,
+    "Ẩn khi toàn màn hình"
+   ],
+   [
+    "toggle",
+    "Ưu tiên game toàn màn hình",
+    "Tạm ẩn dock khi chơi",
+    true,
+    "Ưu tiên game toàn màn hình"
+   ],
+   [
+    "pick",
+    "Vị trí dock",
+    "",
+    [
+     [
+      "Dưới cùng",
+      true
+     ],
+     [
+      "Trên cùng",
+      false
+     ],
+     [
+      "Trái",
+      false
+     ],
+     [
+      "Phải",
+      false
+     ]
+    ],
+    "Vị trí dock"
+   ],
+   [
+    "section",
+    "Thường dùng"
+   ],
+   [
+    "toggle",
+    "Xem trước cửa sổ",
+    "Rê chuột lên biểu tượng ứng dụng",
+    true,
+    "Xem trước cửa sổ"
+   ],
+   [
+    "toggle",
+    "Bật hiệu ứng",
+    "Điều khiển mọi chuyển động của dock",
+    true,
+    "Bật hiệu ứng"
+   ],
+   [
+    "toggle",
+    "Khởi động cùng Windows",
+    "Chạy nền khi đăng nhập",
+    false,
+    "Khởi động cùng Windows"
+   ],
+   [
+    "section",
+    "Thanh tác vụ Windows"
+   ],
+   [
+    "toggle",
+    "Thay thế thanh tác vụ",
+    "Ẩn thanh Windows sau khi áp dụng dock",
+    true,
+    "Thay thế thanh tác vụ"
+   ]
+  ]
+ ],
+ [
+  "Thanh tác vụ",
+  "Bar",
+  [
+   [
+    "section",
+    "Bố cục và biểu tượng"
+   ],
+   [
+    "pick",
+    "Vị trí dock",
+    "",
+    [
+     [
+      "Dưới cùng",
+      true
+     ],
+     [
+      "Trên cùng",
+      false
+     ],
+     [
+      "Trái",
+      false
+     ],
+     [
+      "Phải",
+      false
+     ]
+    ],
+    "Vị trí dock"
+   ],
+   [
+    "pick",
+    "Căn dock",
+    "",
+    [
+     [
+      "Trái",
+      false
+     ],
+     [
+      "Giữa",
+      true
+     ],
+     [
+      "Phải",
+      false
+     ]
+    ],
+    "Căn dock"
+   ],
+   [
+    "toggle",
+    "Kéo dock sang cạnh khác",
+    "Giữ và kéo vạch nhỏ trên dock",
+    true,
+    "Kéo dock sang cạnh khác"
+   ],
+   [
+    "row",
+    "Kích thước biểu tượng ứng dụng",
+    "",
+    250.0,
+    "Kích thước biểu tượng ứng dụng"
+   ],
+   [
+    "toggle",
+    "Hiển thị tên khi trỏ",
+    "",
+    true,
+    "Hiển thị tên khi trỏ"
+   ],
+   [
+    "toggle",
+    "Đếm cửa sổ",
+    "",
+    true,
+    "Đếm cửa sổ"
+   ],
+   [
+    "section",
+    "Nút và nhóm"
+   ],
+   [
+    "toggle",
+    "Nút Start",
+    "",
+    true,
+    "Nút Start"
+   ],
+   [
+    "toggle",
+    "Start của Windows",
+    "Ctrl + Esc",
+    false,
+    "Start của Windows"
+   ],
+   [
+    "toggle",
+    "Nhóm phím tắt",
+    "Tìm kiếm, Tổng quan, Widgets và Tải xuống",
+    true,
+    "Nhóm phím tắt"
+   ],
+   [
+    "toggle",
+    "Tìm kiếm",
+    "",
+    true,
+    "Tìm kiếm"
+   ],
+   [
+    "toggle",
+    "Xem tác vụ",
+    "",
+    true,
+    "Xem tác vụ"
+   ],
+   [
+    "toggle",
+    "Widgets",
+    "",
+    true,
+    "Widgets"
+   ],
+   [
+    "toggle",
+    "Tải xuống",
+    "",
+    true,
+    "Tải xuống"
+   ],
+   [
+    "toggle",
+    "Tệp tải xuống gần đây",
+    "Tắt để mở thẳng thư mục",
+    true,
+    "Tệp tải xuống gần đây"
+   ],
+   [
+    "toggle",
+    "Nút Hiệu năng",
+    "CPU, RAM và mạng trên dock đủ chỗ",
+    true,
+    "Nút Hiệu năng"
+   ],
+   [
+    "toggle",
+    "Lời chào và tiện ích",
+    "",
+    true,
+    "Lời chào và tiện ích"
+   ],
+   [
+    "toggle",
+    "Hiện màn hình nền",
+    "",
+    false,
+    "Hiện màn hình nền"
+   ],
+   [
+    "section",
+    "Màn hình và không gian"
+   ],
+   [
+    "toggle",
+    "Trên mọi màn hình",
+    "",
+    true,
+    "Trên mọi màn hình"
+   ],
+   [
+    "pick",
+    "Ứng dụng đang mở",
+    "Trên thanh của mỗi màn hình",
+    [
+     [
+      "Tất cả",
+      true
+     ],
+     [
+      "Chính: tất cả",
+      false
+     ],
+     [
+      "Chỉ của nó",
+      false
+     ]
+    ],
+    "Ứng dụng đang mở"
+   ],
+   [
+    "toggle",
+    "Bảng nổi",
+    "Mở bảng mà không di chuyển các biểu tượng trên thanh",
+    false,
+    "Bảng nổi"
+   ],
+   [
+    "toggle",
+    "Chừa chỗ cho thanh ứng dụng",
+    "Cửa sổ phóng to sẽ chừa chỗ cho thanh ứng dụng",
+    true,
+    "Chừa chỗ cho thanh ứng dụng"
+   ]
+  ]
+ ],
+ [
+  "Hiệu ứng",
+  "Motion",
+  [
+   [
+    "section",
+    "Hoạt ảnh của Lưu Ly"
+   ],
+   [
+    "toggle",
+    "Bật hiệu ứng",
+    "Điều khiển mọi chuyển động của dock",
+    true,
+    "Bật hiệu ứng"
+   ],
+   [
+    "pick",
+    "Kiểu chuyển động",
+    "",
+    [
+     [
+      "Nảy nhẹ",
+      true
+     ],
+     [
+      "Êm dịu",
+      false
+     ]
+    ],
+    "Kiểu chuyển động"
+   ],
+   [
+    "pick",
+    "Tốc độ",
+    "",
+    [
+     [
+      "Thư giãn",
+      false
+     ],
+     [
+      "Bình thường",
+      true
+     ],
+     [
+      "Nhanh",
+      false
+     ]
+    ],
+    "Tốc độ"
+   ],
+   [
+    "toggle",
+    "Bung và thu bảng",
+    "Start, nhóm, Tải xuống và bản xem trước",
+    true,
+    "Bung và thu bảng"
+   ],
+   [
+    "section",
+    "Chuyển cửa sổ và tab"
+   ],
+   [
+    "toggle",
+    "Thu và bung cửa sổ",
+    "Win + Tab",
+    true,
+    "Thu và bung cửa sổ"
+   ],
+   [
+    "toggle",
+    "Phóng biểu tượng đang chọn",
+    "Alt + Tab  ·  Win + Tab",
+    true,
+    "Phóng biểu tượng đang chọn"
+   ],
+   [
+    "toggle",
+    "Vuốt theo ngón tay",
+    "Vuốt ngắn để hủy trong Tổng quan",
+    true,
+    "Vuốt theo ngón tay"
+   ],
+   [
+    "toggle",
+    "Trượt giữa các tab",
+    "Ctrl + Tab trong Lưu Ly",
+    true,
+    "Trượt giữa các tab"
+   ],
+   [
+    "toggle",
+    "Chiều sâu khi đổi màn hình ảo",
+    "Win + Ctrl + ← / →",
+    true,
+    "Chiều sâu khi đổi màn hình ảo"
+   ],
+   [
+    "section",
+    "Cửa sổ ứng dụng"
+   ],
+   [
+    "toggle",
+    "Mở cửa sổ",
+    "",
+    true,
+    "Mở cửa sổ"
+   ],
+   [
+    "toggle",
+    "Thu nhỏ và khôi phục",
+    "",
+    true,
+    "Thu nhỏ và khôi phục"
+   ],
+   [
+    "toggle",
+    "Đóng cửa sổ",
+    "",
+    true,
+    "Đóng cửa sổ"
+   ],
+   [
+    "toggle",
+    "Xem trước khi chuyển động",
+    "Dùng hình thu nhỏ từ Windows khi có thể",
+    true,
+    "Xem trước khi chuyển động"
+   ],
+   [
+    "section",
+    "Biểu tượng và dock"
+   ],
+   [
+    "toggle",
+    "Phóng to biểu tượng",
+    "",
+    true,
+    "Phóng to biểu tượng"
+   ],
+   [
+    "toggle",
+    "Tăng mức phóng đại",
+    "",
+    true,
+    "Tăng mức phóng đại"
+   ],
+   [
+    "toggle",
+    "Biểu tượng nảy",
+    "",
+    true,
+    "Biểu tượng nảy"
+   ],
+   [
+    "toggle",
+    "Nâng khi rê",
+    "",
+    true,
+    "Nâng khi rê"
+   ],
+   [
+    "toggle",
+    "Nhún khi nhấn",
+    "",
+    true,
+    "Nhún khi nhấn"
+   ],
+   [
+    "toggle",
+    "Ánh sáng khi nhấn",
+    "",
+    true,
+    "Ánh sáng khi nhấn"
+   ],
+   [
+    "toggle",
+    "Sóng khi hiện dock",
+    "",
+    true,
+    "Sóng khi hiện dock"
+   ]
+  ]
+ ],
+ [
+  "Chuột và touchpad",
+  "Pointer",
+  [
+   [
+    "section",
+    "Vuốt và cuộn"
+   ],
+   [
+    "toggle",
+    "Vuốt ngang và nút Back",
+    "Start · Search · Win + Tab",
+    true,
+    "Vuốt ngang và nút Back"
+   ],
+   [
+    "toggle",
+    "Chế độ touchpad",
+    "Giảm đổi nhầm cửa sổ khi vuốt",
+    false,
+    "Chế độ touchpad"
+   ],
+   [
+    "toggle",
+    "Cuộn trên loa",
+    "",
+    true,
+    "Cuộn trên loa"
+   ],
+   [
+    "toggle",
+    "Cần Ctrl để chỉnh âm",
+    "Ctrl + scroll",
+    false,
+    "Cần Ctrl để chỉnh âm"
+   ],
+   [
+    "toggle",
+    "Cuộn dọc đổi cửa sổ",
+    "",
+    false,
+    "Cuộn dọc đổi cửa sổ"
+   ],
+   [
+    "toggle",
+    "Vuốt ngang đổi cửa sổ",
+    "",
+    true,
+    "Vuốt ngang đổi cửa sổ"
+   ],
+   [
+    "section",
+    "Xem trước và kéo thả"
+   ],
+   [
+    "toggle",
+    "Xem trước cửa sổ",
+    "Rê chuột lên biểu tượng ứng dụng",
+    true,
+    "Xem trước cửa sổ"
+   ],
+   [
+    "toggle",
+    "Bản xem trước lớn",
+    "",
+    true,
+    "Bản xem trước lớn"
+   ],
+   [
+    "toggle",
+    "Kéo để sắp xếp",
+    "",
+    true,
+    "Kéo để sắp xếp"
+   ],
+   [
+    "toggle",
+    "Giữ tệp để mở cửa sổ",
+    "",
+    true,
+    "Giữ tệp để mở cửa sổ"
+   ],
+   [
+    "toggle",
+    "Chờ lâu hơn khi rê",
+    "",
+    false,
+    "Chờ lâu hơn khi rê"
+   ],
+   [
+    "section",
+    "Nhấp chuột"
+   ],
+   [
+    "toggle",
+    "Dùng chuột giữa",
+    "",
+    true,
+    "Dùng chuột giữa"
+   ],
+   [
+    "toggle",
+    "Nhấp chuột giữa để đóng ứng dụng",
+    "Đóng tất cả các cửa sổ của nó thay vì mở một cửa sổ mới",
+    false,
+    "Nhấp chuột giữa để đóng ứng dụng"
+   ],
+   [
+    "toggle",
+    "Chọn nhóm cửa sổ",
+    "Ctrl + click",
+    true,
+    "Chọn nhóm cửa sổ"
+   ]
+  ]
+ ],
+ [
+  "Phím tắt",
+  "Keys",
+  [
+   [
+    "section",
+    "Thay cho Windows"
+   ],
+   [
+    "toggle",
+    "Phím Windows",
+    "Start, Win+S, Win+W, Win+Tab, Win+1–9, Win+A, Win+N, Win+B",
+    true,
+    "Phím Windows"
+   ],
+   [
+    "toggle",
+    "Alt+Tab",
+    "Chuyển cửa sổ trực tiếp; gõ để lọc, Del để đóng",
+    true,
+    "Alt+Tab"
+   ],
+   [
+    "toggle",
+    "Phím âm lượng",
+    "Hiện âm lượng ở nút trung tâm thay cho chỉ báo của Windows",
+    true,
+    "Phím âm lượng"
+   ],
+   [
+    "toggle",
+    "Win+V",
+    "Những gì bạn đã sao chép, kèm hình ảnh và tìm kiếm",
+    true,
+    "Win+V"
+   ],
+   [
+    "section",
+    "Tất cả các phím tắt"
+   ],
+   [
+    "key",
+    "Start và tìm kiếm",
+    "",
+    "Win",
+    "Start và tìm kiếm"
+   ],
+   [
+    "key",
+    "Mở hoặc chuyển sang một ứng dụng trên thanh",
+    "",
+    "Win + 1…9",
+    "Mở hoặc chuyển sang một ứng dụng trên thanh"
+   ],
+   [
+    "key",
+    "Cửa sổ mới của ứng dụng đó",
+    "",
+    "Win + Shift + 1…9",
+    "Cửa sổ mới của ứng dụng đó"
+   ],
+   [
+    "key",
+    "Cài đặt nhanh",
+    "",
+    "Win + A",
+    "Cài đặt nhanh"
+   ],
+   [
+    "key",
+    "Thông báo",
+    "",
+    "Win + N",
+    "Keys10"
+   ],
+   [
+    "key",
+    "Ứng dụng chạy nền",
+    "",
+    "Win + B",
+    "Ứng dụng chạy nền"
+   ],
+   [
+    "key",
+    "Nội dung bạn đã sao chép",
+    "",
+    "Win + V",
+    "Nội dung bạn đã sao chép"
+   ],
+   [
+    "key",
+    "Âm thanh",
+    "",
+    "Win + Ctrl + V",
+    "Âm thanh"
+   ],
+   [
+    "key",
+    "Chuyển đổi cửa sổ",
+    "",
+    "Alt + Tab",
+    "Chuyển đổi cửa sổ"
+   ],
+   [
+    "key",
+    "Mở kết quả với quyền quản trị viên",
+    "",
+    "Ctrl + ↵",
+    "Mở kết quả với quyền quản trị viên"
+   ],
+   [
+    "key",
+    "Đóng",
+    "",
+    "Esc",
+    "Đóng"
+   ],
+   [
+    "note",
+    "Khi cửa sổ chạy với quyền quản trị viên ở phía trước, Windows giữ các phím này cho riêng mình."
+   ]
+  ]
+ ],
+ [
+  "Giao diện",
+  "Look",
+  [
+   [
+    "section",
+    "Kính"
+   ],
+   [
+    "pick",
+    "Chủ đề",
+    "",
+    [
+     [
+      "Tối",
+      false
+     ],
+     [
+      "Sáng",
+      false
+     ],
+     [
+      "Như Windows",
+      true
+     ]
+    ],
+    "Chủ đề"
+   ],
+   [
+    "pick",
+    "Nền",
+    "Hình nền nhẹ máy hơn",
+    [
+     [
+      "Làm mờ trực tiếp",
+      true
+     ],
+     [
+      "Hình nền",
+      false
+     ],
+     [
+      "Màu đặc",
+      false
+     ]
+    ],
+    "Nền"
+   ],
+   [
+    "row",
+    "Sắc độ",
+    "Độ đậm của màu kính",
+    230.0,
+    "Sắc độ"
+   ],
+   [
+    "row",
+    "Màu nhấn",
+    "Tự động theo hình nền",
+    321.0,
+    "Màu nhấn"
+   ],
+   [
+    "field",
+    "Kiểu chữ",
+    "Nhập tên phông chữ đã cài. Để trống để dùng phông hệ thống.",
+    "Segoe UI",
+    "Kiểu chữ"
+   ],
+   [
+    "section",
+    "Nội dung"
+   ],
+   [
+    "toggle",
+    "Cuộn tiêu đề dài",
+    "",
+    true,
+    "Cuộn tiêu đề dài"
+   ],
+   [
+    "toggle",
+    "Màu sắc từ bìa album",
+    "",
+    true,
+    "Màu sắc từ bìa album"
+   ],
+   [
+    "section",
+    "Cài đặt cơ bản"
+   ],
+   [
+    "button",
+    "Ngôn ngữ",
+    "",
+    "Tự động",
+    "Ngôn ngữ"
+   ],
+   [
+    "field",
+    "Cách gọi bạn",
+    "",
+    "",
+    "Cách gọi bạn"
+   ],
+   [
+    "pick",
+    "Kích thước",
+    "",
+    [
+     [
+      "Nhỏ",
+      false
+     ],
+     [
+      "Bình thường",
+      true
+     ],
+     [
+      "Lớn",
+      false
+     ],
+     [
+      "Rất lớn",
+      false
+     ]
+    ],
+    "Kích thước"
+   ],
+   [
+    "pick",
+    "Đồng hồ",
+    "",
+    [
+     [
+      "Tự động",
+      true
+     ],
+     [
+      "24 giờ",
+      false
+     ],
+     [
+      "12 giờ",
+      false
+     ]
+    ],
+    "Đồng hồ"
+   ],
+   [
+    "toggle",
+    "Tuần bắt đầu vào thứ Hai",
+    "",
+    true,
+    "Tuần bắt đầu vào thứ Hai"
+   ]
+  ]
+ ],
+ [
+  "Start và tìm kiếm",
+  "Search",
+  [
+   [
+    "section",
+    "Tìm kiếm"
+   ],
+   [
+    "pick",
+    "Tìm trên web bằng",
+    "",
+    [
+     [
+      "Google",
+      true
+     ],
+     [
+      "DuckDuckGo",
+      false
+     ],
+     [
+      "Bing",
+      false
+     ],
+     [
+      "Brave",
+      false
+     ]
+    ],
+    "Tìm trên web bằng"
+   ],
+   [
+    "toggle",
+    "Tìm tập tin",
+    "Dùng chỉ mục có sẵn của Windows",
+    true,
+    "Tìm tập tin"
+   ],
+   [
+    "section",
+    "Start"
+   ],
+   [
+    "toggle",
+    "Ứng dụng vừa dùng",
+    "Chỉ nhớ trong phiên này",
+    true,
+    "Ứng dụng vừa dùng"
+   ],
+   [
+    "toggle",
+    "Nhóm ứng dụng theo chủ đề",
+    "AI · Microsoft · …",
+    true,
+    "Nhóm ứng dụng theo chủ đề"
+   ],
+   [
+    "toggle",
+    "Hiển thị các tập tin gần đây",
+    "",
+    true,
+    "Hiển thị các tập tin gần đây"
+   ],
+   [
+    "toggle",
+    "Hiển thị tất cả ứng dụng",
+    "Nếu tắt, chỉ hiện ứng dụng đã ghim; tìm kiếm vẫn tìm thấy mọi thứ",
+    true,
+    "Hiển thị tất cả ứng dụng"
+   ],
+   [
+    "section",
+    "Mẹo hữu ích"
+   ],
+   [
+    "note",
+    "Nhập phép tính để tính toán, “timer 10” để hẹn giờ, hoặc “yt”, “gh”, “wiki”, “maps” kèm vài từ để tìm ở đó."
+   ]
+  ]
+ ],
+ [
+  "Khay hệ thống",
+  "Tray",
+  [
+   [
+    "section",
+    "Biểu tượng và đồng hồ"
+   ],
+   [
+    "toggle",
+    "Phím tắt khay",
+    "⌃   ·   ⌨   ·   Win + N",
+    true,
+    "Phím tắt khay"
+   ],
+   [
+    "toggle",
+    "Mũi tên khay",
+    "",
+    true,
+    "Mũi tên khay"
+   ],
+   [
+    "toggle",
+    "Bàn phím",
+    "",
+    true,
+    "Bàn phím"
+   ],
+   [
+    "toggle",
+    "Thông báo",
+    "",
+    true,
+    "Tray4"
+   ],
+   [
+    "toggle",
+    "Mạng",
+    "",
+    true,
+    "Tray5"
+   ],
+   [
+    "toggle",
+    "Âm lượng",
+    "",
+    true,
+    "Âm lượng"
+   ],
+   [
+    "toggle",
+    "Pin",
+    "",
+    true,
+    "Pin"
+   ],
+   [
+    "toggle",
+    "Biểu tượng khay ghim",
+    "",
+    true,
+    "Biểu tượng khay ghim"
+   ],
+   [
+    "toggle",
+    "Ngày",
+    "",
+    true,
+    "Ngày"
+   ],
+   [
+    "toggle",
+    "Giờ",
+    "",
+    true,
+    "Giờ"
+   ],
+   [
+    "section",
+    "Tiện ích trên dock"
+   ],
+   [
+    "note",
+    "Kéo các tiện ích dọc thanh ứng dụng để sắp xếp."
+   ],
+   [
+    "button",
+    "Biểu tượng khay",
+    "",
+    "Chọn",
+    "Biểu tượng khay"
+   ],
+   [
+    "toggle",
+    "Bộ nhớ",
+    "",
+    true,
+    "Bộ nhớ"
+   ],
+   [
+    "toggle",
+    "Bộ xử lý",
+    "",
+    true,
+    "Bộ xử lý"
+   ],
+   [
+    "toggle",
+    "Ổ đĩa",
+    "",
+    true,
+    "Ổ đĩa"
+   ],
+   [
+    "toggle",
+    "Mạng",
+    "",
+    false,
+    "Tray17"
+   ],
+   [
+    "toggle",
+    "Hạn mức AI",
+    "",
+    true,
+    "Tray18"
+   ],
+   [
+    "toggle",
+    "GitHub",
+    "",
+    false,
+    "GitHub"
+   ],
+   [
+    "toggle",
+    "Thời gian sử dụng màn hình",
+    "",
+    false,
+    "Thời gian sử dụng màn hình"
+   ],
+   [
+    "toggle",
+    "Hình nền",
+    "",
+    false,
+    "Hình nền"
+   ],
+   [
+    "pick",
+    "Trên tiện ích ổ đĩa",
+    "",
+    [
+     [
+      "Không gian trống",
+      true
+     ],
+     [
+      "Hoạt động",
+      false
+     ]
+    ],
+    "Trên tiện ích ổ đĩa"
+   ]
+  ]
+ ],
+ [
+  "Bảng chính",
+  "Home",
+  [
+   [
+    "section",
+    "Mục mở từ nút trung tâm"
+   ],
+   [
+    "toggle",
+    "Âm nhạc",
+    "",
+    true,
+    "Âm nhạc"
+   ],
+   [
+    "toggle",
+    "Hẹn giờ và tập trung",
+    "",
+    true,
+    "Hẹn giờ và tập trung"
+   ],
+   [
+    "toggle",
+    "Mục đã lưu",
+    "Ghi nhớ những gì bạn đã sao chép",
+    true,
+    "Mục đã lưu"
+   ],
+   [
+    "toggle",
+    "Việc cần làm",
+    "",
+    true,
+    "Việc cần làm"
+   ],
+   [
+    "toggle",
+    "Thông báo",
+    "",
+    true,
+    "Home5"
+   ],
+   [
+    "toggle",
+    "Lịch",
+    "",
+    true,
+    "Home6"
+   ],
+   [
+    "section",
+    "Tập trung"
+   ],
+   [
+    "pick",
+    "Thời lượng",
+    "",
+    [
+     [
+      "15",
+      false
+     ],
+     [
+      "25",
+      true
+     ],
+     [
+      "45",
+      false
+     ],
+     [
+      "60",
+      false
+     ],
+     [
+      "90",
+      false
+     ]
+    ],
+    "Thời lượng"
+   ]
+  ]
+ ],
+ [
+  "Thông báo",
+  "Alerts",
+  [
+   [
+    "section",
+    "Thông báo"
+   ],
+   [
+    "toggle",
+    "Không làm phiền",
+    "Thông báo mới sẽ lặng lẽ chờ trong bảng chính",
+    false,
+    "Không làm phiền"
+   ],
+   [
+    "toggle",
+    "Hiện ở nút trung tâm",
+    "",
+    true,
+    "Hiện ở nút trung tâm"
+   ],
+   [
+    "pick",
+    "Trong bao lâu",
+    "",
+    [
+     [
+      "4 giây",
+      false
+     ],
+     [
+      "6 giây",
+      true
+     ],
+     [
+      "10 giây",
+      false
+     ],
+     [
+      "20 giây",
+      false
+     ]
+    ],
+    "Trong bao lâu"
+   ],
+   [
+    "toggle",
+    "Đề xuất mã đăng nhập",
+    "Nhấp một lần để sao chép mã từ tin nhắn vào bảng tạm",
+    true,
+    "Đề xuất mã đăng nhập"
+   ],
+   [
+    "toggle",
+    "Ảnh chụp màn hình",
+    "Các mục hiện tạm thời ở nút trung tâm để bạn kéo đến nơi cần dùng",
+    true,
+    "Ảnh chụp màn hình"
+   ],
+   [
+    "section",
+    "T3 Code"
+   ],
+   [
+    "pick",
+    "Tác nhân AI",
+    "Máy này chưa có T3 Code",
+    [
+     [
+      "Tắt",
+      true
+     ],
+     [
+      "Khi cần thiết",
+      false
+     ],
+     [
+      "Cả khi làm xong",
+      false
+     ]
+    ],
+    "Tác nhân AI"
+   ],
+   [
+    "section",
+    "Từ các chương trình khác"
+   ],
+   [
+    "button",
+    "Windows cũng hiện thông báo của riêng nó",
+    "Bạn có thể tắt chúng tại đó",
+    "Mở cài đặt",
+    "Windows cũng hiện thông báo của riêng nó"
+   ]
+  ]
+ ],
+ [
+  "Thời tiết và tài khoản",
+  "Feeds",
+  [
+   [
+    "section",
+    "Thời tiết"
+   ],
+   [
+    "field",
+    "Thành phố",
+    "Thời tiết lấy từ Open-Meteo sau khi bạn chọn thành phố",
+    "Tìm thành phố",
+    "Thành phố"
+   ],
+   [
+    "pick",
+    "Đơn vị",
+    "",
+    [
+     [
+      "°C",
+      true
+     ],
+     [
+      "°F",
+      false
+     ]
+    ],
+    "Đơn vị"
+   ],
+   [
+    "section",
+    "Lịch"
+   ],
+   [
+    "field",
+    "Thêm lịch",
+    "Địa chỉ .ics riêng tư từ Google, Outlook hoặc Apple",
+    "https://…",
+    "Thêm lịch"
+   ],
+   [
+    "section",
+    "Tài khoản"
+   ],
+   [
+    "field",
+    "GitHub",
+    "Hiển thị đóng góp công khai của người dùng này",
+    "Tên người dùng",
+    "GitHub"
+   ]
+  ]
+ ],
+ [
+  "Hạn mức AI",
+  "Ai",
+  [
+   [
+    "section",
+    "Nguồn dữ liệu"
+   ],
+   [
+    "row",
+    "T3 Code",
+    "Không có trên PC này. Nó biết giới hạn của mọi tài khoản bạn dùng trong đó",
+    0.0,
+    "T3 Code"
+   ],
+   [
+    "pick",
+    "Claude",
+    "Đọc giới hạn từ Claude Code, không bao giờ đọc tài khoản của bạn",
+    [
+     [
+      "Tắt",
+      true
+     ],
+     [
+      "Claude Code",
+      false
+     ]
+    ],
+    "Claude"
+   ],
+   [
+    "toggle",
+    "Codex",
+    "Đọc dữ liệu nó lưu trên PC này",
+    true,
+    "Codex"
+   ],
+   [
+    "field",
+    "Nguồn khác",
+    "Tệp JSON hoặc địa chỉ https://",
+    "C:\\…\\limits.json",
+    "Nguồn khác"
+   ],
+   [
+    "button",
+    "Tệp mẫu",
+    "Chương trình hoặc tập lệnh nào cũng có thể tạo tệp này",
+    "Sao chép",
+    "Tệp mẫu"
+   ],
+   [
+    "section",
+    "Trên thanh"
+   ],
+   [
+    "pick",
+    "Mức chi tiết",
+    "Một cú nhấp chuột luôn hiển thị mọi thứ",
+    [
+     [
+      "Chỉ hiện vòng",
+      true
+     ],
+     [
+      "Số",
+      false
+     ],
+     [
+      "Kèm tên",
+      false
+     ]
+    ],
+    "Mức chi tiết"
+   ],
+   [
+    "pick",
+    "Số và vòng hiển thị",
+    "",
+    [
+     [
+      "Phần còn lại",
+      true
+     ],
+     [
+      "Phần đã dùng",
+      false
+     ]
+    ],
+    "Số và vòng hiển thị"
+   ],
+   [
+    "pick",
+    "Giới hạn nào",
+    "",
+    [
+     [
+      "Dùng nhiều nhất",
+      true
+     ],
+     [
+      "Phiên",
+      false
+     ],
+     [
+      "Tuần",
+      false
+     ]
+    ],
+    "Giới hạn nào"
+   ],
+   [
+    "toggle",
+    "Hiển thị tiện ích này",
+    "",
+    true,
+    "Hiển thị tiện ích này"
+   ],
+   [
+    "section",
+    "Thông báo"
+   ],
+   [
+    "toggle",
+    "Báo cho tôi về giới hạn",
+    "Khi sắp hết và khi được đặt lại",
+    true,
+    "Báo cho tôi về giới hạn"
+   ]
+  ]
+ ],
+ [
+  "Quyền riêng tư",
+  "Privacy",
+  [
+   [
+    "section",
+    "Những gì ở lại trên máy"
+   ],
+   [
+    "note",
+    "Không có tài khoản và không theo dõi. Ghi chú, bảng tạm và thời gian sử dụng nằm trong một thư mục trên PC này và không bao giờ được gửi đi đâu."
+   ],
+   [
+    "note",
+    "Mã đăng nhập chưa ghim sẽ bị xóa khi thoát hẳn Lưu Ly."
+   ],
+   [
+    "toggle",
+    "Ghi nhớ những gì tôi sao chép",
+    "Mật khẩu từ trình quản lý mật khẩu luôn bị bỏ qua",
+    true,
+    "Ghi nhớ những gì tôi sao chép"
+   ],
+   [
+    "section",
+    "Những gì cần kết nối mạng"
+   ],
+   [
+    "note",
+    "Thời tiết, lịch, GitHub và tìm kiếm trên web dùng kết nối mạng khi bạn sử dụng các tính năng này."
+   ],
+   [
+    "button",
+    "Dữ liệu của bạn",
+    "",
+    "Mở thư mục",
+    "Dữ liệu của bạn"
+   ]
+  ]
+ ],
+ [
+  "Giới thiệu",
+  "About",
+  [
+   [
+    "section",
+    "Lưu Ly"
+   ],
+   [
+    "note",
+    "Lưu Ly Dock 3.4.1 · Smooth 0.6.0"
+   ],
+   [
+    "note",
+    "Cập nhật bằng gói Lưu Ly."
+   ],
+   [
+    "note",
+    "Phần mềm tự do theo giấy phép GPL 3.0. Dự án độc lập, không liên quan đến Microsoft."
+   ],
+   [
+    "button",
+    "Thoát",
+    "Thanh tác vụ Windows trở lại ngay lập tức",
+    "Thoát",
+    "Thoát"
+   ]
+  ]
+ ]
+]
+const $=s=>document.querySelector(s)
+const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
+const icons=['M3 7h7m4 0h7M3 17h11m4 0h3M14 7a2 2 0 1 0-4 0 2 2 0 1 0 4 0M18 17a2 2 0 1 0-4 0 2 2 0 1 0 4 0','M4 4h16q1 0 1 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 1-2M4 15h16M8 17.5h8','M8 5l11 7-11 7zM3 7v10','M6 9a6 6 0 1 1 12 0v6a6 6 0 0 1-12 0zM12 3v6m-6 1h12','M2 5h20v14H2zM5 9h.5m4 0h.5m4 0h.5m4 0h.5M5 12h.5m4 0h.5m4 0h.5m4 0h.5M8 15h8','M4 4h16v7H4zM4 8H2v6h10v6M10 17h4v5h-4z','M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0','M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l4 2','M3 10l9-7 9 7v10H3zM9 20v-7h6v7','M4 17q2-3 2-8a6 6 0 0 1 12 0q0 5 2 8zM10 20q2 2 4 0','M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18','M13 2L4 14h7l-1 8 10-13h-8z','M12 3l8 3v5q0 6-8 10-8-4-8-10V6zM9 12l2 2 4-4','M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 11v5m0-9v.5']
+const input=$('input'),content=$('#content'),scrollBox=$('#scroll'),nav=$('nav')
+$('.search').insertAdjacentHTML('afterbegin',icon(icons[6]))
+$('#clear').innerHTML=icon('M6 6l12 12M18 6L6 18')
+$('#reset').insertAdjacentHTML('afterbegin',icon('M4 4v6h6M4 10a8 8 0 1 1 3 8'))
+const memory=new Map(),positions=pages.map(()=>0)
+let current=0,searching=false
+const txt=(e,tag,s)=>{const a=document.createElement(tag);a.textContent=s;e.append(a);return a}
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replace(/[^a-z0-9]+/g,' ').trim()
+const val=r=>memory.get(r[4])??(r[0]==='pick'?r[3].findIndex(x=>x[1]):r[3])
+const reduced=()=>document.body.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches
+function select(i){
+ if(!searching)positions[current]=scrollBox.scrollTop
+ const dir=i>current?1:-1;current=i;input.value='';searching=false;render();scrollBox.scrollTop=positions[i]
+ if(!reduced())content.animate([{transform:'translateX('+dir*24+'px)',opacity:.3},{transform:'translateX(0px)',opacity:1}],{easing:'cubic-bezier(.19,.88,.26,1)',duration:215})
+ if(innerWidth<691)nav.querySelector('.sel').scrollIntoView({block:'nearest',inline:'center'})
+}
+pages.forEach(([name,slug],i)=>{
+ if(!(i%5))txt(nav,'h3',['ĐIỀU KHIỂN','CÁ NHÂN HÓA','HỆ THỐNG'][i/5])
+ const btn=txt(nav,'button',name)
+ btn.insertAdjacentHTML('afterbegin',icon(icons[i]));btn.onclick=()=>select(i)
+})
+function sync(){
+ document.body.classList.toggle('still',memory.get('Bật hiệu ứng')===false)
+ document.body.classList.toggle('light',memory.get('Chủ đề')===1)
+ document.body.classList.toggle('solid',memory.get('Nền')===2)
+}
+function addRow(r){
+ const [kind,title,sub,info,id]=r
+ if(kind==='section'||kind==='note'){txt(content,kind==='section'?'h2':'p',title);return}
+ const el=txt(content,kind==='toggle'?'button':'div','')
+ el.className='row'
+ const label=txt(el,'span',title)
+ if(sub)txt(label,'small',sub)
+ if(kind==='toggle'){
+   el.classList.add('toggle');el.setAttribute('role','switch')
+   el.setAttribute('aria-checked',val(r));txt(el,'i','')
+   el.onclick=()=>{memory.set(id,!val(r));el.setAttribute('aria-checked',val(r));sync()}
+ }else if(kind==='pick'){
+   const list=txt(el,'div','');list.className='pick';list.setAttribute('role','group');list.setAttribute('aria-label',title)
+   info.forEach(([s],i)=>{
+    if(id==='Căn dock'&&memory.get('Vị trí dock')>=2)s=['Trên','Giữa','Dưới'][i]
+    const btn=txt(list,'button',s);btn.setAttribute('aria-pressed',val(r)===i)
+    btn.onclick=()=>{
+      memory.set(id,i);[...list.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));sync()
+      if(id==='Vị trí dock') {
+       const align=content.querySelector('[aria-label="Căn dock"]')
+       if(align)[...align.children].forEach((b,j)=>b.textContent=(i>=2?['Trên','Giữa','Dưới']:['Trái','Giữa','Phải'])[j])
+      }
+    }
+   })
+ }else if(kind==='row'&&(info===250||info===230)){
+   const f=txt(el,'input','');f.type='range';f.setAttribute('aria-label',title)
+   f.value=memory.get(id)??45;f.oninput=()=>memory.set(id,Number(f.value))
+ }else if(kind==='row'&&info===321){
+   const f=txt(el,'input','');f.type='color';f.setAttribute('aria-label',title)
+   f.value=memory.get(id)??'#adcaff';f.oninput=()=>{memory.set(id,f.value);document.body.style.setProperty('--accent',f.value)}
+ }else if(kind==='key'){txt(el,'kbd',info)}
+ else if(typeof info==='string'){let demo=txt(el,'span',info||'—');demo.className='demo';demo.title='Có trong ứng dụng Windows'}
+}
+function render(){
+ const raw=input.value.trim(),words=fold(raw).split(' ').filter(Boolean)
+ if(raw&&!searching)positions[current]=scrollBox.scrollTop
+ searching=!!raw
+ $('h1').textContent=searching?'Kết quả':pages[current][0]
+ $('#clear').hidden=!searching;$('kbd').hidden=searching
+ nav.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('sel',!searching&&i===current);b.setAttribute('aria-current',b.classList.contains('sel')?'page':'false')})
+ content.replaceChildren()
+ if(!searching)pages[current][2].forEach(addRow)
+ else{
+   const shown=new Set()
+   pages.forEach(([name,slug,group],i)=>{
+    let title='',has=false
+    if(slug==='About')return
+    group.forEach(r=>{
+     if(r[0]==='section'){title=r[1];return}
+     if(r[0]==='note'||shown.has(r[4]))return
+     const extra=({Motion:'animation hoạt ảnh chuyển động',Bar:'dock taskbar',Pointer:'mouse trackpad cử chỉ',Look:'appearance',Tray:'tray',Keys:'shortcut'})[slug]||''
+     const row=({'Tự ẩn dock':'tự động ẩn taskbar auto hide','Vị trí dock':'cạnh trên dưới trái phải','Ẩn khi toàn màn hình':'full screen fullscreen'})[r[1]]||''
+     const s=fold([name,title,extra,row,r[1],r[2]].join(' '))
+     if(words.length && words.every(w=>s.split(' ').some(t=>t.startsWith(w))||w.length>=4&&s.replaceAll(' ','').includes(w))){
+       if(!has)txt(content,'h2',name)
+       has=true;shown.add(r[4]);addRow(r)
+     }
+    })
+   })
+   if(!shown.size){txt(content,'h2','Không tìm thấy cài đặt');txt(content,'p','Thử “tự ẩn”, “chuột” hoặc “Win Tab”.')}
+ }
+ scrollBox.scrollTop=searching?0:positions[current]
+}
+input.oninput=render
+$('#clear').onclick=()=>{input.value='';render();input.focus()}
+document.addEventListener('keydown',e=>{
+ if(e.isComposing)return
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();input.focus();input.select()}
+ if(e.key==='Escape'&&searching)$('#clear').click()
+ if(e.key==='Enter'&&document.activeElement===input)content.querySelector('button,input')?.focus()
+})
+$('#reset').onclick=()=>{memory.clear();positions.fill(0);current=0;input.value='';document.body.style.removeProperty('--accent');sync();render()}
+render()
+</script></html>

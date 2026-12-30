@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
@@ -261,10 +262,12 @@ pub struct Page {
     pub held: Option<String>,
     switch_icon: Option<String>,
     tab_index: Option<(usize, usize)>,
+    settings_query: String,
     pub out: Out,
 }
 
 impl Page {
+    pub fn filtered_settings(&self) -> bool { !self.settings_query.is_empty() }
     pub fn scroll_position(&self)->u32{self.body.as_ref().map_or(0,|b|b.scroll.round()as u32)}
     fn new(cx: &Cx, glass: &Glass) -> Result<Page> {
         let c = &cx.gfx.compositor;
@@ -290,6 +293,7 @@ impl Page {
             turned: false,
             switch_icon: None,
             tab_index: None,
+            settings_query: String::new(),
             held: None,
             out: Out::default(),
         })
@@ -311,7 +315,7 @@ impl Page {
 
     fn tab(cx: &Cx, w: &What) -> Option<(usize, usize)> {
         match w {
-            What::Settings(p) => Some((*p as usize, crate::state::Page::ALL.len())),
+            What::Settings(p) => Some((p.index(), crate::state::Page::NAV.len())),
             What::Downloads => Some((cx.st.file_tab, 4)),
             What::Home => {
                 let list = views::home::tabs(cx.st);
@@ -333,6 +337,9 @@ impl Page {
     /// `at`: the glass' target in units of the interface. `swap`: another list under the same
     /// chrome, so the list cross-fades and starts at its top, however alike the two lists are.
     fn paint(&mut self, cx: &Cx, glass: &Glass, w: &What, at: Rect, swap: bool) -> Result<()> {
+        let query = if matches!(w, What::Settings(_)) { cx.st.draft(Field::SettingsQuery).trim() } else { "" };
+        let filter_changed = query != self.settings_query;
+        if filter_changed { self.settings_query = query.to_owned(); }
         let dx = self.tab_delta(cx, w);
         self.tab_index = Self::tab(cx, w);
         let k = cx.scale;
@@ -357,7 +364,8 @@ impl Page {
         self.sprites(cx)?;
         match self.out.body {
             Some((area, total)) => {
-                if swap || self.body.as_ref().is_none_or(|b| b.area != area || b.total != total) {
+                let fresh = self.body.is_none();
+                if swap || filter_changed || self.body.as_ref().is_none_or(|b| b.area != area || b.total != total) {
                     let was = self.body.take();
                     let mut b = Body::new(cx, &self.root, area, total)?;
                     if swap {
@@ -377,10 +385,12 @@ impl Page {
                         b.scroll = old.scroll.clamp(0.0, b.limit());
                         glide(&b.scroller, 0.0, -(b.scroll * k).round(), None)?;
                     }
-                    if let What::Settings(tab)=w{
-                        if swap || (b.scroll==0. && self.body.is_none()){
-                            b.scroll=(cx.st.cfg.bar.settings_scroll[*tab as usize]as f32).min(b.limit());
-                            glide(&b.scroller,0.,-(b.scroll*k).round(),None)?;
+                    if let What::Settings(tab) = w {
+                        if swap || fresh || filter_changed {
+                            b.scroll = if query.is_empty() {
+                                (cx.st.cfg.bar.settings_scroll[*tab as usize] as f32).min(b.limit())
+                            } else { 0. };
+                            go(&b.scroller, h!("Offset.Y"), None, -(b.scroll*k).round(), None, Duration::ZERO)?;
                         }
                     }
                     // It must be in its place before it is seen for the first time.

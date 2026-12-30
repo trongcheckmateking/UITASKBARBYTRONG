@@ -1,4 +1,4 @@
-# Lưu Ly Dock 3.4
+# Lưu Ly Dock 3.4.1
 
 Modified version of the supplied Smooth 0.6.0 sources by the Lưu Ly Desktop project, 2026-12-29. GNU GPL v3 only. See LICENSE. Upstream credits are retained.
 
@@ -206,3 +206,15 @@ Modified by the Lưu Ly Desktop project. Retains GPL-3.0-only.
 - core/config, settings and home expose independent controls for all five
   effects. Diagnostics and the build script include the 3.4 fixture and version.
 - The optional Browser companion runs independently and needs a per-site grant.
+
+## 3.4.1 · 2026-12-30
+
+Modified by the Lưu Ly Desktop project. Retains GPL-3.0-only.
+
+- core/settings and config separate navigation order from stored page IDs.
+  Existing eleven-slot scroll arrays are accepted and padded for three new pages.
+- shell/settings, surface, input, acts and app add grouped navigation and local
+  accent-insensitive filtering of actual controls. The filter has its own scroll
+  state. Switching pages or closing settings discards the query.
+- Added render fixtures for pointer, tray, appearance and filtered results,
+  plus native tests for navigation, control actions and layout.

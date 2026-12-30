@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
@@ -1711,11 +1712,12 @@ impl App {
     }
 
     /// Open a panel. `from`: what it belongs to; found out when not given.
-    fn remember_settings(&mut self) {
+    pub(crate) fn remember_settings(&mut self) {
         let Some(p)=self.shown.panel.as_ref() else{return};
         let What::Settings(page)=p.what else{return};
+        // Filtered results scroll independently. The underlying page keeps its position.
         let y=self.screen(p.monitor).and_then(|s|s.surface(Slot::Sheet))
-            .filter(|s|s.what==p.what).map(|s|s.page.scroll_position());
+            .filter(|s|s.what==p.what && !s.page.filtered_settings()).map(|s|s.page.scroll_position());
         let tab=page as usize;
         let b=&mut self.st.cfg.bar;
         let y=y.unwrap_or(b.settings_scroll[tab]);
@@ -1728,6 +1730,9 @@ impl App {
     }
     pub fn open(&mut self, what: What, monitor: Option<isize>, from: Option<Rect>) {
         self.remember_settings();
+        if matches!(self.panel(),Some(What::Settings(_))) || !matches!(what,What::Settings(_)) {
+            self.st.drafts.remove(&Field::SettingsQuery);
+        }
         let what=if what==What::Settings(Page::General)&&!matches!(self.panel(),Some(What::Settings(_))){
             What::Settings(Page::ALL.get(self.st.cfg.bar.settings_tab as usize).copied().unwrap_or(Page::General))
         }else{what};
@@ -1870,6 +1875,9 @@ impl App {
         self.close_menu();
         self.shown.tip = None;
         let Some(p) = self.shown.panel.take() else { return };
+        if matches!(p.what, What::Settings(_)) {
+            self.st.drafts.remove(&Field::SettingsQuery);
+        }
         if p.what == What::Switcher {
             self.clear_switch();
         }
