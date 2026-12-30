@@ -34,8 +34,9 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
     root.Children()?.InsertAtBottom(&wall.visual)?;
     p.note("QA test background attached. Starting visual capture.")?;
     let device=capture_device()?;
-    let item=GraphicsCaptureItem::CreateFromVisual(&root)?;
-    p.note(&format!("Visual size {} x {}",item.Size()?.Width,item.Size()?.Height))?;
+    let item=std::cell::RefCell::new(GraphicsCaptureItem::CreateFromVisual(&root)?);
+    let capturing_hwnd=std::cell::Cell::new(false);
+    p.note(&format!("Visual size {} x {}",item.borrow().Size()?.Width,item.borrow().Size()?.Height))?;
     screen.refresh(st,motion,&shown,topic::ALL)?;
     let from=screen.island(Island::Apps).ok_or_else(Error::from_thread)?;
     p.wait(&mut screen,400)?;
@@ -46,9 +47,19 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
         let r=crate::surface::px(pop.rect,s.scale);
         check(r.x>=0. && r.y>=0. && r.right()<=s.m.w as f32 && r.bottom()<=s.m.h as f32)?;
         let path=std::path::Path::new(file).with_file_name(format!("actual-{scale}-{label}.png"));
-        if let Err(e)=get_png(&item,&device,&path,r.x as usize,r.y as usize,r.w as usize,r.h as usize){
+        let grab=||get_png(&item.borrow(),&device,&path,r.x as usize,r.y as usize,r.w as usize,r.h as usize,&gfx.compositor);
+        if let Err(e)=grab(){
+            if !capturing_hwnd.replace(true) {
+                p.note(&format!("Switch to own test overlay HWND: {e:?}"))?;
+                use windows::Win32::System::WinRT::Graphics::Capture::IGraphicsCaptureItemInterop;
+                let interop=windows::core::factory::<GraphicsCaptureItem,IGraphicsCaptureItemInterop>()?;
+                let from_window:GraphicsCaptureItem=unsafe{interop.CreateForWindow(util::hwnd(s.show))?};
+                item.replace(from_window);
+                grab().inspect_err(|e|{let _=p.note(&format!("Window capture error {e:?}"));})?;
+            } else {
             p.note(&format!("ERROR {label}: {e:?}"))?;
             return Err(e)
+            }
         }
         p.note(&format!("FRAME {label} {} {} {} {}",r.x as i32+s.m.x,r.y as i32+s.m.y,r.w as i32,r.h as i32))
     };
@@ -130,18 +141,33 @@ fn capture_device()->Result<IDirect3DDevice> {
         CreateDirect3D11DeviceFromDXGIDevice(&dxgi)?.cast()
     }
 }
-fn get_png(item:&GraphicsCaptureItem, device:&IDirect3DDevice, path:&std::path::Path, x:usize,y:usize,w:usize,h:usize)->Result<()> {
+fn get_png(item:&GraphicsCaptureItem, device:&IDirect3DDevice, path:&std::path::Path, x:usize,y:usize,w:usize,h:usize,c:&windows::UI::Composition::Compositor)->Result<()> {
     let size=item.Size()?;
     let pool=Direct3D11CaptureFramePool::CreateFreeThreaded(device,DirectXPixelFormat::B8G8R8A8UIntNormalized,2,size)?;
     let session=pool.CreateCaptureSession(item)?;
     session.StartCapture()?;
-    let end=Instant::now()+Duration::from_secs(3);
+    // A visual capture requires a commit from the dispatcher hosting that visual.
+    let _commit=c.RequestCommitAsync()?;
+    let end=Instant::now()+Duration::from_secs(2);
     let frame=loop {
         if let Ok(f)=pool.TryGetNextFrame(){break f}
-        check(Instant::now()<end)?;
-        std::thread::sleep(Duration::from_millis(2));
+        if Instant::now()>=end {
+            let _=session.Close();
+            let _=pool.Close();
+            return Err(Error::new(windows::Win32::Foundation::E_FAIL,"Frame pool timeout"))
+        }
+        unsafe {
+            let mut m = MSG::default();
+            while PeekMessageW(&mut m,None,0,0,PM_REMOVE).as_bool() {
+                check(m.message!=WM_QUIT)?;
+                let _=TranslateMessage(&m);
+                DispatchMessageW(&m);
+            }
+            DwmFlush()?;
+        }
     };
-    let bit=SoftwareBitmap::CreateCopyFromSurfaceAsync(&frame.Surface()?)?.join()?;
+    let copy=SoftwareBitmap::CreateCopyFromSurfaceAsync(&frame.Surface()?)?;
+    let bit=copy.join()?;
     frame.Close()?;
     session.Close()?;
     pool.Close()?;

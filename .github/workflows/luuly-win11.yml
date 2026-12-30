@@ -32,7 +32,7 @@ jobs:
             if ($LASTEXITCODE) {throw "Missing baseline"}
           }
           $cargo=Get-Content -Raw "dock/Cargo.toml"
-          Set-Content -Path "dock/Cargo.toml" -Value $cargo.Replace('"Graphics",','"Graphics_Capture", "Win32_System_WinRT_Direct3D11", "Graphics",') -Encoding utf8NoBOM
+          Set-Content -Path "dock/Cargo.toml" -Value $cargo.Replace('"Graphics",','"Graphics_Capture", "Win32_System_WinRT_Graphics_Capture", "Win32_System_WinRT_Direct3D11", "Graphics",') -Encoding utf8NoBOM
           $src="dock/crates/shell/src"
           Add-Content -Path "$src/diagnostics.rs" -Value (Get-Content QA/probe.rs -Raw)
           $code=Get-Content -Raw "$src/render.rs"
