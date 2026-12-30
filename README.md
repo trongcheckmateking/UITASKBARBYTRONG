@@ -1,17 +1,25 @@
-# Lưu Ly Desktop 3.4.1
+# Lưu Ly Desktop 3.4.2
 
 Thanh tác vụ và trình khởi chạy cho Windows 11 x64. Có thể thử dock song song với thanh tác vụ gốc trước khi chọn thay thế. Bảng điều khiển dùng Win32 và GDI+. Dock chạy trong tiến trình Rust riêng.
 
 ## Dùng bản portable
 
-1. Thoát hẳn phiên bản cũ. Giải nén toàn bộ gói **LuuLy-Desktop-3.4.1-Win11-x64.zip** sang một thư mục mới. Gói tải mã nguồn từ GitHub cần được biên dịch theo hướng dẫn bên dưới.
+1. Thoát hẳn phiên bản cũ. Giải nén toàn bộ gói **LuuLy-Desktop-3.4.2-Win11-x64.zip** sang một thư mục mới. Gói tải mã nguồn từ GitHub cần được biên dịch theo hướng dẫn bên dưới.
 2. Mở **LuuLy.exe → Chạy thử** để giữ thanh tác vụ Windows. Trong chế độ này, hãy thử Start, Tìm kiếm và Tổng quan bằng các nút trên dock. Phím tắt toàn cục vẫn do Windows xử lý.
 3. Muốn dùng menu Lưu Ly cho cả nút Start và phím Win, chọn **Dừng dock → Áp dụng dock**, tắt **Start của Windows** trong **Thanh tác vụ → Nút và nhóm** và bật phím Win trong **Cài đặt dock → Phím tắt**.
 4. Nhấn **×** để ẩn bảng điều khiển và tiếp tục chạy nền. Mở lại từ khay hệ thống hoặc chạy lại LuuLy.exe. Chọn **Thoát hẳn** để dừng dock và trả lại thanh Windows. Nếu cần khôi phục, chạy **Khoi-phuc.cmd** trong thư mục đã giải nén.
 
 Các tệp chạy chưa ký số. Dùng tài khoản thông thường và giữ nguyên các biện pháp bảo vệ trên máy. Xem [hướng dẫn chi tiết](Huong-dan.txt) và [quy trình kiểm thử Windows](Kiem-thu.txt).
 
-## Cài đặt trong 3.4.1
+## Nhóm ứng dụng và Liquid Glass
+
+Mở [Nhom-ung-dung.html](Nhom-ung-dung.html) để thử bằng dữ liệu mẫu. Chọn **Microsoft** để cuộn qua 72 mục, nhấn **Esc** rồi mở **Lập trình** với 5 mục. Dùng hai nút dưới cùng để so sánh hiệu ứng và vật liệu. Bản HTML bật sẵn kính để xem thử và chỉ thao tác trong trình duyệt.
+
+Trong ứng dụng, chọn **Cài đặt dock → Giao diện → Liquid Glass**. Tùy chọn này mặc định tắt để giữ giao diện khi nâng cấp. Kính áp dụng cho dock, Start, Tìm kiếm, Tải xuống, Tổng quan, cài đặt và các bảng nổi của Lưu Ly. Chọn **Làm mờ trực tiếp** hoặc **Hình nền**, sau đó chỉnh **Sắc độ**. Chọn **Màu đặc** để tắt kính. Khi Windows tắt hiệu ứng trong suốt, Lưu Ly dùng nền đặc.
+
+Khi mở nhóm, nội dung bung từ ô vừa chọn. Bấm mũi tên quay lại để trở về vị trí cuộn cũ. Vẫn có thể chuyển sang **Danh sách**. Chế độ giảm chuyển động của Windows và công tắc hiệu ứng của Lưu Ly được ưu tiên.
+
+## Cài đặt trong 3.4.2
 
 Mở **Cai-dat.html** để xem trước bố cục, tìm kiếm và thử công tắc bằng dữ liệu mẫu. Giữ thư mục Art bên cạnh. Bản mô phỏng chạy cục bộ, mọi thay đổi chỉ tồn tại trong lần xem đó. Các lệnh mở chương trình và kết nối dịch vụ cần dùng ứng dụng Windows.
 
@@ -79,7 +87,7 @@ rustup target add x86_64-pc-windows-gnu
 python tools/build.py
 ```
 
-Trên Linux có thể dùng `python3`. Đặt `WINDRES` và `RC_x86_64_pc_windows_gnu` thành `x86_64-w64-mingw32-windres` nếu cần. Bản dựng dùng Cargo.lock và sinh **dist/LuuLy-Desktop-3.4.1-Win11-x64.zip**. Script cập nhật mã SHA-256 của dock trong bản sao mã nguồn điều khiển, biên dịch hai chương trình kiểm thử Windows, kiểm tra định dạng x64 và đóng gói cùng mã nguồn. Hãy giữ LuuLy.exe và Engine/smooth.exe cùng phiên bản.
+Trên Linux có thể dùng `python3`. Đặt `WINDRES` và `RC_x86_64_pc_windows_gnu` thành `x86_64-w64-mingw32-windres` nếu cần. Bản dựng dùng Cargo.lock và sinh **dist/LuuLy-Desktop-3.4.2-Win11-x64.zip**. Script cập nhật mã SHA-256 của dock trong bản sao mã nguồn điều khiển, biên dịch hai chương trình kiểm thử Windows, kiểm tra định dạng x64 và đóng gói cùng mã nguồn. Hãy giữ LuuLy.exe và Engine/smooth.exe cùng phiên bản.
 
 ### Kiểm thử
 
@@ -94,6 +102,7 @@ python Source/test_motion.py
 python Source/test_preview.py
 python Source/test_tabs.py
 python Source/test_settings.py
+python Source/test_groups.py
 python Source/test_tab_motion.py
 ```
 

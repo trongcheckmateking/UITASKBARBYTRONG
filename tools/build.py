@@ -14,7 +14,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = "x86_64-pc-windows-gnu"
-VERSION = "3.4.1"
+VERSION = "3.4.2"
 DIST = ROOT / "dist"
 
 
@@ -71,7 +71,7 @@ def copy_sources(out):
              "Thu-trong-Sandbox.cmd", "QA/Kiem-tra-Win11.cmd.in", "QA/Sandbox.xml",
              "QA/Run-Guest.cmd", "tools/build.py", "dock/Cargo.lock", "dock/Cargo.toml",
              "dock/LICENSE", "dock/UPSTREAM.txt", "dock/LUULY.md", "dock/rustfmt.toml"]
-    files.extend(["Cai-dat.html", "Chuyen-tab.html", "Browser/manifest.json", "Browser/worker.js",
+    files.extend(["Nhom-ung-dung.html", "Cai-dat.html", "Chuyen-tab.html", "Browser/manifest.json", "Browser/worker.js",
                   "Browser/panel.html", "Browser/panel.js"])
     for folder in ["Source", "dock/crates"]:
         for path in sorted((ROOT / folder).rglob("*")):

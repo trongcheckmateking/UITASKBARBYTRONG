@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 //! Colours: the accent taken from the wallpaper and the palettes built from it.
 use serde::{Deserialize, Serialize};
 
@@ -120,6 +121,7 @@ pub fn readable(mut out: Color) -> Color {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Palette {
+    pub liquid: bool,
     pub dark: bool,
     pub text: Color,
     pub dim: Color,
@@ -146,6 +148,30 @@ pub struct Palette {
 }
 
 impl Palette {
+    /// Keep the user's accent and opaque fallback. Tint adjusts the material
+    /// without baking the wallpaper into any painted text or icon layer.
+    pub fn material(dark: bool, accent: Color, strength: f32, liquid: bool) -> Self {
+        let mut p = Self::new(dark, accent, strength);
+        if !liquid { return p; }
+        let t = ((strength - 0.3) / 0.65).clamp(0., 1.);
+        p.liquid = true;
+        let (top, bottom, alpha) = if dark {
+            (rgb(0x192337), rgb(0x080e1c), 0.39 + 0.36 * t)
+        } else {
+            (rgb(0xffffff), rgb(0xdceaff), 0.49 + 0.32 * t)
+        };
+        p.tint = (top.alpha(alpha), bottom.mix(accent, 0.035).alpha(alpha + 0.08));
+        p.rim = Color::WHITE.alpha(if dark { 0.54 } else { 0.92 });
+        p.line = Color::WHITE.alpha(if dark { 0.20 } else { 0.58 });
+        p.card = Color::WHITE.alpha(if dark { 0.085 } else { 0.25 });
+        p.track = Color::WHITE.alpha(if dark { 0.15 } else { 0.38 });
+        p.well = if dark { Color::BLACK.alpha(0.14) } else { Color::WHITE.alpha(0.32) };
+        p.raised = Color::WHITE.alpha(if dark { 0.22 } else { 0.68 });
+        p.dim = p.text.alpha(0.84);
+        p.faint = p.text.alpha(0.69);
+        p
+    }
+
     pub fn new(dark: bool, accent: Color, strength: f32) -> Self {
         let (h, _, _) = accent.hsl();
         let strength = strength.clamp(0.3, 0.95);
@@ -154,6 +180,7 @@ impl Palette {
             let base = Color::from_hsl(h, 0.16, 0.075);
             let deep = Color::from_hsl(h, 0.20, 0.055);
             Self {
+                liquid: false,
                 dark,
                 text: rgb(0xf6f6f8),
                 dim: Color::WHITE.alpha(0.66),
@@ -182,6 +209,7 @@ impl Palette {
                 accent = accent.mix(Color::BLACK, 0.06);
             }
             Self {
+                liquid: false,
                 dark,
                 text: rgb(0x16161a),
                 dim: Color::BLACK.alpha(0.62),
@@ -208,6 +236,21 @@ impl Palette {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn liquid_preserves_opaque_fallback_and_tint_control() {
+        for dark in [true, false] {
+            let accent = rgb(0xb2cbff);
+            let regular = Palette::material(dark, accent, 0.62, false);
+            let glass = Palette::material(dark, accent, 0.62, true);
+            assert!(!regular.liquid && glass.liquid);
+            assert_eq!(regular.solid, glass.solid);
+            assert!(glass.rim.a > regular.rim.a && glass.tint.0.a < regular.tint.0.a);
+            assert!(glass.text.contrast(glass.solid) > 7.);
+            assert!(Palette::material(dark, accent, 0.3, true).tint.0.a < glass.tint.0.a);
+            assert!(glass.tint.1.a < Palette::material(dark, accent, 0.95, true).tint.1.a);
+        }
+    }
     #[test]
     fn hsl_round_trip() {
         for c in [0x336699, 0xffcc00, 0x10ff80, 0x7f7f7f, 0xd76689] {

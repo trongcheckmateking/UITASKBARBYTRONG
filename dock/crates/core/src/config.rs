@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
@@ -173,6 +174,8 @@ pub struct General {
 pub struct Look {
     pub theme: Theme,
     pub glass: Glass,
+    /// Clear tint and specular edges on every transparent surface.
+    pub liquid: bool,
     /// 0.3 (clear) – 0.95 (nearly solid).
     pub tint: f32,
     /// `#rrggbb`; empty follows the wallpaper.
@@ -391,6 +394,7 @@ impl Default for Look {
         Self {
             theme: Theme::Auto,
             glass: Glass::Live,
+            liquid: false,
             tint: 0.62,
             accent: String::new(),
             font: String::new(),
@@ -667,5 +671,19 @@ mod tests {
         let c = Config::parse("[look]\ntint = 9.0\naccent = \"red\"\n[alerts]\nseconds = 0\n");
         assert_eq!((c.look.tint, c.look.accent.as_str(), c.alerts.seconds), (0.95, "", 2));
         assert_eq!(Config::parse("[look]\naccent = \"windows\"\n").look.accent, "windows");
+    }
+}
+
+#[cfg(test)]
+mod material_tests {
+    use super::*;
+    #[test]
+    fn old_profiles_keep_their_appearance_and_liquid_round_trips() {
+        let mut c: Config = toml::from_str("[look]\nglass = 'wallpaper'\ntint = 0.52").unwrap();
+        assert!(!c.look.liquid);
+        c.look.liquid = true;
+        let saved: Config = toml::from_str(&toml::to_string(&c).unwrap()).unwrap();
+        assert!(saved.look.liquid);
+        assert_eq!((saved.look.glass, saved.look.tint), (Glass::Wallpaper, 0.52));
     }
 }

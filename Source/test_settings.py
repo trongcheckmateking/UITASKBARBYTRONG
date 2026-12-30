@@ -53,6 +53,13 @@ with sync_playwright() as p:
     assert page.evaluate("document.body.classList.contains('still')")
     page.click("#reset")
     assert not page.evaluate("document.body.classList.contains('still')")
+    items.nth(5).click()
+    page.click("#liquid")
+    assert page.evaluate("document.body.classList.contains('liquid')")
+    page.get_by_role("button", name="Màu đặc", exact=True).click()
+    assert page.locator("#liquid").get_attribute("aria-checked") == "false"
+    page.click("#liquid")
+    assert page.get_by_role("button", name="Làm mờ trực tiếp", exact=True).get_attribute("aria-pressed") == "true"
     page.emulate_media(reduced_motion="reduce")
     items.nth(2).click()
     assert page.evaluate("content.getAnimations().length===0")

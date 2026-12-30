@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title Luu Ly Desktop 3.4.1 - Kiem tra Windows 11
+title Luu Ly Desktop 3.4.2 - Kiem tra Windows 11
 pushd "%~dp0" || exit /b 1
 set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 set "RC=1"
@@ -15,13 +15,13 @@ set "LIVE=0"
 if /i "%~1"=="--live" set "LIVE=1"
 if /i "%~1"=="--sandbox" (
   if not exist "C:\LuuLyOutput\" goto missing
-  set "RUN=C:\LuuLyOutput\Run-3.4.1"
+  set "RUN=C:\LuuLyOutput\Run-3.4.2"
   set "LIVE=1"
 )
 if exist "%RUN%" goto missing
 mkdir "%RUN%" || goto missing
 set "REPORT=%RUN%\Ket-qua.txt"
-echo Luu Ly 3.4.1 Windows QA - %date% %time%>"%REPORT%"
+echo Luu Ly 3.4.2 Windows QA - %date% %time%>"%REPORT%"
 echo No taskbar takeover. Test data only. Live overlay requested = %LIVE%.>>"%REPORT%"
 echo Kiem tra he dieu hanh va ma bam bon tep chay...
 "%PS%" -NoLogo -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $sys=Get-CimInstance Win32_OperatingSystem; Write-Output ($sys.Caption + ' build ' + $sys.BuildNumber); if([int]$sys.BuildNumber -lt 22000 -or $sys.ProductType -ne 1 -or -not [Environment]::Is64BitOperatingSystem){Write-Output 'SKIP - Windows 11 x64 required';exit 2}; if((Get-FileHash -LiteralPath '.\QA\PlatformTests.exe' -Algorithm SHA256).Hash -ne '__HASH_PlatformTests__' -or (Get-FileHash -LiteralPath '.\Engine\smooth.exe' -Algorithm SHA256).Hash -ne '__HASH_smooth__' -or (Get-FileHash -LiteralPath '.\LuuLy.exe' -Algorithm SHA256).Hash -ne '__HASH_LuuLy__' -or (Get-FileHash -LiteralPath '.\QA\ShellTests.exe' -Algorithm SHA256).Hash -ne '__HASH_ShellTests__'){Write-Output 'FAIL - changed executable';exit 3};Write-Output 'PASS - version and executable hashes'" >>"%REPORT%" 2>&1
@@ -30,11 +30,15 @@ set "SMOOTH_HOME=%TEMP%\LuuLy-Local-%RANDOM%-%RANDOM%"
 mkdir "%SMOOTH_HOME%" || goto blocked
 set /a passed=0,failed=0 >nul
 for %%V in (ll-qa ll-min ll-windows ll-tools ll-desktops ll-settings ll-motion ll-pointer ll-appearance ll-status ll-find-settings ll-pulse ll-files ll-quick-settings ll-catalog ll-overview ll-grouped ll-folder ll-search home start search windows quick tray-quick tray-pins sound power wifi bluetooth mixer switcher menu) do call :one %%V 1.25
+for %%D in (1 1.25 1.5 2) do call :one ll-many %%D
+for %%D in (1 1.25 1.5) do call :one ll-small %%D
+call :one ll-liquid 1.25
+call :one ll-liquid 1.25 light
 for %%D in (1 1.5 1.75 2) do call :one ll-bar %%D
 call :one ll-bar 1.25 light
-echo Anh mau dat %passed% / 38. Loi %failed%. >>"%REPORT%"
+echo Anh mau dat %passed% / 47. Loi %failed%. >>"%REPORT%"
 echo Dang doi chieu kich thuoc va giai ma PNG...
-"%PS%" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Drawing; $images=@(Get-ChildItem -LiteralPath $env:RUN -Filter '*.png'); if($images.Count -ne 38){throw 'Expected 38 PNGs'};foreach($png in $images){$im=[System.Drawing.Bitmap]::FromFile($png.FullName);try{if($im.Width -lt 32 -or $im.Height -lt 32){throw 'Image too small'}; if($png.Name -match '^ll-bar-([\d.]+?)(?:light)?\.png$'){ $d=[double]::Parse($Matches[1],[Globalization.CultureInfo]::InvariantCulture); if($im.Width -ne [int](1920*$d) -or $im.Height -ne [int][math]::Floor(130*$d)){throw 'Wrong dock size'}}}finally{$im.Dispose()}}; Write-Output 'PASS PNG validation'" >>"%REPORT%" 2>&1
+"%PS%" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Drawing; $images=@(Get-ChildItem -LiteralPath $env:RUN -Filter '*.png'); if($images.Count -ne 47){throw 'Expected 47 PNGs'};foreach($png in $images){$im=[System.Drawing.Bitmap]::FromFile($png.FullName);try{if($im.Width -lt 32 -or $im.Height -lt 32){throw 'Image too small'}; if($png.Name -match '^ll-bar-([\d.]+?)(?:light)?\.png$'){ $d=[double]::Parse($Matches[1],[Globalization.CultureInfo]::InvariantCulture); if($im.Width -ne [int](1920*$d) -or $im.Height -ne [int][math]::Floor(130*$d)){throw 'Wrong dock size'}}}finally{$im.Dispose()}}; Write-Output 'PASS PNG validation'" >>"%REPORT%" 2>&1
 if not "%errorlevel%"=="0" (
  echo FAIL PNG validation >>"%REPORT%"
  set /a failed+=1 >nul
@@ -92,12 +96,14 @@ if "%LIVE%"=="1" (
 )
 echo Tong so buoc loi %failed%. >>"%REPORT%"
 echo Kiem tra tuong tac thiet bi theo Kiem-thu.txt. >>"%REPORT%"
-if "%failed%"=="0" if "%passed%"=="38" set "RC=0"
+if "%failed%"=="0" if "%passed%"=="47" set "RC=0"
 goto finish
 :motion
 echo Dang thu hieu ung va cua so rieng. Nhan Esc de dung.
 start "" /wait "%CD%\Engine\smooth.exe" --render ll-live "%RUN%\Chuyen-dong.txt" vi
 if not "%errorlevel%"=="0" goto livefail
+findstr /C:"PASS Start same-popup round trips" "%RUN%\Chuyen-dong.txt" >nul 2>&1
+if errorlevel 1 goto livefail
 findstr /C:"PASS both side docks and six vertical positions" "%RUN%\Chuyen-dong.txt" >nul 2>&1
 if errorlevel 1 goto livefail
 findstr /C:"PASS switcher fixture, tab direction and depth calls" "%RUN%\Chuyen-dong.txt" >nul 2>&1

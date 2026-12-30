@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.1 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
@@ -177,6 +178,10 @@ impl Motion {
     /// The pill growing into a panel, an island opening.
     pub fn panel(&self) -> Option<Spring> {
         self.spring(15.0, 0.78)
+    }
+    /// A short, well-damped expansion from a Start tile.
+    pub fn folder(&self) -> Option<Spring> {
+        self.spring(23.0, 0.82)
     }
     /// Shrinking back never overshoots: a bounce on the way out reads as a glitch.
     pub fn retreat(&self) -> Option<Spring> {

@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
 //! A piece of glass: backdrop, tint, rim, shadow and content that all follow one shape.
@@ -210,7 +211,7 @@ impl Glass {
                 if let Ok(behind) = c.CreateHostBackdropBrush() {
                     // Raw blur washes colours out; put some life back.
                     let src = CompositionEffectSourceParameter::Create(h!("behind"))?;
-                    let fx = Effect::saturation(src.cast::<IGraphicsEffectSource>()?, if p.dark { 1.55 } else { 1.35 });
+                    let fx = Effect::saturation(src.cast::<IGraphicsEffectSource>()?, if p.liquid { 1.24 } else if p.dark { 1.55 } else { 1.35 });
                     let brush = c.CreateEffectFactory(&fx)?.CreateBrush()?;
                     brush.SetSourceParameter(h!("behind"), &behind)?;
                     self.backdrop.SetBrush(&brush)?;
@@ -245,7 +246,20 @@ impl Glass {
         let tint = c.CreateLinearGradientBrush()?;
         tint.SetStartPoint(Vector2 { X: 0.0, Y: 0.0 })?;
         tint.SetEndPoint(Vector2 { X: 0.0, Y: 1.0 })?;
-        tint.ColorStops()?.Append(&c.CreateColorGradientStopWithOffsetAndColor(0.0, ui_color(p.tint.0))?)?;
+        // Specular highlights are gradient stops on existing compositor
+        // brushes. No screen captures, extra blur passes or frame callbacks.
+        if p.liquid {
+            tint.SetEndPoint(Vector2 { X: 0.28, Y: 1.0 })?;
+            for (at, color) in [
+                (0., p.tint.0.mix(Color::WHITE, 0.15).alpha(p.tint.0.a)),
+                (0.11, p.tint.0),
+                (0.66, p.tint.1.alpha(p.tint.0.a)),
+            ] {
+                tint.ColorStops()?.Append(&c.CreateColorGradientStopWithOffsetAndColor(at, ui_color(color))?)?;
+            }
+        } else {
+            tint.ColorStops()?.Append(&c.CreateColorGradientStopWithOffsetAndColor(0., ui_color(p.tint.0))?)?;
+        }
         tint.ColorStops()?.Append(&c.CreateColorGradientStopWithOffsetAndColor(1.0, ui_color(p.tint.1))?)?;
         self.tint.SetBrush(&tint)?;
 
@@ -253,7 +267,14 @@ impl Glass {
         rim.SetStartPoint(Vector2 { X: 0.0, Y: 0.0 })?;
         rim.SetEndPoint(Vector2 { X: 0.0, Y: 1.0 })?;
         rim.ColorStops()?.Append(&c.CreateColorGradientStopWithOffsetAndColor(0.0, ui_color(p.rim))?)?;
-        rim.ColorStops()?.Append(&c.CreateColorGradientStopWithOffsetAndColor(1.0, ui_color(p.rim.alpha(p.rim.a * 0.3)))?)?;
+        if p.liquid {
+            rim.SetEndPoint(Vector2 { X: 0.42, Y: 1.0 })?;
+            for (at, alpha) in [(0.24, 0.30), (0.52, 0.16), (0.86, 0.48), (1., 0.79)] {
+                rim.ColorStops()?.Append(&c.CreateColorGradientStopWithOffsetAndColor(at, ui_color(p.rim.alpha(p.rim.a * alpha)))?)?;
+            }
+        } else {
+            rim.ColorStops()?.Append(&c.CreateColorGradientStopWithOffsetAndColor(1.0, ui_color(p.rim.alpha(p.rim.a * 0.3)))?)?;
+        }
         self.rim.Shapes()?.GetAt(0)?.cast::<CompositionSpriteShape>()?.SetStrokeBrush(&rim)?;
 
         self.shadow.SetBrush(&s.shadow)?;
@@ -275,19 +296,6 @@ impl Glass {
         let x = self.gfx.compositor.CreateExpressionAnimationWithExpression(&HSTRING::from(format!("Vector3(g.px - {w} * g.ax, g.py - {h} * g.ay, 0)")))?;
         x.SetReferenceParameter(h!("g"), &self.props)?;
         v.StartAnimation(h!("Offset"), &x)
-    }
-
-    /// Preserve both anchor axes while a launcher page glides in. Only the local delta springs.
-    pub fn slide_page(&self,v:&ContainerVisual,w:f32,h:f32,delta:f32,on:Option<Spring>)->Result<()> {
-        if on.is_none(){return Ok(());}
-        let local=self.gfx.compositor.CreatePropertySet()?;
-        local.InsertScalar(h!("slide"),delta)?;
-        let expression=HSTRING::from(format!("Vector3(g.px - {w} * g.ax + page.slide, g.py - {h} * g.ay, 0)"));
-        let position=self.gfx.compositor.CreateExpressionAnimationWithExpression(&expression)?;
-        position.SetReferenceParameter(h!("g"),&self.props)?;
-        position.SetReferenceParameter(h!("page"),&local)?;
-        v.StartAnimation(h!("Offset"),&position)?;
-        go(&local,h!("slide"),Some(delta),0.0,on,Duration::ZERO)
     }
 
     fn numbers(&self, s: Shape) -> [f32; 5] {
@@ -388,13 +396,13 @@ impl Glass {
         self.show()?;
         self.root.SetCenterPoint(Vector3{X:from.0,Y:from.1,Z:0.})?;
         let c=&self.gfx.compositor;
-        let rise=c.CreateCubicBezierEasingFunction(Vector2{X:0.21,Y:0.84},Vector2{X:0.31,Y:1.0})?;
-        let land=c.CreateCubicBezierEasingFunction(Vector2{X:0.32,Y:0.1},Vector2{X:0.52,Y:1.0})?;
+        let rise=c.CreateCubicBezierEasingFunction(Vector2{X:0.19,Y:0.72},Vector2{X:0.33,Y:1.0})?;
+        let land=c.CreateCubicBezierEasingFunction(Vector2{X:0.3,Y:0.},Vector2{X:0.54,Y:1.0})?;
         for (i,key) in SIDES.iter().enumerate(){
             let along=(i==0)^side;
             let k=c.CreateScalarKeyFrameAnimation()?;
-            k.InsertKeyFrame(0.,if along{0.59}else{0.36})?;
-            k.InsertKeyFrameWithEasingFunction(if along{0.65}else{0.72},if along{1.014}else{1.021},&rise)?;
+            k.InsertKeyFrame(0.,if along{0.54}else{0.32})?;
+            k.InsertKeyFrameWithEasingFunction(if along{0.68}else{0.74},if along{1.009}else{1.014},&rise)?;
             k.InsertKeyFrameWithEasingFunction(1.,1.,&land)?;
             k.SetDuration(span(time))?;
             self.root.StartAnimation(key,&k)?;
@@ -406,10 +414,10 @@ impl Glass {
         self.visible.set(false);
         self.fade_until.set(Some(Instant::now()+time));
         let c=&self.gfx.compositor;
-        let away=c.CreateCubicBezierEasingFunction(Vector2{X:0.37,Y:0.04},Vector2{X:0.84,Y:0.54})?;
+        let away=c.CreateCubicBezierEasingFunction(Vector2{X:0.33,Y:0.0},Vector2{X:0.66,Y:0.71})?;
         for(i,key)in SIDES.iter().enumerate(){
             let k=c.CreateScalarKeyFrameAnimation()?;
-            k.InsertKeyFrameWithEasingFunction(1.,if (i==0)^side{0.56}else{0.30},&away)?;
+            k.InsertKeyFrameWithEasingFunction(1.,if (i==0)^side{0.54}else{0.32},&away)?;
             k.SetDuration(span(time))?;
             self.root.StartAnimation(key,&k)?;
         }

@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
@@ -1075,9 +1076,8 @@ impl App {
                     }
                     self.dirty |= topic::ICONS;
                 }
-                st.catalog=smooth_core::desk::catalog(v.iter().map(|a|(a.name.as_str(),a.id.as_str())));
-                st.resume.prune(|id|v.iter().any(|a|a.id==id));
                 st.apps = v;
+                st.refresh_catalog();
                 self.mend_pins();
                 self.windows();
                 self.refresh_search();
@@ -1089,6 +1089,7 @@ impl App {
             Msg::Uninstalled(_, name, Err(e)) => self.say(&format!("{}: {name}", tr("That did not work")), &e),
             Msg::Uninstalled(id, name, Ok(())) => {
                 st.apps.retain(|a| a.id != id);
+                st.refresh_catalog();
                 st.icons.borrow_mut().remove(&id);
                 let start = st.cfg.bar.start_pins.clone().filter(|v| v.contains(&id));
                 let bar = Some(st.pins().to_vec()).filter(|v| v.contains(&id));
@@ -1241,7 +1242,8 @@ impl App {
             },
             reduced: !sys.animations || !cfg.bar.animations,
         };
-        self.st.pal = Palette::new(dark, accent, cfg.look.tint);
+        let liquid = cfg.look.liquid && sys.transparency && cfg.look.glass != Glass::Solid;
+        self.st.pal = Palette::material(dark, accent, cfg.look.tint, liquid);
     }
     /// Without transparency in Windows there is nothing to blur.
     fn solid(&self) -> bool {

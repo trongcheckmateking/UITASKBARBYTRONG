@@ -1,4 +1,4 @@
-LƯU LY DESKTOP 3.4.1   /   KIỂM TRA WINDOWS 11 x64
+LƯU LY DESKTOP 3.4.2   /   KIỂM TRA WINDOWS 11 x64
 
 Đã kiểm tra phần lõi và bố cục trên Linux, biên dịch chéo cho Windows x64
 và thử chuyển động mô phỏng trong Chromium. Chưa chạy ứng dụng trên Windows 11
@@ -14,17 +14,31 @@ Thử trong Windows Sandbox
    máy ảo đã tắt mạng, clipboard, camera và micrô. Bộ ứng dụng chỉ được đọc.
    Thư mục Ket-qua được phép ghi. Không mở tệp thực thi từ thư mục kết quả.
 2. Chờ thông báo Da xong trong máy ảo. Kiểm tra Tong-hop.txt và
-   Run-3.4.1\Ket-qua.txt trên máy chính. Mã thoát 0 nghĩa là các bước tự động
+   Run-3.4.2\Ket-qua.txt trên máy chính. Mã thoát 0 nghĩa là các bước tự động
    đã qua. Nếu thiếu báo cáo hoặc có FAIL, STOP hay mã khác 0, xem các tệp
    nhật ký cùng thư mục. Bấm Esc sẽ hủy bước kiểm tra chuyển động.
 3. Khi không có Sandbox, có thể chạy Kiem-tra-Win11.cmd trên Windows 11 x64
-   để kiểm tra 4 mã SHA-256, 38 ảnh kết xuất, bố cục GDI+ và một phần
+   để kiểm tra 4 mã SHA-256, 47 ảnh kết xuất, bố cục GDI+ và một phần
    kiểm thử shell, phím và cửa sổ. Kiem-tra-Chuyen-dong.cmd thêm phép thử
    chuyển động với cửa sổ riêng. Kiểm tra ẩn xuống khay chỉ chạy trong Sandbox.
    Xem đường dẫn báo cáo hiển thị ở cuối. Mã SHA-256 phát hiện lỗi tệp hoặc
    trộn phiên bản. Các tệp thực thi chưa được ký số.
 
-Kiểm tra cài đặt 3.4.1 trên Windows 11
+Kiểm tra nhóm ứng dụng và Liquid Glass
+• Kiem-tra-Chuyen-dong.cmd mở cùng một bảng Start qua các lượt mở và quay
+  lại giữa nhóm 72 và 5 mục, cuộn tới cuối rồi kiểm tra vùng bấm của mục
+  cuối. Tìm dòng “PASS Start same-popup round trips” trong Chuyen-dong.txt.
+• Ảnh ll-many, ll-small và ll-liquid dùng dữ liệu mẫu. Xem thêm khi chạy
+  dock ở bốn cạnh và tỷ lệ 100%, 125%, 150%, 175%, 200%. Thử một nhóm ở
+  hàng dưới sau khi cuộn. Hộp tìm kiếm, chân bảng và biểu tượng phải ở
+  trong khung. Dùng chuột và touchpad mở ứng dụng đầu và cuối danh sách.
+• Bấm quay lại giữa chừng, đổi Danh sách và Theo nhóm, gõ rồi xóa tìm kiếm.
+  Kiểm tra vị trí cuộn và vùng bấm sau khi hiệu ứng dừng.
+• Thử nền sáng, tối, Liquid Glass, Màu đặc và tắt hiệu ứng trong suốt của
+  Windows. Bật lại, kéo Sắc độ và khởi động lại dock để kiểm tra lưu cấu hình.
+• Nhom-ung-dung.html chỉ mô phỏng thao tác, không đo tốc độ của Windows.
+
+Kiểm tra cài đặt 3.4.2 trên Windows 11
 • Mở Nhanh trước khi chạy dock. Thử cả ba chế độ ẩn, bốn vị trí, sáu
   công tắc. Chuyển thẻ bằng Ctrl + Tab và Ctrl + Shift + Tab, sau đó mở lại.
 • Trong Cài đặt dock, cuộn xuống Hiệu ứng. Bấm Ctrl + F, gõ “tu an” rồi
@@ -35,7 +49,7 @@ Kiểm tra cài đặt 3.4.1 trên Windows 11
 • Nếu nâng cấp từ 3.4, kiểm tra thẻ, vị trí cuộn, cài đặt ẩn khi toàn màn
   hình và kéo dock. Chọn Cài đặt nhanh để xem các mục thường dùng.
 
-Kiểm tra chuyển động 3.4.1 trên Windows 11
+Kiểm tra chuyển động 3.4.2 trên Windows 11
 • Dùng 1, 4, 7 rồi hơn 24 cửa sổ. Thử một cửa sổ đang thu nhỏ và hai màn
   hình khác DPI. Mở Tổng quan, nhấn Esc ngay, mở lại khi đang thu. Kiểm tra
   không còn ảnh nổi. Lọc còn 0 kết quả, xóa bộ lọc và đi đến hàng cuối

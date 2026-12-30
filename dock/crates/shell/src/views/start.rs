@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
 //! Start and search are one panel: typing turns the first into the second.
@@ -14,7 +15,7 @@ fn tile_count(st:&State)->usize{
 }
 const PAD: f32 = 18.0;
 const COLS: usize = 6;
-const TILE: f32 = 92.0;
+use smooth_core::start_layout::{Catalog, Grid, CARD_ROW, HEADER, TILE};
 pub const ROWS: usize = 7;
 const ROW: f32 = 50.0;
 /// The card next to the results: its picture, names and button, and a line for everything else that can be done.
@@ -47,12 +48,21 @@ pub fn size(st: &State, ctx: Ctx) -> (f32, f32) {
         let list = st.results.iter().take(ROWS).map(|h| CARD + h.more.len() as f32 * LINE).fold(list, f32::max);
         return (800.0f32.min(ctx.w - 24.0), PAD + 48.0 + 12.0 + list + 12.0 + 20.0 + PAD);
     }
-    let pins = tile_count(st).div_ceil(COLS).clamp(1, 3) as f32;
-    let recent = if st.cfg.search.recent && st.folder.is_none() { st.recent.len().min(6).div_ceil(2) as f32 } else { 0.0 };
-    // Pins, recent files and the beginning of all apps, so that it is clear there is more below.
-    let apps = if listed(st).is_empty() { 0.0 } else { 34.0 + 2.4 * TILE };
-    let list = 30.0 + pins * TILE + if recent > 0.0 { 34.0 + recent * 48.0 } else { 0.0 } + apps;
-    (640.0, (PAD + 48.0 + 12.0 + list + 10.0 + 40.0 + PAD).min(ctx.h - 24.0))
+    let margin = if st.cfg.bar.rail >= 2 { 88. } else { 24. };
+    let width = 640.0f32.min((ctx.w - margin).max(1.));
+    let grid = grid(st, width - PAD * 2.);
+    (width, grid.preferred.min((ctx.h - 24.).max(1.)))
+}
+
+fn grid(st: &State, width: f32) -> Grid {
+    let catalog = if listed(st).is_empty() {
+        Catalog::None
+    } else if grouped(st) {
+        Catalog::Groups(st.catalog.iter().filter(|g| !g.is_empty()).count())
+    } else {
+        Catalog::Apps(listed(st).len())
+    };
+    Grid::new(width, tile_count(st), recent(st), !resume(st).is_empty(), catalog, st.folder.is_some())
 }
 
 pub fn draw(ui: &mut Ui) {
@@ -70,24 +80,21 @@ pub fn draw(ui: &mut Ui) {
     }
     let mut foot = a.cut_bottom(40.0);
     a.cut_bottom(10.0);
-    let list = 30.0
-        + tile_count(st).div_ceil(COLS).max(1) as f32 * TILE
-        + if recent(st) > 0 { 34.0 + recent(st).div_ceil(2) as f32 * 48.0 } else { 0.0 }
-        + catalog_height(st);
-    ui.out.body = Some((a, list));
+    ui.out.body = Some((a, grid(st, a.w).height));
 
     if st.search_page {
+        let width = foot.w / 3.;
         for (ic,name,act) in [
             (g::DOWNLOAD,ll("Tải xuống","Downloads"),Act::Downloads),
             (g::WINDOW,ll("Cửa sổ","Windows"),Act::Desktop(Desk::Overview)),
             (g::SETTINGS,ll("Cài đặt","Settings"),Act::Url("ms-settings:".into()))
         ] {
-            let b=foot.cut_left(192.0).inset(4.0,2.0);
+            let b=foot.cut_left(width).inset(4.0,2.0);
             ui.button(b,Some(ic),name,Kind::Primary,act);
         }
         return;
     }
-    let me = foot.cut_left(260.0);
+    let me = foot.cut_left((foot.w - 124.).clamp(0., 260.));
     let pic = rect(me.x, me.cy() - 15.0, 30.0, 30.0);
     ui.p.fill(pic, 15.0, c.accent);
     let name = if st.user.is_empty() { &st.cfg.general.name } else { &st.user };
@@ -125,17 +132,22 @@ fn tile(ui: &mut Ui, r: Rect, id: &str) {
 pub fn body(ui: &mut Ui) {
     let (st, c) = (ui.st, ui.c);
     let mut a = ui.p.area();
-    let mut head=a.cut_top(30.0).inset(6.0,0.0);
+    let (columns, groups) = Grid::tracks(a.w);
+    let mut head=a.cut_top(HEADER).inset(6.0,0.0);
     let title=if let Some(i)=st.folder.and_then(|k|k.checked_sub(32)).and_then(|i|smooth_core::desk::LABELS.get(i as usize)){*i}else if st.search_page {ll("Truy cập nhanh","Quick access")}else{st.folder.and_then(|g| GROUPS.get(g as usize).copied()).unwrap_or_else(||tr("Pinned"))};
-    ui.right(ll("Chuột phải để xếp nhóm","Right-click to group"),head.cut_right(214.0),12.0,400,c.faint);
+    if let Some(items) = category_ids(st) {
+        ui.right(&items.len().to_string(), head.cut_right(60.), 13., 600, c.dim);
+    } else if head.w >= 410. {
+        ui.right(ll("Chuột phải để xếp nhóm","Right-click to group"),head.cut_right(214.0),12.0,400,c.faint);
+    }
     ui.text(title,head,14.0,600,c.text);
     let ids=pinned(st);
     let pins=if let Some(items)=category_ids(st){items.iter().map(|id|Tile::App(id.as_str())).collect()}else if st.search_page {ids.iter().take(COLS).map(|id|Tile::App(id)).collect()}else{tiles(&ids,&st.cfg.bar.start_groups,st.folder)};
     if pins.is_empty() {
         ui.text(tr("Right-click an app to pin it here"), a.cut_top(TILE).inset(6.0, 0.0), 13.0, 400, c.faint);
     }
-    for row in pins.chunks(COLS) {
-        for (id, r) in row.iter().zip(a.cut_top(TILE).columns(COLS, 0.0)) {
+    for row in pins.chunks(columns) {
+        for (id, r) in row.iter().zip(a.cut_top(TILE).columns(columns, 0.0)) {
             match id {
                 Tile::App(name)=>tile(ui,r,name),
                 Tile::Group(g,items)=>{
@@ -166,7 +178,7 @@ pub fn body(ui: &mut Ui) {
             }
         }
     }
-    catalog_view(ui,a);
+    catalog_view(ui, a, columns, groups);
 }
 
 fn results(ui: &mut Ui, mut a: Rect) {
@@ -253,25 +265,7 @@ fn category_ids(st: &State) -> Option<&[String]> {
 fn resume(st:&State)->&[String] {
     if st.cfg.bar.resume_apps && !listed(st).is_empty() {st.resume.items()} else {&[]}
 }
-fn catalog_height(st:&State)->f32{
-    base_height(st)+if resume(st).is_empty(){0.}else{76.}
-}
-fn base_height(st: &State) -> f32 {
-    if listed(st).is_empty() {
-        return 0.;
-    }
-    if !grouped(st) {
-        return 34. + listed(st).len().div_ceil(COLS) as f32 * TILE;
-    }
-    40. + st
-        .catalog
-        .iter()
-        .filter(|g| !g.is_empty())
-        .count()
-        .div_ceil(3) as f32
-        * 108.
-}
-fn catalog_view(ui: &mut Ui, mut a: Rect) {
+fn catalog_view(ui: &mut Ui, mut a: Rect, columns: usize, group_columns: usize) {
     let (st, c) = (ui.st, ui.c);
     if listed(st).is_empty() {
         return;
@@ -305,8 +299,8 @@ fn catalog_view(ui: &mut Ui, mut a: Rect) {
     );
     ui.text(tr("All apps"), head, 14., 600, c.text);
     if !grouped(st) {
-        for row in listed(st).chunks(COLS) {
-            for (app, r) in row.iter().zip(a.cut_top(TILE).columns(COLS, 0.)) {
+        for row in listed(st).chunks(columns) {
+            for (app, r) in row.iter().zip(a.cut_top(TILE).columns(columns, 0.)) {
                 tile(ui, r, &app.id);
             }
         }
@@ -318,14 +312,14 @@ fn catalog_view(ui: &mut Ui, mut a: Rect) {
         .enumerate()
         .filter(|(_, items)| !items.is_empty())
         .collect();
-    for group in groups.chunks(3) {
-        for ((i, items), boxr) in group.iter().zip(a.cut_top(108.).columns(3, 4.)) {
+    for group in groups.chunks(group_columns) {
+        for ((i, items), boxr) in group.iter().zip(a.cut_top(CARD_ROW).columns(group_columns, 4.)) {
             let label = smooth_core::desk::LABELS[*i];
             let mut card = boxr.inset(3., 4.);
             ui.p.fill_gradient(
                 card,
                 17.,
-                &[(0., c.accent.alpha(0.15)), (1., c.card.alpha(0.65))],
+                &[(0., c.accent.alpha(0.15)), (1., c.card)],
                 false,
             );
             ui.p.stroke(card.inset(0.5, 0.5), 16.5, 1., c.line);

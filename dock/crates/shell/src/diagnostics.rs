@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Luu Ly Desktop 3.1, 2026-12-29. Explicit --render ll-live diagnostics.
@@ -62,7 +63,7 @@ impl Probe {
 
 pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
     let mut p=Probe{file: std::fs::File::create(file)?,times:Vec::with_capacity(900),last:Instant::now()};
-    p.note("Luu Ly 3.4 | Windows composition checks. Esc cancels.")?;
+    p.note("Luu Ly 3.4.2 | Windows composition checks. Esc cancels.")?;
     win::register()?;
     let mut display=util::monitors().into_iter().next().ok_or_else(Error::from_thread)?;
     util::within_work_area(&mut display);
@@ -142,6 +143,41 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
         check(screen.surface(layer).is_none())?;
         p.note(&format!("PASS open and close {label}"))?;
     }
+    // Keep one physical popup alive through every change. Opening a new
+    // popup for each scene would skip the page transition that regressed.
+    let saved = (st.cfg.clone(), st.apps.clone(), st.catalog.clone(), st.pal.clone());
+    crate::render::sample_catalog(st);
+    st.cfg.look.liquid = true;
+    st.pal = smooth_core::color::Palette::material(st.pal.dark, st.accent, 0.45, look.transparency);
+    screen.restyle(st, motion, !look.transparency, None)?;
+    shown.panel = Some(Panel { what: What::Start, monitor: display.id, from: r });
+    for id in [None, Some(33), None, Some(34), None] {
+        st.folder = id;
+        screen.refresh(st, motion, &shown, topic::ALL)?;
+        p.wait(&mut screen, 400)?;
+        let pop = screen.surface(Slot::Pop).ok_or_else(Error::from_thread)?;
+        let targets = pop.page.order().into_iter().filter(|&place| {
+            pop.page.spot(place).is_some_and(|spot| match &spot.act {
+                crate::state::Act::Launch(_) => id.is_some(),
+                crate::state::Act::Folder(Some(n)) => id.is_none() && *n >= 32,
+                _ => false,
+            })
+        }).collect::<Vec<_>>();
+        check(targets.len() == match id { Some(33) => 72, Some(34) => 5, _ => 2 })?;
+        screen.with(st, motion, Slot::Pop, |cx,s| s.page.scroll(cx, &What::Start, 10000.))
+            .ok_or_else(Error::from_thread)??;
+        p.wait(&mut screen, 350)?;
+        let last = *targets.last().ok_or_else(Error::from_thread)?;
+        let (_, hit) = screen.spot(Slot::Pop, last).ok_or_else(Error::from_thread)?;
+        check(screen.hit(st, hit.cx(), hit.cy()) == Some((Slot::Pop, Some(last))))?;
+    }
+    shown = Shown::default();
+    screen.refresh(st, motion, &shown, topic::ALL)?;
+    p.wait(&mut screen, 240)?;
+    (st.cfg, st.apps, st.catalog, st.pal) = saved;
+    screen.restyle(st, motion, !look.transparency, None)?;
+    screen.refresh(st, motion, &shown, topic::ALL)?;
+    p.note("PASS Start same-popup round trips and last tile hit in groups of 72 and 5")?;
     screen.step_aside(st,motion,Side::Gone,Some(r.cx()));
     p.wait(&mut screen,560)?;
     screen.step_aside(st,motion,Side::Here,Some(r.cx()));

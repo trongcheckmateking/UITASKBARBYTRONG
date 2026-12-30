@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
@@ -584,6 +585,16 @@ impl State {
         let app = self.apps.iter().find(|a| a.id == *id).or_else(|| self.apps.iter().filter(|a| under(&a.id)).max_by_key(|a| a.id.len()));
         app.or_else(|| self.apps.iter().find(|a| !name.is_empty() && a.name == *name)).map_or(id, |a| &a.id).clone()
     }
+    pub fn refresh_catalog(&mut self) {
+        self.catalog = smooth_core::desk::catalog(self.apps.iter().map(|a| (a.name.as_str(), a.id.as_str())));
+        if let Some(i) = self.folder.and_then(|n| n.checked_sub(32)) {
+            if self.catalog.get(i as usize).is_none_or(|group| group.is_empty()) {
+                self.folder = None;
+            }
+        }
+        self.resume.prune(|id| self.apps.iter().any(|a| a.id == id));
+    }
+
     pub fn app_name(&self, id: &str) -> String {
         if let Some(a) = self.app(id) {
             return a.name.clone();

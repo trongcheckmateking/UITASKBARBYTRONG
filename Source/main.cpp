@@ -163,7 +163,7 @@ static HANDLE verifyEngine() {
         CreateFileW(engine, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (f == INVALID_HANDLE_VALUE)
         return NULL;
-    static const BYTE expected[] = {0x00, 0x41, 0x5e, 0x25, 0x43, 0x06, 0xf2, 0xdc, 0x95, 0xb3, 0x5e, 0xa6, 0x3a, 0x7b, 0x41, 0x92, 0x11, 0xac, 0x91, 0x8c, 0x42, 0xc6, 0xfe, 0xa9, 0xf6, 0x87, 0xcd, 0xac, 0x45, 0x69, 0x0e, 0xc1};
+    static const BYTE expected[] = {0xc7, 0x06, 0xb1, 0x2c, 0x64, 0xc0, 0x16, 0x25, 0x5f, 0x29, 0xa2, 0x97, 0xfb, 0x40, 0x66, 0xaf, 0x19, 0xa5, 0x54, 0x81, 0x88, 0x10, 0xb5, 0x76, 0x2b, 0x20, 0x91, 0xd3, 0x54, 0xda, 0xf5, 0x8f};
     BCRYPT_ALG_HANDLE alg = NULL;
     BCRYPT_HASH_HANDLE hash = NULL;
     BYTE bytes[16384], sum[32];
@@ -213,7 +213,7 @@ static bool otherDock() {
 static HANDLE smooth(const wchar_t *args) {
     HANDLE lock = verifyEngine();
     if (!lock) {
-        alert(L"Thiếu tệp Lưu Ly Dock 3.4.1 hoặc nội dung đã thay đổi. Hãy kiểm tra lại thư mục Engine.");
+        alert(L"Thiếu tệp Lưu Ly Dock 3.4.2 hoặc nội dung đã thay đổi. Hãy kiểm tra lại thư mục Engine.");
         return NULL;
     }
     STARTUPINFOW si = {};
@@ -311,7 +311,7 @@ static void dock(int m, bool atLogin = false) {
                  L"hoặc Thoát hẳn để trả lại thanh cũ. Tiếp tục?"))
         return;
     if (m && !get(L"notice3", 0)) {
-        if (!confirm(L"Lưu Ly Dock 3.4.1 dùng mã Smooth đã sửa đổi. Tệp chưa ký số. Chỉ tiếp tục nếu bạn tin "
+        if (!confirm(L"Lưu Ly Dock 3.4.2 dùng mã Smooth đã sửa đổi. Tệp chưa ký số. Chỉ tiếp tục nếu bạn tin "
                      L"cậy nguồn tệp. Mở dock?"))
             return;
         num(L"notice3", 1);

@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
 //! What each piece of glass shows. Views only read the state; clicking returns an `Act`.
@@ -154,7 +155,7 @@ pub fn key(st: &State, w: &What) -> Key {
         What::Clips => ("clips".into(), format!("{:?}", st.sort)),
         // The results are chrome, not a list, and the panel changes size: a page change.
         What::Downloads => (format!("downloads-{}",st.file_tab),String::new()),
-        What::Start => (format!("start{}-{}-{:?}",st.draft(Field::Search).is_empty(),st.search_page,st.folder),String::new()),
+        What::Start => (format!("start{}-{}-{:?}",st.draft(Field::Search).trim().is_empty(),st.search_page,st.folder),st.cfg.bar.group_catalog.to_string()),
         What::Update => (format!("update{:?}", std::mem::discriminant(&st.update.stage)), String::new()),
         What::Settings(p) => ("settings".into(), format!("{p:?}")),
         w => (format!("{w:?}"), String::new()),

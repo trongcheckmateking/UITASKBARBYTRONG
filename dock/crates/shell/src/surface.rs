@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
@@ -5,7 +6,7 @@
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
 //! A piece of glass together with what is in it. Painting happens only here; everything that
 //! moves is handed to the compositor.
-use crate::state::{Field, State, What};
+use crate::state::{Act, Field, State, What};
 use crate::ui::{draw_sprite, Ctx, Drawn, Out, Spot, Sprite, Ui};
 use crate::views;
 use smooth_compose::glass::{fade, go, scale, zoom};
@@ -243,6 +244,12 @@ pub const STEP: f32 = 5.5;
 /// One content of the glass. Another panel is a new page fading in; another list under the
 /// same chrome keeps this page and cross-fades only the list.
 pub struct Page {
+    // Only these parents are pinned to screen coordinates. Animate the
+    // children locally so a transition can never replace the pin expression.
+    anchor: ContainerVisual,
+    anchor_above: ContainerVisual,
+    start_home: bool,
+    folder: Option<u8>,
     root: ContainerVisual,
     above: ContainerVisual,
     chrome: Layer,
@@ -274,9 +281,16 @@ impl Page {
         let (root, above) = (c.CreateContainerVisual()?, c.CreateContainerVisual()?);
         let chrome = cx.gfx.layer()?;
         root.Children()?.InsertAtTop(&chrome.visual)?;
-        glass.content.Children()?.InsertAtTop(&root)?;
-        glass.above.Children()?.InsertAtTop(&above)?;
+        let (anchor, anchor_above) = (c.CreateContainerVisual()?, c.CreateContainerVisual()?);
+        anchor.Children()?.InsertAtTop(&root)?;
+        anchor_above.Children()?.InsertAtTop(&above)?;
+        glass.content.Children()?.InsertAtTop(&anchor)?;
+        glass.above.Children()?.InsertAtTop(&anchor_above)?;
         Ok(Page {
+            anchor,
+            anchor_above,
+            start_home: false,
+            folder: None,
             root,
             above,
             chrome,
@@ -297,6 +311,21 @@ impl Page {
             held: None,
             out: Out::default(),
         })
+    }
+
+    fn pin(&mut self, glass: &Glass, size: Rect) -> Result<()> {
+        self.size = size;
+        for (pin, page) in [(&self.anchor, &self.root), (&self.anchor_above, &self.above)] {
+            glass.pin(pin, size.w, size.h)?;
+            page.SetSize(Vector2 { X: size.w, Y: size.h })?;
+        }
+        Ok(())
+    }
+
+    fn folder_card(&self, id: u8) -> Option<Rect> {
+        let body = self.body.as_ref()?;
+        let index = body.out.spots.iter().position(|s| matches!(s.act, Act::Folder(Some(i)) if i == id))?;
+        self.place(Place::Body(index)).filter(|r| self.in_view(*r))
     }
 
     fn drop_part(&self, v: &impl Interface) {
@@ -337,6 +366,9 @@ impl Page {
     /// `at`: the glass' target in units of the interface. `swap`: another list under the same
     /// chrome, so the list cross-fades and starts at its top, however alike the two lists are.
     fn paint(&mut self, cx: &Cx, glass: &Glass, w: &What, at: Rect, swap: bool) -> Result<()> {
+        let launcher = matches!(w, What::Start) && !cx.st.search_page && cx.st.draft(Field::Search).trim().is_empty();
+        self.start_home = launcher && cx.st.folder.is_none();
+        self.folder = if launcher { cx.st.folder } else { None };
         let query = if matches!(w, What::Settings(_)) { cx.st.draft(Field::SettingsQuery).trim() } else { "" };
         let filter_changed = query != self.settings_query;
         if filter_changed { self.settings_query = query.to_owned(); }
@@ -345,9 +377,7 @@ impl Page {
         let k = cx.scale;
         let p = px(at, k);
         if (p.w, p.h) != (self.size.w, self.size.h) {
-            self.size = p;
-            glass.pin(&self.root, p.w, p.h)?;
-            glass.pin(&self.above, p.w, p.h)?;
+            self.pin(glass, p)?;
             // These are as large as the page.
             for f in [self.hover.take(), self.ring.take(), self.focus.take()].into_iter().flatten() {
                 self.drop_part(&f.visual);
@@ -840,8 +870,8 @@ impl Page {
         fade(&self.above, None, 0.0, time, Duration::ZERO)
     }
     fn remove(&self, glass: &Glass) {
-        let _ = glass.content.Children().and_then(|c| c.Remove(&self.root));
-        let _ = glass.above.Children().and_then(|c| c.Remove(&self.above));
+        let _ = glass.content.Children().and_then(|c| c.Remove(&self.anchor));
+        let _ = glass.above.Children().and_then(|c| c.Remove(&self.anchor_above));
     }
     fn tick(&mut self, now: Instant) -> Option<Instant> {
         // Touching the compositor without need would wake this thread again, forever.
@@ -863,6 +893,7 @@ pub struct Surface {
     pub glass: Glass,
     pub page: Page,
     old: Vec<(Page, Instant)>,
+    home_scroll: f32,
     /// Where it is or is heading, in units of the interface.
     pub rect: Rect,
 }
@@ -876,7 +907,7 @@ impl Surface {
         }
         glass.style(style, &cx.st.pal)?;
         glass.set_anchor(anchor.0, anchor.1)?;
-        let mut s = Surface { what: what.clone(), key: views::key(cx.st, what), swapped: false, page: Page::new(cx, &glass)?, glass, old: vec![], rect: r };
+        let mut s = Surface { what: what.clone(), key: views::key(cx.st, what), swapped: false, page: Page::new(cx, &glass)?, glass, old: vec![], home_scroll: 0., rect: r };
         s.glass.move_to(s.shape(cx, r), None)?;
         s.page.paint(cx, &s.glass, what, r, false)?;
         Ok(s)
@@ -908,40 +939,66 @@ impl Surface {
                 let f = Frame::new(cx.gfx, (px(r, cx.scale).w, px(r, cx.scale).h), (2.0 * cx.scale).round(), cx.st.pal.accent)?;
                 f.go(at, 12.0 * cx.scale, None, Duration::ZERO)?;
                 next.root.Children()?.InsertAtTop(&f.visual)?;
-                next.size = px(r, cx.scale);
-                self.glass.pin(&next.root, next.size.w, next.size.h)?;
-                self.glass.pin(&next.above, next.size.w, next.size.h)?;
+                next.pin(&self.glass, px(r, cx.scale))?;
                 next.ring = Some(f);
             }
             next.paint(cx, &self.glass, what, r, false)?;
-            let (out, into) = (cx.motion.content_out(), cx.motion.content_in());
-            if !into.is_zero() {
+            if self.page.start_home {
+                self.home_scroll = self.page.body.as_ref().map_or(0., |b| b.scroll);
+            }
+            if next.start_home && !other && self.home_scroll > 0. {
+                if let Some(b) = &mut next.body {
+                    b.resume(cx, what, self.home_scroll)?;
+                }
+            }
+            let mut out = cx.motion.content_out();
+            let into = cx.motion.content_in();
+            let folding = cx.st.cfg.bar.fold_panels && cx.motion.style == smooth_motion::Style::Springy;
+            let card = if !folding || into.is_zero() {
+                None
+            } else if self.page.start_home {
+                next.folder.and_then(|id| self.page.folder_card(id)).map(|q| (q, self.rect))
+            } else if next.start_home {
+                self.page.folder.and_then(|id| next.folder_card(id)).map(|q| (q, r))
+            } else {
+                None
+            };
+            if let Some((q, source)) = card {
+                // Map the same visible tile to both pages after scroll restoration.
+                let opening = next.folder.is_some();
+                out = out.mul_f32(if opening { 1.5 } else { 2.0 });
+                let pivot = |target| {
+                    let (x, y) = smooth_core::start_layout::pivot(q, source, target, cx.scale);
+                    Vector3 { X: x, Y: y, Z: 0. }
+                };
+                for v in [&next.root, &next.above] {
+                    v.SetCenterPoint(pivot(r))?;
+                    scale(v, Some(if opening { 0.76 } else { 1.04 }), 1., cx.motion.folder(), Duration::ZERO)?;
+                    fade(v, Some(0.), 1., into, Duration::ZERO)?;
+                }
+                for v in [&self.page.root, &self.page.above] {
+                    v.SetCenterPoint(pivot(self.rect))?;
+                    zoom(v, None, if opening { 1.045 } else { 0.76 }, out)?;
+                }
+            } else if !into.is_zero() {
                 let (ax, ay) = self.glass.anchor();
                 for v in [&next.root, &next.above] {
-                    fade(v, Some(0.0), 1.0, into, out.mul_f32(0.5))?;
-                    // It opens up together with the glass.
-                    v.SetCenterPoint(Vector3 { X: next.size.w * ax, Y: next.size.h * ay, Z: 0.0 })?;
-                    if matches!(what, What::Downloads) {
-                        let dx = self.page.tab_delta(cx, what);
-                        self.glass.slide_page(v, next.size.w, next.size.h, dx, cx.motion.follow())?;
-                    } else if matches!(what, What::Start) {
-                        // The relative offset lives on a compositor layer, never on the hit targets.
-                        let dx=if cx.st.folder.is_some() || cx.st.search_page || !cx.st.draft(Field::Search).is_empty(){22.0}else{-18.0};
-                        self.glass.slide_page(v,next.size.w,next.size.h,dx*cx.scale,cx.motion.follow())?;
-                        let folder=cx.st.folder.is_some() && cx.st.cfg.bar.fold_panels && cx.motion.style==smooth_motion::Style::Springy;
-                        if folder{v.SetCenterPoint(Vector3{X:next.size.w*0.5,Y:next.size.h*0.46,Z:0.})?;}
-                        zoom(v,Some(if folder{0.78}else{0.97}),1.0,into.mul_f32(1.46))?;
-                    }else{
-                        zoom(v,Some(0.95),1.0,into*3)?;
+                    fade(v, Some(0.), 1., into, out.mul_f32(0.32))?;
+                    v.SetCenterPoint(Vector3 { X: next.size.w * ax, Y: next.size.h * ay, Z: 0. })?;
+                    if matches!(what, What::Downloads | What::Start) {
+                        let dx = if matches!(what, What::Downloads) {
+                            self.page.tab_delta(cx, what)
+                        } else if next.start_home { -14. * cx.scale } else { 16. * cx.scale };
+                        go(v, h!("Offset.X"), Some(dx), 0., cx.motion.follow(), Duration::ZERO)?;
+                        if matches!(what, What::Start) && folding {
+                            zoom(v, Some(0.965), 1., into.mul_f32(1.4))?;
+                        }
+                    } else {
+                        zoom(v, Some(0.95), 1., into * 3)?;
                     }
                 }
             }
             let was = std::mem::replace(&mut self.page, next);
-            if matches!(what,What::Start)&&cx.st.cfg.bar.fold_panels&&!out.is_zero()&&cx.motion.style==smooth_motion::Style::Springy{
-                for v in [&was.root,&was.above]{
-                    zoom(v,None,if cx.st.folder.is_none(){0.82}else{1.045},out)?;
-                }
-            }
             was.leave(out)?;
             self.old.push((was, Instant::now() + out));
         } else if sized || other || dirty & views::topics(what) != 0 {

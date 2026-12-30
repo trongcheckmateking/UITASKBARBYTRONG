@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lưu Ly 3.4.2 · Nhóm ứng dụng</title>
+<style>
+*{box-sizing:border-box}
+:root{font:14px/1.4 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;color-scheme:dark;color:#f7faff;--tile:#ffffff10;--line:#ffffff17;--surface:#141821f7;--edge:#ffffff25;--accent:#bcd6ff}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:1fr auto;justify-items:center;padding:14px;gap:15px;background:linear-gradient(150deg,#172c5636,#06081445),url(Art/Alpenglow.png) center/cover #172342;overflow:hidden}
+body.liquid{--tile:#ffffff14;--line:#ffffff32;--surface:linear-gradient(154deg,#94aacf65,#1829478c 13%,#0a132899 66%,#091327b8);--edge:#ffffff69}
+button,input{font:inherit;color:inherit;border:0;background:transparent}
+button{cursor:pointer;transition:background-color .15s,transform .17s;touch-action:manipulation}
+button:hover{background-color:#ffffff20}
+button:active{transform:scale(.955)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;flex:none}
+.glass{background:var(--surface);border:1px solid var(--edge);box-shadow:0 23px 52px #0207144d,0 6px 14px #05091622;backdrop-filter:blur(24px) saturate(1.24)}
+.liquid .glass{box-shadow:inset 0 1px 1px #ffffff5e,inset 0 -1px 1px #b9daff45,0 22px 58px #03071452,0 4px 14px #07102940}
+main{align-self:end;width:min(640px,calc(100vw - 28px));height:auto;max-height:min(656px,calc(100dvh - 104px));min-height:0;border-radius:28px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;transform-origin:50% 100%}
+header,footer,nav,.line,.search,.card>span,.icons,#profile{display:flex;align-items:center}
+header{gap:7px;padding:17px 16px 12px}
+.search{background:#070c1c42;border:1px solid var(--line);border-radius:16px;flex:1;min-width:0;padding-left:14px;color:#e2eaff}
+input{height:44px;min-width:0;width:100%;border-radius:13px;padding:0 12px;color:white}
+input::placeholder{color:#d3dcf0}
+.round{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;flex:none}
+#scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#deeaff70 transparent;scrollbar-gutter:stable both-edges;padding:0 10px 6px}
+#page{isolation:isolate}
+h2{font-size:14px;margin:0;padding:0 5px;font-weight:620}
+.line{justify-content:space-between;min-height:39px;margin:0 0 4px}
+small,.muted{color:#d4dff2;font-size:12px}
+.line button{display:flex;align-items:center;gap:7px;padding:6px 14px;color:#132130;background:var(--accent);border-radius:13px;font-size:12px;font-weight:600}
+.line button svg{width:16px;height:16px}
+.line button:hover{background:#dbe9ff}
+.line>small{margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:4px}
+.app{height:87px;border-radius:16px;display:grid;justify-items:center;align-content:center;gap:7px;min-width:0}
+.app>span:last-child{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{min-width:0;text-align:left;padding:12px 13px 15px;background:linear-gradient(158deg,#b6ceff25,transparent 60%),var(--tile);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 #fff1,0 2px 6px #00102614}
+.card:hover{transform:translateY(-2px);background-color:#ffffff27}
+.card>span{justify-content:space-between;gap:5px;font-size:13px;font-weight:600}
+.card small{font-weight:450}
+.icons{margin-top:15px;min-height:32px}
+.icon{display:inline-grid;place-items:center;width:40px;aspect-ratio:1;border-radius:27%;background:linear-gradient(145deg,var(--a),var(--b));font-size:20px;font-weight:700;box-shadow:0 3px 6px #0312322e,inset 0 1px 1px #fff5,inset 0 -1px 1px #0002;color:#fff;text-shadow:0 1px 2px #0002;font-family:'Segoe UI',system-ui,sans-serif}
+.icons .icon{width:min(22%,31px);font-size:15px}
+footer{gap:3px;padding:10px 20px;border-top:1px solid var(--line);background:#0a102316}
+#profile{gap:10px;margin-right:auto;font-size:13px;font-weight:550}
+.avatar{width:32px;height:32px;display:grid;place-items:center;background:var(--accent);border-radius:50%;color:#10233a}
+footer small{font-size:11px;letter-spacing:.02em}
+nav{grid-row:2;padding:6px 9px;border-radius:28px;gap:5px;max-width:calc(100vw - 12px)}
+nav button{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 13px;border-radius:21px;font-size:13px;font-weight:540}
+nav button[aria-pressed=true]{background:#dcecff25;box-shadow:inset 0 1px 1px #ffffff2e}
+nav button[aria-pressed=true] svg{color:#bddaff}
+nav #start{width:44px;height:44px;padding:0;border-radius:18px}
+#start svg{fill:currentColor;stroke:none;width:24px;height:24px}
+.sep{width:1px;height:23px;background:var(--line);margin:0 5px}
+#status{position:fixed;z-index:3;top:22px;left:50%;transform:translateX(-50%);border-radius:20px;background:#0c172bee;padding:10px 20px;box-shadow:0 8px 30px #0004;max-width:90vw;font-size:13px;pointer-events:none}
+[hidden]{display:none!important}
+#empty{text-align:center;padding:40px 0}
+@media(max-width:575px){
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body{padding:8px 6px;gap:10px}main{width:calc(100vw - 12px);max-height:calc(100dvh - 88px)}
+ header{padding:11px 9px 8px;gap:2px}#scroll{padding:0 6px}.card{padding:10px 9px 13px}
+ .cards{gap:7px}.app{height:77px}nav button{font-size:12px;padding:10px 8px;gap:4px}
+ .sep{margin:0 1px}nav{padding:5px}.icon{width:34px}#search{font-size:12px}
+ footer{padding:9px 13px}
+}
+@media(max-width:360px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cards{grid-template-columns:1fr}nav button:not(#start) svg{display:none}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+body.still button{transition:none}
+</style>
+<body class="liquid">
+<main class="glass" id="panel">
+ <header>
+  <button class="round" id="back" aria-label="Quay lại" hidden><svg viewBox="0 0 24 24"><path d="M11 5l-7 7 7 7M4 12h16"/></svg></button>
+  <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.4"/><path d="m16 16 5 5"/></svg><input id="search" type="search" autocomplete="off" aria-label="Tìm ứng dụng" placeholder="Tìm ứng dụng"></label>
+  <button id="close" class="round" aria-label="Đóng Start"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+ </header>
+ <section id="scroll"><div id="page"></div></section>
+ <footer><span id="profile"><span class="avatar">T</span>Trọng</span><small>Lưu Ly 3.4.2 · Bản xem thử</small></footer>
+</main>
+<nav class="glass" aria-label="Điều khiển">
+ <button id="start" aria-label="Start" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></svg></button>
+ <div class="sep"></div>
+ <button id="glass" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 10Q4 12 4 14a8 8 0 0 0 16 0c0-4-4-8-8-13zM8 14a4 4 0 0 0 4 4"/></svg>Liquid Glass</button>
+ <button id="motion" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 12h5l4-9 3 18 4-9h4"/></svg>Hiệu ứng</button>
+</nav>
+<div id="status" role="status" hidden></div>
+<script>
+const $=s=>document.querySelector(s)
+const page=$('#page'),panel=$('#panel'),list=$('#scroll'),search=$('#search'),back=$('#back')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const data=[
+ ['AI','ChatGPT|Claude|Gemini|Copilot|DeepSeek|Perplexity|Ollama|NotebookLM'],
+ ['Microsoft','Word|Excel|PowerPoint|Outlook|OneNote|Teams|Edge|OneDrive|Access|Calendar|Calculator|To Do|Paint|Xbox|Photos|Notepad|Terminal|Store|Clock|Camera|Snipping Tool|Sticky Notes|Maps|Whiteboard'],
+ ['Lập trình','Git CMD|IDLE (Python)|Docker|GitHub|Python'],
+ ['Sáng tạo','Figma|Blender|Illustrator|Photoshop|Canva|CapCut|Lightroom|Krita'],
+ ['Liên lạc','Zalo|Discord|Telegram|Slack|Zoom|Messenger'],
+ ['Giải trí','Spotify|Steam|Netflix|VLC|YouTube'],
+ ['Trình duyệt','Chrome|Firefox|Brave|Opera'],
+ ['Công cụ','Files|Settings|WinRAR|7-Zip|PowerToys'],
+ ['Khác','Notes|Lưu Ly|Reader|Journal']
+].map(([name,s])=>({name,apps:s.split('|')}))
+for(let i=25;i<=72;i++)data[1].apps.push('Microsoft '+i)
+const apps=data.flatMap(g=>g.apps),pins=['Files','Edge','Word','Spotify','Figma','Settings']
+const colors=['#287cf4 #123aae','#34c38c #006541','#fc9a58 #c83c19','#32afff #0054b5','#9275ec #522bb4','#fe657f #b41162','#647b91 #28374d','#32cecf #066278']
+const special={'ChatGPT':['✳',1],'Claude':['✺',2],'Gemini':['✦',4],'Copilot':['∞',3],'Git CMD':['⟩_',6],'GitHub':['G',6],'Python':['Py',0],'Docker':['▦',3],'Files':['▰',2],'Settings':['⚙',6],'Spotify':['≋',1],'Edge':['e',7],'Figma':['F',5],'Word':['W',0],'Excel':['X',1],'PowerPoint':['P',2],'Outlook':['O',3],'Telegram':['➤',3],'Steam':['◎',6],'VLC':['△',2],'Netflix':['N',5]}
+function icon(n){
+ const [letter,c]=special[n]??[n[0],(apps.indexOf(n)+2)%colors.length]
+ const [a,b]=colors[c].split(' ')
+ return '<span class="icon" aria-hidden="true" style="--a:'+a+';--b:'+b+'">'+letter+'</span>'
+}
+const button=n=>'<button class="app" title="'+n+'">'+icon(n)+'<span>'+n+'</span></button>'
+const head=(name,n='')=>'<div class="line"><h2>'+name+'</h2><small>'+n+'</small></div>'
+const grid=a=>'<div class="grid">'+a.map(button).join('')+'</div>'
+const cards=()=>'<div class="cards">'+data.map((g,i)=>'<button class="card" data-i="'+i+'"><span>'+g.name+'<small>'+g.apps.length+'</small></span><span class="icons">'+g.apps.slice(0,4).map(icon).join('')+'</span></button>').join('')+'</div>'
+let group=-1, homeY=0, grouped=true, enabled=!reduced.matches, opened=true, timer
+function toast(s){const t=$('#status');t.textContent=s;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,1350)}
+function motion(el,frames,ms){
+ el.getAnimations().forEach(x=>x.cancel())
+ if(!enabled||reduced.matches)return null
+ return el.animate(frames,{duration:ms,easing:'cubic-bezier(.2,.74,.27,1)'})
+}
+function render(){
+ const q=search.value.toLocaleLowerCase('vi').trim()
+ back.hidden=group<0&&!q
+ if(q){
+   const found=apps.filter(n=>n.toLocaleLowerCase('vi').includes(q))
+   page.innerHTML=head('Kết quả',found.length)+(found.length?grid(found):'<div id="empty">Không tìm thấy ứng dụng</div>')
+ }else if(group>=0){
+   const g=data[group];page.innerHTML=head(g.name,g.apps.length+' ứng dụng')+grid(g.apps)
+ }else{
+   page.innerHTML=head('Đã ghim')+grid(pins)+'<div class="line"><h2>Tất cả ứng dụng</h2><button id="mode"><svg viewBox="0 0 24 24"><path d="M4 5h2v2H4zM4 11h2v2H4zM4 17h2v2H4zM10 6h10M10 12h10M10 18h10"/></svg>'+(grouped?'Danh sách':'Theo nhóm')+'</button></div>'+(grouped?cards():grid(apps))
+ }
+ list.scrollTop=0
+}
+function pivot(tile){
+ const a=tile.getBoundingClientRect(),b=page.getBoundingClientRect()
+ return (a.left+a.width/2-b.left)+'px '+(a.top+a.height/2-b.top)+'px'
+}
+function resizeFrom(h){
+ const end=panel.offsetHeight
+ if(!enabled||reduced.matches||Math.abs(h-end)<2)return
+ panel.getAnimations().forEach(x=>x.cancel())
+ panel.animate([{height:h+'px'},{height:end+'px'}],{duration:237,easing:'cubic-bezier(.22,.8,.28,1)'})
+}
+function enter(tile){
+ homeY=list.scrollTop
+ const a=tile.getBoundingClientRect(), b=list.getBoundingClientRect(), h=panel.offsetHeight
+ group=Number(tile.dataset.i);render();resizeFrom(h)
+ page.style.transformOrigin=(a.left+a.width/2-b.left)+'px '+(a.top+a.height/2-b.top)+'px'
+ motion(page,[{opacity:0,transform:'scale(.76)'},{opacity:1,transform:'scale(1.012)',offset:.73},{opacity:1,transform:'scale(1)'}],325)
+ back.focus({preventScroll:true})
+}
+function leave(){
+ if(search.value){search.value='';render();search.focus();return}
+ if(group<0){togglePanel();return}
+ const h=panel.offsetHeight,i=group, departing=page.cloneNode(true), box=page.getBoundingClientRect()
+ group=-1;render();resizeFrom(h);list.scrollTop=homeY
+ const tile=page.querySelector('[data-i="'+i+'"]')
+ page.style.transformOrigin=pivot(tile)
+ if(enabled&&!reduced.matches){
+   const dest=tile.getBoundingClientRect(),scene=list.getBoundingClientRect()
+   departing.removeAttribute('id');departing.inert=true
+   const cover=document.createElement('div'),parent=panel.getBoundingClientRect()
+   cover.style.cssText='position:absolute;overflow:hidden;pointer-events:none;left:'+(scene.left-parent.left)+'px;top:'+(scene.top-parent.top)+'px;width:'+scene.width+'px;height:'+scene.height+'px'
+   departing.style.cssText='position:absolute;top:'+(box.top-scene.top)+'px;left:'+(box.left-scene.left)+'px;width:'+box.width+'px;transform-origin:'+(dest.left+dest.width/2-box.left)+'px '+(dest.top+dest.height/2-box.top)+'px'
+   cover.append(departing);panel.append(cover)
+   const a=motion(departing,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.76)'}],160)
+   if(a){a.onfinish=a.oncancel=()=>cover.remove()}else cover.remove()
+ }
+ motion(page,[{opacity:0,transform:'scale(1.04)'},{opacity:1,transform:'scale(1)'}],230)
+ tile.focus({preventScroll:true})
+}
+function togglePanel(){
+ opened=!opened;$('#start').setAttribute('aria-pressed',opened)
+ if(opened){panel.hidden=false;motion(panel,[{opacity:0,transform:'scale(.54,.32)'},{opacity:1,transform:'scale(1.009,1.014)',offset:.74},{transform:'scale(1)'}],270)}
+ else{
+   const a=motion(panel,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.54,.32)'}],165)
+   if(a)a.onfinish=()=>{if(!opened)panel.hidden=true};else panel.hidden=true
+   $('#start').focus()
+ }
+}
+page.onclick=e=>{
+ const t=e.target.closest('button');if(!t)return
+ if(t.classList.contains('card'))enter(t)
+ else if(t.id==='mode'){grouped=!grouped;render();motion(page,[{opacity:.35},{opacity:1}],140)}
+ else toast('Ứng dụng mẫu · '+t.title)
+}
+back.onclick=leave;$('#close').onclick=$('#start').onclick=togglePanel
+search.oninput=render
+document.onkeydown=e=>{if(e.key==='Escape'&&opened){e.preventDefault();leave()}}
+$('#glass').onclick=e=>e.currentTarget.setAttribute('aria-pressed',document.body.classList.toggle('liquid'))
+function setMotion(on){
+ enabled=on&&!reduced.matches;document.body.classList.toggle('still',!enabled)
+ $('#motion').setAttribute('aria-pressed',enabled)
+ if(!enabled)document.getAnimations().forEach(a=>a.finish())
+}
+$('#motion').onclick=()=>{setMotion(!enabled);if(reduced.matches)toast('Hệ thống đang giảm chuyển động')}
+reduced.onchange=()=>setMotion(!reduced.matches)
+setMotion(enabled);render()
+</script>
+</body></html>
