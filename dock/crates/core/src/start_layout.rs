@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 //! One set of logical dimensions for Start painting, scrolling and hit targets.
 use crate::Rect;
@@ -56,10 +57,33 @@ pub fn pivot(card: Rect, source: Rect, target: Rect, scale: f32) -> (f32, f32) {
     ((x * scale).round(), (y * scale).round())
 }
 
+/// Centre in the scroll layer, in physical pixels. Its Offset.Y is rounded
+/// separately by Body::go, so its inverse must use exactly the same rounding.
+pub fn scroll_pivot(card: Rect, source: Rect, viewport: Rect, scroll: f32, scale: f32) -> (f32, f32) {
+    let (x, y) = pivot(card, source, viewport, scale);
+    (x, y + (scroll * scale).round())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::rect;
+
+    #[test]
+    fn zoom_origin_survives_fractional_scroll_and_clipping() {
+        let src = rect(92., 210., 640., 448.);
+        let area = rect(110., 288., 604., 302.);
+        for k in [1., 1.25, 1.5, 1.75, 2.] {
+            for scroll in [0., 4.8, 71.2, 441., 1920.5] {
+                for y in [0., 50., 125., 280., 420.] {
+                    let q = rect(220., y, 188., 100.);
+                    let (x, cy) = scroll_pivot(q, src, area, scroll, k);
+                    assert_eq!(cy - (scroll * k).round(), ((y - 28.).clamp(0., area.h) * k).round());
+                    assert_eq!(x, (296. * k).round());
+                }
+            }
+        }
+    }
 
     #[test]
     fn includes_resume_and_every_group_row() {

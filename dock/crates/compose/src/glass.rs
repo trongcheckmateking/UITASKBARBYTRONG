@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
@@ -109,6 +110,7 @@ pub struct Glass {
     fade_until: Cell<Option<Instant>>,
     /// Blurs what other glass of the same window shows underneath.
     frost: RefCell<Option<SpriteVisual>>,
+    highlight: RefCell<Option<CompositionLinearGradientBrush>>,
 }
 
 const NAMES: [&HSTRING; 5] = [h!("px"), h!("py"), h!("w"), h!("h"), h!("r")];
@@ -184,6 +186,7 @@ impl Glass {
             lifted: Cell::new(0.0),
             fade_until: Cell::new(None),
             frost: RefCell::new(None),
+            highlight: RefCell::new(None),
         })
     }
 
@@ -277,10 +280,30 @@ impl Glass {
         }
         self.rim.Shapes()?.GetAt(0)?.cast::<CompositionSpriteShape>()?.SetStrokeBrush(&rim)?;
 
+        self.highlight.replace(p.liquid.then_some(rim));
         self.shadow.SetBrush(&s.shadow)?;
         let r = s.shadow_reach;
         self.shadow.StartAnimation(h!("Offset"), &expr(&HSTRING::from(format!("Vector3(g.px - g.w * g.ax - {r}, g.py - g.h * g.ay - {r} + {}, 0)", (r * 0.18).round())))?)?;
         self.shadow.StartAnimation(h!("Size"), &expr(&HSTRING::from(format!("Vector2(g.w + {}, g.h + {})", r * 2.0, r * 2.0)))?)
+    }
+
+    /// A subtle travelling reflection on the existing rim. Optional on
+    /// compositors with limited brush animation support. No extra blur pass.
+    pub fn shine(&self, time: Duration, opening: bool) {
+        if time.is_zero() { return; }
+        let highlight = self.highlight.borrow();
+        let Some(brush) = highlight.as_ref() else { return };
+        let animate = || -> Result<()> {
+            let c = &self.gfx.compositor;
+            let a = c.CreateVector2KeyFrameAnimation()?;
+            let d = if opening { 0.31 } else { -0.26 };
+            let curve = c.CreateCubicBezierEasingFunction(Vector2 { X: 0.32, Y: 0. }, Vector2 { X: 0.5, Y: 1. })?;
+            a.InsertKeyFrameWithEasingFunction(0.42, Vector2 { X: d, Y: 0. }, &curve)?;
+            a.InsertKeyFrameWithEasingFunction(1., Vector2::default(), &curve)?;
+            a.SetDuration(span(time))?;
+            brush.StartAnimation(h!("StartPoint"), &a)
+        };
+        let _ = animate();
     }
 
     pub fn resize_overlay(&self, w: f32, h: f32) -> Result<()> {
@@ -394,6 +417,7 @@ impl Glass {
     pub fn unfold(&self,from:(f32,f32),time:Duration,side:bool)->Result<()>{
         if time.is_zero(){return self.show();}
         self.show()?;
+        self.shine(time, true);
         self.root.SetCenterPoint(Vector3{X:from.0,Y:from.1,Z:0.})?;
         let c=&self.gfx.compositor;
         let rise=c.CreateCubicBezierEasingFunction(Vector2{X:0.19,Y:0.72},Vector2{X:0.33,Y:1.0})?;
@@ -412,6 +436,7 @@ impl Glass {
     pub fn fold(&self,time:Duration,side:bool)->Result<()>{
         if time.is_zero()||!self.visible(){return self.hide();}
         self.visible.set(false);
+        self.shine(time, false);
         self.fade_until.set(Some(Instant::now()+time));
         let c=&self.gfx.compositor;
         let away=c.CreateCubicBezierEasingFunction(Vector2{X:0.33,Y:0.0},Vector2{X:0.66,Y:0.71})?;
@@ -501,6 +526,17 @@ pub fn fade(v: &impl Interface, from: Option<f32>, to: f32, time: Duration, dela
 
 /// Both sides of a visual's size, each animated on its own: other movements touch only one of them.
 const SIDES: [&HSTRING; 2] = [h!("Scale.X"), h!("Scale.Y")];
+
+/// Gentle initial acceleration when folding a grid back into a card.
+/// Omit the initial keyframe to inherit a still-running entrance animation.
+pub fn recede(v: &ContainerVisual, to: f32, time: Duration) -> Result<()> {
+    let c = v.Compositor()?;
+    let a = c.CreateScalarKeyFrameAnimation()?;
+    let ease = c.CreateCubicBezierEasingFunction(Vector2 { X: 0.29, Y: 0.06 }, Vector2 { X: 0.43, Y: 1. })?;
+    a.InsertKeyFrameWithEasingFunction(1., to, &ease)?;
+    a.SetDuration(span(time))?;
+    SIDES.iter().try_for_each(|n| v.StartAnimation(n, &a))
+}
 
 pub fn zoom(v: &impl Interface, from: Option<f32>, to: f32, time: Duration) -> Result<()> {
     let v: Visual = v.cast()?;

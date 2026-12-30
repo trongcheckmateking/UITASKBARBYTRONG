@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
@@ -249,6 +250,7 @@ pub struct Page {
     anchor: ContainerVisual,
     anchor_above: ContainerVisual,
     start_home: bool,
+    initial_scroll: f32,
     folder: Option<u8>,
     root: ContainerVisual,
     above: ContainerVisual,
@@ -290,6 +292,7 @@ impl Page {
             anchor,
             anchor_above,
             start_home: false,
+            initial_scroll: 0.,
             folder: None,
             root,
             above,
@@ -414,6 +417,10 @@ impl Page {
                         self.drop_part(&old.clip);
                         b.scroll = old.scroll.clamp(0.0, b.limit());
                         glide(&b.scroller, 0.0, -(b.scroll * k).round(), None)?;
+                    }
+                    if fresh && !swap && self.start_home && self.initial_scroll > 0. {
+                        b.scroll = std::mem::take(&mut self.initial_scroll).min(b.limit());
+                        b.scroller.SetOffset(Vector3 { X: 0., Y: -(b.scroll * k).round(), Z: 0. })?;
                     }
                     if let What::Settings(tab) = w {
                         if swap || fresh || filter_changed {
@@ -942,15 +949,13 @@ impl Surface {
                 next.pin(&self.glass, px(r, cx.scale))?;
                 next.ring = Some(f);
             }
-            next.paint(cx, &self.glass, what, r, false)?;
             if self.page.start_home {
                 self.home_scroll = self.page.body.as_ref().map_or(0., |b| b.scroll);
             }
-            if next.start_home && !other && self.home_scroll > 0. {
-                if let Some(b) = &mut next.body {
-                    b.resume(cx, what, self.home_scroll)?;
-                }
-            }
+            // Restore before selecting the strips. A deep scroll must not
+            // synchronously paint the first viewport only to discard it.
+            if !other && matches!(what, What::Start) { next.initial_scroll = self.home_scroll; }
+            next.paint(cx, &self.glass, what, r, false)?;
             let mut out = cx.motion.content_out();
             let into = cx.motion.content_in();
             let folding = cx.st.cfg.bar.fold_panels && cx.motion.style == smooth_motion::Style::Springy;
@@ -964,22 +969,28 @@ impl Surface {
                 None
             };
             if let Some((q, source)) = card {
-                // Map the same visible tile to both pages after scroll restoration.
                 let opening = next.folder.is_some();
-                out = out.mul_f32(if opening { 1.5 } else { 2.0 });
-                let pivot = |target| {
-                    let (x, y) = smooth_core::start_layout::pivot(q, source, target, cx.scale);
-                    Vector3 { X: x, Y: y, Z: 0. }
-                };
+                out = out.mul_f32(if opening { 1.55 } else { 1.85 });
+                // Scale inside the viewport clip. Search, account controls and
+                // scroll indicators never inherit the tile transform.
+                for (page, target, incoming) in [(&next, r, true), (&self.page, self.rect, false)] {
+                    if let Some(body) = &page.body {
+                        let (x, y) = smooth_core::start_layout::scroll_pivot(
+                            q, source, body.area.offset(target.x, target.y), body.scroll, cx.scale,
+                        );
+                        let v = &body.scroller;
+                        v.SetCenterPoint(Vector3 { X: x, Y: y, Z: 0. })?;
+                        if incoming {
+                            scale(v, Some(if opening { 0.79 } else { 1.035 }), 1., cx.motion.folder(), Duration::ZERO)?;
+                        } else {
+                            smooth_compose::glass::recede(v, if opening { 1.035 } else { 0.79 }, out)?;
+                        }
+                    }
+                }
                 for v in [&next.root, &next.above] {
-                    v.SetCenterPoint(pivot(r))?;
-                    scale(v, Some(if opening { 0.76 } else { 1.04 }), 1., cx.motion.folder(), Duration::ZERO)?;
                     fade(v, Some(0.), 1., into, Duration::ZERO)?;
                 }
-                for v in [&self.page.root, &self.page.above] {
-                    v.SetCenterPoint(pivot(self.rect))?;
-                    zoom(v, None, if opening { 1.045 } else { 0.76 }, out)?;
-                }
+                self.glass.shine(into.mul_f32(1.85), opening);
             } else if !into.is_zero() {
                 let (ax, ay) = self.glass.anchor();
                 for v in [&next.root, &next.above] {
@@ -999,8 +1010,16 @@ impl Surface {
                 }
             }
             let was = std::mem::replace(&mut self.page, next);
-            was.leave(out)?;
-            self.old.push((was, Instant::now() + out));
+            if matches!(what, What::Start) {
+                // Discard superseded pages on rapid Back -> open cycles.
+                for (obsolete, _) in self.old.drain(..) { obsolete.remove(&self.glass); }
+            }
+            if out.is_zero() {
+                was.remove(&self.glass);
+            } else {
+                was.leave(out)?;
+                self.old.push((was, Instant::now() + out));
+            }
         } else if sized || other || dirty & views::topics(what) != 0 {
             self.page.paint(cx, &self.glass, what, r, false)?;
         }
