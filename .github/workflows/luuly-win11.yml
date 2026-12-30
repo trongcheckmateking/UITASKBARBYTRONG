@@ -1,4 +1,4 @@
-name: Luu Ly Windows 11 Start QA
+name: Luu Ly Windows 11 Liquid Glass QA
 on:
   push:
     branches: [qa/luuly-win11]
@@ -28,9 +28,12 @@ jobs:
       - name: Attach test-only Start navigation probe
         run: |
           if ('${{ matrix.variant }}' -eq 'baseline') {
-            git restore --source=6009ea9fb55f4e141c792487180d77edd29ea1b3 -- dock
+            git restore --source=ee3c44faac035e37353a81d5b667ee77fac119a5 -- dock
             if ($LASTEXITCODE) {throw "Missing baseline"}
           }
+          $envName = '${{ matrix.variant }}'
+          if ($envName -eq 'candidate') { "RUSTFLAGS=--cfg luuly35 --check-cfg=cfg(luuly35)" >> $env:GITHUB_ENV }
+          else { "RUSTFLAGS=--check-cfg=cfg(luuly35)" >> $env:GITHUB_ENV }
           $cargo=Get-Content -Raw "dock/Cargo.toml"
           Set-Content -Path "dock/Cargo.toml" -Value $cargo.Replace('"Graphics",','"Graphics_Capture", "Win32_System_WinRT_Graphics_Capture", "Win32_System_WinRT_Direct3D11", "Graphics",') -Encoding utf8NoBOM
           $src="dock/crates/shell/src"

@@ -114,6 +114,67 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
     p.wait(&mut screen,550)?;
     mark(&mut p,&screen,"settled")?;
     p.wait(&mut screen,300)?;
+    // Close halfway and reverse from the current presentation value.
+    let mut opens = Vec::new();
+    let mut reused = 0;
+    let mut root_before = screen.surface(Slot::Pop).unwrap().glass.root.clone();
+    for i in 0..20 {
+        shown.panel = None;
+        screen.refresh(st,motion,&shown,topic::ALL)?;
+        p.wait(&mut screen, if i%2==0 {54} else {84})?;
+        check(screen.surface(Slot::Pop).is_none())?;
+        shown.panel = Some(Panel{what:What::Start,monitor:display.id,from});
+        let start = Instant::now();
+        screen.refresh(st,motion,&shown,topic::ALL)?;
+        let us = start.elapsed().as_micros();
+        let root_now = screen.surface(Slot::Pop).unwrap().glass.root.clone();
+        if root_before==root_now {reused+=1;}
+        root_before=root_now;
+        opens.push(us);
+        p.wait(&mut screen, if i%2==0 {75} else {150})?;
+    }
+    p.note(&format!("REVERSE reused={reused}/20 reopen_us={opens:?}"))?;
+    p.wait(&mut screen,420)?;
+    mark(&mut p,&screen,"reopened")?;
+    #[cfg(luuly35)]
+    p.note(&format!("LIVE native effect attached={}",screen.surface(Slot::Pop).unwrap().glass.refracting()))?;
+    // Full-colour wallpaper, plus a registered optical target. Only the
+    // background changes between the two series, not the source scene.
+    let mut target=vec![];
+    for y in 0..display.h {
+        for x in 0..display.w {
+            let a=(x+2*y).rem_euclid(39);
+            let b=(2*x-y).rem_euclid(71);
+            let color:[u8;4]=if a<4 {[235,184,122,255]} else if b<3 {[139,136,222,255]} else {[95,48,28,255]};
+            target.extend_from_slice(&color);
+        }
+    }
+    let grid=smooth_compose::Bitmap::new(display.w as u32,display.h as u32,target);
+    for (bg,name) in [(&image,"wall"),(&grid,"grid")] {
+        for mode in ["off","soft","strong"] {
+            #[cfg(luuly35)] {
+                use smooth_core::config::Refraction;
+                st.cfg.look.refraction = match mode {
+                    "off" => Refraction::Off, "soft" => Refraction::Soft, _=> Refraction::Strong
+                };
+            }
+            screen.restyle(st,motion,false,Some(bg))?;
+            screen.refresh(st,motion,&shown,topic::ALL)?;
+            p.wait(&mut screen,280)?;
+            mark(&mut p,&screen,&format!("{name}-{mode}"))?;
+            #[cfg(luuly35)] {
+                let active=screen.surface(Slot::Pop).unwrap().glass.refracting();
+                p.note(&format!("OPTICS {name} {mode} enabled={active}"))?;
+                check(active==(mode!="off"))?;
+            }
+        }
+    }
+    screen.restyle(st,motion,true,None)?;
+    screen.refresh(st,motion,&shown,topic::ALL)?;
+    p.wait(&mut screen,200)?;
+    mark(&mut p,&screen,"solid")?;
+    #[cfg(luuly35)] check(!screen.surface(Slot::Pop).unwrap().glass.refracting())?;
+    p.note("PASS solid fallback, wallpaper and lens target")?;
     updates.sort_unstable();sample.sort_unstable();
     let n=sample.len();
     check(n>2)?;

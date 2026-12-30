@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
@@ -64,7 +65,7 @@ impl Probe {
 
 pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
     let mut p=Probe{file: std::fs::File::create(file)?,times:Vec::with_capacity(900),last:Instant::now()};
-    p.note("Luu Ly 3.4.3 | Windows composition checks. Esc cancels.")?;
+    p.note("Luu Ly 3.5.0 | Windows composition checks. Esc cancels.")?;
     win::register()?;
     let mut display=util::monitors().into_iter().next().ok_or_else(Error::from_thread)?;
     util::within_work_area(&mut display);

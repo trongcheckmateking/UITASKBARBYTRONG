@@ -204,7 +204,7 @@ static int profile(char *buf, size_t cap, const Options &o) {
     }
     return snprintf(
         buf, cap,
-        "# Luu Ly Desktop 3.4.2 | modified Smooth 0.6.0\n"
+        "# Luu Ly Desktop 3.4.3 | modified Smooth 0.6.0\n"
         "[general]\nlanguage = \"vi\"\nname = \"\"\nsize = \"normal\"\n"
         "replace_taskbar = true\nwin_key = true\nalt_tab = false\nmedia_keys = false\nclips_key = false\n"
         "clock = \"h24\"\nweek_starts_monday = true\nwelcomed = true\nupdates = false\n\n"

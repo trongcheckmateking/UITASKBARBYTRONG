@@ -14,7 +14,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = "x86_64-pc-windows-gnu"
-VERSION = "3.4.2"
+VERSION = "3.4.3"
 DIST = ROOT / "dist"
 
 
