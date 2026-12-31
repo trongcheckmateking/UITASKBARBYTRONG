@@ -23,7 +23,7 @@ if not exist "%~dp0Art\Alpenglow.png" goto incomplete
   "$sid=[Diagnostics.Process]::GetCurrentProcess().SessionId;" ^
   "function Panels { Get-Process -Name LuuLy -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $sid } };" ^
   "$live=@(Panels); if($live.Count -gt 1){ throw 'Co nhieu phien. Hay chon Thoat han trong khay he thong roi thu lai.' };" ^
-  "function Launch([string]$flags){ $psi=New-Object Diagnostics.ProcessStartInfo; $psi.FileName=$exe; $psi.WorkingDirectory=$root; $psi.Arguments=$flags; $psi.UseShellExecute=$false; return [Diagnostics.Process]::Start($psi) };" ^
+  "function Launch([string]$flags){ $psi=New-Object Diagnostics.ProcessStartInfo; $psi.FileName=$exe; $psi.WorkingDirectory=$root; $psi.Arguments=$flags; $psi.UseShellExecute=($flags -eq ''); return [Diagnostics.Process]::Start($psi) };" ^
   "$same=$false;" ^
   "if($live.Count -eq 1){" ^
   "  $old=$live[0]; $src=$old.Path; if(!$src){ throw 'Khong doc duoc duong dan. Hay chon Thoat han trong ban cu.' };" ^

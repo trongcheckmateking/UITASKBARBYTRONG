@@ -17,7 +17,11 @@ $oldexe=Join-Path $old 'LuuLy.exe'
 $exe=Join-Path $new 'LuuLy.exe'
 Set-Location -LiteralPath $new
 function CheckLaunch($answer, $code) {
-    $lines=$answer | cmd.exe /d /c Mo-ban-moi.cmd
+    Write-Host "Launching with $answer, expecting code $code"
+    Set-Content -Path 'answer.txt' -Value $answer -Encoding ascii
+    $output='test-'+[Guid]::NewGuid().ToString('N')+'.txt'
+    & cmd.exe /d /c "Mo-ban-moi.cmd <answer.txt >$output 2>&1"
+    $lines=Get-Content -LiteralPath $output
     $lines | Out-Host
     if ($code -eq 1 -and !(($lines -join ' ') -match 'Tep sai phien ban|Hay giai nen tat ca')){throw 'Unexpected preflight failure'}
     if ($LASTEXITCODE -ne $code){throw "Unexpected exit code $LASTEXITCODE, wanted $code"}
