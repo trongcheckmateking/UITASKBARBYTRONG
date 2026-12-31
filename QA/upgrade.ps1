@@ -43,14 +43,14 @@ function Live($exe) {
  [void][LL.Win]::GetWindowThreadProcessId($h,[ref]$ownerId)
  return $ownerId -and ((Get-Process -Id $ownerId -ErrorAction SilentlyContinue).Path -eq $exe)
 }
-function WaitFor($label,[ScriptBlock]$test,[int]$seconds=17) {
+function WaitFor($description,[ScriptBlock]$test,[int]$seconds=17) {
  $watch=[Diagnostics.Stopwatch]::StartNew()
  do {
-    if (& $test) {Write-Host "PASS $label";return}
+    if (& $test) {Write-Host "PASS $description";return}
     Start-Sleep -Milliseconds 120
  } while ($watch.Elapsed.TotalSeconds -lt $seconds)
- Get-Process LuuLy,smooth -ErrorAction SilentlyContinue | Format-List Id,Path,MainWindowTitle | Out-Host
- throw "Timed out waiting for $label"
+ Get-CimInstance Win32_Process | Where-Object { $_.Name -in 'LuuLy.exe','smooth.exe' } | Format-List ProcessId,ParentProcessId,CommandLine | Out-Host
+ throw "Timed out waiting for $description"
 }
 function ClickPanel([double]$x,[double]$y) {
  $h=Panel
