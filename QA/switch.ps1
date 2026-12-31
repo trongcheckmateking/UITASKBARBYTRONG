@@ -22,9 +22,20 @@ function CheckLaunch($answer, $code) {
     if ($code -eq 1 -and !(($lines -join ' ') -match 'Tep sai phien ban|Hay giai nen tat ca')){throw 'Unexpected preflight failure'}
     if ($LASTEXITCODE -ne $code){throw "Unexpected exit code $LASTEXITCODE, wanted $code"}
 }
+Add-Type -Name Win -Namespace LL -MemberDefinition @'
+[System.Runtime.InteropServices.DllImport("user32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode)] public static extern System.IntPtr FindWindow(string name, string title);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr hwnd);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr hwnd);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(System.IntPtr hwnd, out uint pid);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool PostMessage(System.IntPtr hwnd, uint msg, System.IntPtr wp, System.IntPtr lp);
+'@
+function PanelHandle { return [LL.Win]::FindWindow('LuuLyDesk.V1','Lưu Ly Desktop') }
 function ConfirmPanel($which) {
     $live=@(Get-Process -Name LuuLy -ErrorAction SilentlyContinue)
-    if ($live.Count -ne 1 -or $live[0].Path -ne $which -or $live[0].MainWindowHandle -eq [IntPtr]::Zero) {throw "Unexpected panel for $which"}
+    $h=PanelHandle
+    [uint32] $ownerId=0
+    [void][LL.Win]::GetWindowThreadProcessId($h,[ref]$ownerId)
+    if ($live.Count -ne 1 -or $live[0].Path -ne $which -or $ownerId -ne $live[0].Id -or ![LL.Win]::IsWindowVisible($h)) {throw "Unexpected panel for $which"}
     return $live[0].Id
 }
 try {
@@ -43,18 +54,15 @@ try {
     CheckLaunch 'N' 2
     if ((ConfirmPanel $oldexe) -ne $before.Id){throw 'Cancellation stopped original'}
     Write-Host 'PASS decline preserves old PID'
-    if (!$before.CloseMainWindow()){throw 'Cannot hide original'}
+    $handle=PanelHandle
+    if (![LL.Win]::PostMessage($handle,16,[IntPtr]::Zero,[IntPtr]::Zero)){ throw 'Cannot close panel' }
     Start-Sleep -Milliseconds 500
-    $before.Refresh()
-    if ($before.HasExited){throw 'Expected resident session'}
-    $handle=(Get-Process -Id $before.Id).MainWindowHandle
-    if ($handle -eq [IntPtr]::Zero) {
+    if ($before.HasExited -or (PanelHandle) -ne $handle){throw 'Expected resident session'}
+    if (![LL.Win]::IsWindowVisible($handle)) {
         Write-Host 'PASS original controller is resident and hidden after close'
-    } else {
-        Add-Type -Name Win -Namespace LL -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr hwnd);'
-        if (![LL.Win]::IsIconic($handle)){throw 'Expected hidden or minimized session'}
+    } elseif ([LL.Win]::IsIconic($handle)) {
         Write-Host 'PASS original controller is resident and minimized after close'
-    }
+    } else { throw 'Original panel still visible' }
     CheckLaunch 'Y' 0
     if (!$before.WaitForExit(3000)){throw 'Original still open'}
     $newId=ConfirmPanel $exe

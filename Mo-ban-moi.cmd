@@ -42,8 +42,8 @@ if not exist "%~dp0Art\Alpenglow.png" goto incomplete
   "};" ^
   "if(!$same -and @(Panels).Count){ throw 'Mot phien khac vua khoi dong. Hay thu lai.' };" ^
   "$p=Start-Process -FilePath $exe -WorkingDirectory $root -PassThru; if($same){$p=$old};" ^
-  "for($i=0;$i -lt 120;$i++){ $p.Refresh(); if($p.HasExited -or $p.MainWindowHandle -ne [IntPtr]::Zero){break}; Start-Sleep -Milliseconds 100 };" ^
-  "$now=@(Panels); if($p.HasExited -or $p.MainWindowHandle -eq [IntPtr]::Zero -or $p.Path -ne $exe -or !($now.Id -contains $p.Id)){ throw 'Chua xac nhan duoc cua so moi. Kiem tra khay he thong va so phien ban.' };" ^
+  "for($i=0;$i -lt 120;$i++){ $p.Refresh(); if($p.HasExited -or $p.MainWindowTitle -like 'L* Ly Desktop'){break}; Start-Sleep -Milliseconds 100 };" ^
+  "$now=@(Panels); if($p.HasExited -or $p.MainWindowTitle -notlike 'L* Ly Desktop' -or $p.Path -ne $exe -or !($now.Id -contains $p.Id)){ throw 'Chua xac nhan duoc cua so moi. Kiem tra khay he thong va so phien ban.' };" ^
   "Write-Host ('Da mo dung Luu Ly '+$ver+'  PID '+$p.Id) -ForegroundColor Green;" ^
   "$run=(Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name LuuLyDesktop -ErrorAction SilentlyContinue).LuuLyDesktop;" ^
   "if($run -and $run -ne ([string][char]34+$exe+[char]34+' --background')){" ^
