@@ -485,7 +485,7 @@ fn rows(l: &mut List, p: Page) {
                     if control==Slide::Refraction && !cfg.look.liquid { continue; }
                     if let Some(q)=l.row(label,"",292.) {
                         let w=(q.w-54.).clamp(60.,236.);
-                        let r=rect(q.right()-w-51.,q.cy()-13.,w,26.);
+                        let r=rect(q.right()-w-51.,q.cy()-14.,w,28.);
                         l.ui.slider(r,level as f32/100.,None,label,control);
                         l.ui.right(&format!("{level}%"),rect(q.right()-48.,q.y,48.,q.h),12.5,600,l.ui.c.text);
                     }

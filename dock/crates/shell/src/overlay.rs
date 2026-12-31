@@ -156,7 +156,7 @@ pub struct Overlay {
     panels: ContainerVisual,
     touch: Touch,
     style: GlassStyle,
-    wall: Option<Layer>,
+    wall: Option<(Rc<Bitmap>, Layer)>,
     lens: Lens,
     thumbs: Thumbs,
     overview_homes: Option<Vec<(isize, Rect)>>,
@@ -336,11 +336,18 @@ impl Overlay {
         let backdrop = match wall {
             _ if solid => Backdrop::Solid,
             Some(b) => {
-                let l = self.gfx.layer()?;
-                l.paint(b.w as f32, b.h as f32, 1.0, |p| p.image(b, p.area(), 0.0, 1.0))?;
-                l.stretch()?;
-                let brush = l.brush().clone();
-                self.wall = Some(l);
+                // Tuning the optical controls changes the brush graph, not the
+                // wallpaper. Upload once per new bitmap, even during a drag.
+                let brush = if let Some((_, layer)) = self.wall.as_ref().filter(|(previous, _)| Rc::ptr_eq(previous, b)) {
+                    layer.brush().clone()
+                } else {
+                    let layer = self.gfx.layer()?;
+                    layer.paint(b.w as f32, b.h as f32, 1.0, |p| p.image(b, p.area(), 0.0, 1.0))?;
+                    layer.stretch()?;
+                    let brush = layer.brush().clone();
+                    self.wall = Some((Rc::clone(b), layer));
+                    brush
+                };
                 Backdrop::Wallpaper(brush, b.w, b.h)
             }
             None => Backdrop::Live,

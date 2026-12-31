@@ -226,7 +226,7 @@ try {
    [int[]]$xy=@([int]$box.X,[int]($box.Y+$box.Height/2))
    if (![LL.Pointer]::ScreenToClient($script:inputHwnd,$xy)){throw 'Cannot map input window'}
    function SendPoint([int]$msg,[double]$x) {
-      $pt=([int]($xy[0]+$box.Width*$x) -band 65535) + 65536*$xy[1]
+      $pt=([int]($xy[0]+$box.Height/2+($box.Width-$box.Height)*$x) -band 65535) + 65536*$xy[1]
       if (![LL.Win]::PostMessage($script:inputHwnd,$msg,[int]($msg -ne 514),$pt)){throw 'Mouse event failed'}
    }
    SendPoint 513 0.45
@@ -244,13 +244,13 @@ try {
  (GetLevel 'Khúc xạ').SetValue(36)
  Start-Sleep -Milliseconds 500
 
- Choose 'Đặc'
+ Choose 'Đặc, Nền'
  if (FindControl 'Độ trong') {throw 'Slider still accessible under Solid'}
- Choose 'Ảnh nền'
+ Choose 'Ảnh nền, Nền'
  foreach($label in @('Độ trong','Độ mờ','Khúc xạ')){
    if ((GetLevel $label).Current.Value -ne 36){throw "Slider value lost for $label"}
  }
- Choose 'Trực tiếp'
+ Choose 'Trực tiếp, Nền'
  (GetLevel 'Độ trong').SetValue(62)
  (GetLevel 'Độ mờ').SetValue(40)
  (GetLevel 'Khúc xạ').SetValue(32)
@@ -268,7 +268,17 @@ try {
  WaitFor '3.6.2.1 starts without enabling automatic login' {Live $new}
  Start-Sleep -Seconds 1
  if ((Entry $reg) -or (DockIs $dst)) {throw 'Enabled disabled feature'}
+ # Cover a Show request immediately followed by Quit. Show must never
+ # launch a second copy which can outlive the controller.
+ ClickPanel 136 635
+ WaitFor 'Second trial for rapid quit' { DockIs $dst }
+ Start-Sleep -Milliseconds 1600
+ ClickPanel 400 635
+ WaitFor 'Settings request posted' { ![LL.Win]::IsWindowVisible((Panel)) -or [LL.Win]::IsIconic((Panel)) }
  EndPanel
+ Start-Sleep -Milliseconds 1800
+ if (Get-Process LuuLy,smooth -ErrorAction SilentlyContinue){throw 'Dock resurrected after closing Settings'}
+ Write-Host 'PASS immediate Settings then Quit without an orphaned dock'
  SeedLogin
  [byte[]]$disabled=3,0,0,0,0,0,0,0,0,0,0,0
  New-ItemProperty -Path $approved -Name LuuLyDesktop -Value $disabled -PropertyType Binary -Force|Out-Null

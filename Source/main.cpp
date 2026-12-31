@@ -952,15 +952,20 @@ static void act(int id) {
         wallpaper();
         return;
     } else if (id == SETTINGS && v.mode) {
-        if (owned()) {
-            HANDLE p = smooth(L"");
-            if (p) {
-                CloseHandle(p);
-                // Two translucent windows in the same place obscure each other.
-                // Reuse the usual close-to-tray path, including its minimize fallback.
-                SendMessageW(mainWnd,WM_CLOSE,0,0);
+        // Use the running dock's Call::Show protocol directly (shell/src/win.rs).
+        // A second smooth.exe can take over when Quit arrives during activation.
+        HWND host = owned();
+        DWORD pid = 0;
+        UINT message = RegisterWindowMessageW(L"SmoothShellCall");
+        if (host && message && GetWindowThreadProcessId(host, &pid) && pid) {
+            AllowSetForegroundWindow(pid);
+            if (PostMessageW(host, message, 1, 0)) {
+                // Leave a single frosted surface, using the normal tray fallback.
+                SendMessageW(mainWnd, WM_CLOSE, 0, 0);
+                return;
             }
         }
+        alert(L"Chưa mở được Cài đặt dock. Hãy kiểm tra dock có đang chạy không.");
         return;
     } else if (id == STOP_DOCK) {
         dock(0);
