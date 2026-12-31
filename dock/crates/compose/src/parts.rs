@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.2 build 1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
 //! Small things that move on top of painted content. The compositor runs all of them; once
@@ -279,6 +280,7 @@ impl Caret {
 /// How far the pointer reaches: icons near it grow. One per bar.
 pub struct Lens {
     cursor: Cell<smooth_motion::Animated>,
+    last_sample: Cell<Option<std::time::Instant>>,
     inside: Cell<bool>,
     enabled: Cell<bool>,
     pub props: CompositionPropertySet,
@@ -288,7 +290,7 @@ impl Lens {
         let props = gfx.compositor.CreatePropertySet()?;
         props.InsertScalar(h!("x"), 0.0)?;
         props.InsertScalar(h!("k"), 0.0)?;
-        Ok(Lens { props, cursor: Cell::new(smooth_motion::Animated::new(0.0)), inside: Cell::new(false), enabled: Cell::new(false) })
+        Ok(Lens { props, last_sample: Cell::new(None), cursor: Cell::new(smooth_motion::Animated::new(0.0)), inside: Cell::new(false), enabled: Cell::new(false) })
     }
     /// Let a visual centred at `x` (in the lens' coordinates) grow up to `max` times.
     pub fn attach(&self, v: &Visual, reach: f32, max: f32) -> Result<()> {
@@ -327,10 +329,15 @@ impl Lens {
         if !self.enabled.get() {return Ok(());}
         let mut cursor = self.cursor.get();
         let delta = (x - cursor.target()).abs();
-        if self.inside.get() && delta < 0.4 {return Ok(());}
-        let spring = (self.inside.get() && delta < 145.0).then_some(Spring::new(68.0, 0.96));
+        let now = std::time::Instant::now();
+        if self.inside.get() && (delta < 0.65 || (delta < 2.5 && self.last_sample.get()
+            .is_some_and(|t| now.duration_since(t) < Duration::from_millis(5)))) {
+            return Ok(());
+        }
+        let spring = self.inside.get().then_some(Spring::new(72.0, 1.0));
+        self.last_sample.set(Some(now));
         crate::glass::drive(&self.props.Compositor()?, &self.props, h!("x"),
-            &mut cursor, x, spring, std::time::Instant::now())?;
+            &mut cursor, x, spring, now)?;
         self.cursor.set(cursor);
         Ok(())
     }

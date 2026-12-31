@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.2 build 1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
@@ -936,7 +937,7 @@ impl Surface {
         if matches!(what, What::Menu(_)) {
             glass.over()?;
         }
-        glass.style(style, &cx.st.pal)?;
+        glass.style_for(style, &cx.st.pal, matches!(what, What::Settings(_) | What::Welcome(_)))?;
         glass.set_anchor(anchor.0, anchor.1)?;
         let mut s = Surface { what: what.clone(), key: views::key(cx.st, what), swapped: false, page: Page::new(cx, &glass)?, glass, old: vec![], home_scroll: 0., rect: r };
         s.glass.move_to(s.shape(cx, r), None)?;
@@ -1065,7 +1066,7 @@ impl Surface {
 
     /// Colours or sizes changed: start over, without a transition.
     pub fn redo(&mut self, cx: &Cx, style: &GlassStyle) -> Result<()> {
-        self.glass.style(style, &cx.st.pal)?;
+        self.glass.style_for(style, &cx.st.pal, matches!(self.what, What::Settings(_) | What::Welcome(_)))?;
         for (p, _) in self.old.drain(..) {
             p.remove(&self.glass);
         }

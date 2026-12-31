@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.2 build 1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.2 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
@@ -151,6 +152,8 @@ pub struct Glass {
     /// Blurs what other glass of the same window shows underneath.
     frost: RefCell<Option<SpriteVisual>>,
     highlight: RefCell<Option<CompositionLinearGradientBrush>>,
+    last_light: Cell<Option<(Instant, f32, f32)>>,
+    sweep: RefCell<Option<Vector2KeyFrameAnimation>>,
     reflection: RefCell<Option<(SpriteVisual, CompositionLinearGradientBrush)>>,
     lens: RefCell<Option<ContainerVisual>>,
 }
@@ -229,7 +232,9 @@ impl Glass {
             fade_until: Cell::new(None),
             frost: RefCell::new(None),
             highlight: RefCell::new(None),
-            reflection: RefCell::new(None),
+            last_light: Cell<Option<(Instant, f32, f32)>>,
+    sweep: RefCell<Option<Vector2KeyFrameAnimation>>,
+    reflection: RefCell::new(None),
             lens: RefCell::new(None),
         })
     }
@@ -310,26 +315,47 @@ impl Glass {
     }
 
     pub fn style(&self, s: &GlassStyle, p: &Palette) -> Result<()> {
+        self.style_for(s, p, false)
+    }
+
+    /// Long text needs an optically diffuse surface even when the rail is clear.
+    pub fn style_for(&self, s: &GlassStyle, original: &Palette, reading: bool) -> Result<()> {
+        let frost = reading && original.liquid && (s.through || matches!(s.backdrop, Backdrop::Live));
+        let through = s.through && !frost;
+        let mut palette = *original;
+        if reading && original.liquid {
+            let floor = if palette.dark { 0.54 } else { 0.66 };
+            palette.tint.0.a = palette.tint.0.a.max(floor);
+            palette.tint.1.a = palette.tint.1.a.max(floor + 0.08);
+        }
+        let p = &palette;
+        let source = if frost { &Backdrop::Live } else { &s.backdrop };
         if let Some(layer) = self.lens.take() {
             self.tint.Parent()?.Children()?.Remove(&layer)?;
         }
         let c = &self.gfx.compositor;
-        self.backdrop.SetIsVisible(!s.through)?;
-        match &s.backdrop {
-            _ if s.through => {
+        self.backdrop.SetIsVisible(!through)?;
+        match source {
+            _ if through => {
                 // In particular, never substitute an opaque host brush when
                 // the user chooses Clear and the wallpaper has not loaded.
                 self.backdrop.SetBrush(&c.CreateColorBrushWithColor(ui_color(Color::WHITE.alpha(0.)))?)?;
             }
             Backdrop::Live => {
-                if let Ok(behind) = c.CreateHostBackdropBrush() {
-                    // Raw blur washes colours out; put some life back.
+                let apply = || -> Result<()> {
+                    let behind = c.CreateHostBackdropBrush()?;
                     let src = CompositionEffectSourceParameter::Create(h!("behind"))?;
-                    let fx = Effect::saturation(src.cast::<IGraphicsEffectSource>()?, if p.liquid { 1.24 } else if p.dark { 1.55 } else { 1.35 });
+                    let input = src.cast::<IGraphicsEffectSource>()?;
+                    let diffuse = if frost {
+                        Effect::blur(input, (s.shadow_reach * 0.27).clamp(7., 18.)).cast::<IGraphicsEffectSource>()?
+                    } else { input };
+                    let fx = Effect::saturation(diffuse, if p.liquid { 1.24 } else if p.dark { 1.55 } else { 1.35 });
                     let brush = c.CreateEffectFactory(&fx)?.CreateBrush()?;
                     brush.SetSourceParameter(h!("behind"), &behind)?;
-                    self.backdrop.SetBrush(&brush)?;
-                } else {
+                    self.backdrop.SetBrush(&brush)
+                };
+                if apply().is_err() {
+                    // Software rendering and remote sessions may reject the effect graph.
                     self.backdrop.SetBrush(&c.CreateColorBrushWithColor(ui_color(p.solid))?)?;
                 }
             }
@@ -337,7 +363,7 @@ impl Glass {
             Backdrop::Solid => self.backdrop.SetBrush(&c.CreateColorBrushWithColor(ui_color(p.solid))?)?,
         }
         if let Some(f) = &*self.frost.borrow() {
-            let live = !s.through && matches!(s.backdrop, Backdrop::Live);
+            let live = !through && matches!(source, Backdrop::Live);
             if live {
                 let src = CompositionEffectSourceParameter::Create(h!("below"))?;
                 let brush = c.CreateEffectFactory(&Effect::blur(src.cast::<IGraphicsEffectSource>()?, s.shadow_reach * 0.6))?.CreateBrush()?;
@@ -348,7 +374,7 @@ impl Glass {
         }
         // The wallpaper is drawn as if the sprite were the whole screen.
         let expr = |e: &HSTRING| self.expr(e);
-        if let Backdrop::Wallpaper(..) = s.backdrop {
+        if let Backdrop::Wallpaper(..) = source {
             self.backdrop.StopAnimation(h!("Offset"))?;
             self.backdrop.StopAnimation(h!("Size"))?;
             self.backdrop.SetOffset(Vector3::default())?;
@@ -383,6 +409,8 @@ impl Glass {
 
         // A feathered specular band under the foreground. The compositor
         // interpolates the light position, without redrawing the bitmap.
+        self.last_light.set(None);
+        self.sweep.take();
         if let Some((old, _)) = self.reflection.take() {
             self.tint.Parent()?.Children()?.Remove(&old)?;
         }
@@ -398,7 +426,18 @@ impl Glass {
             }
             v.SetBrush(&light)?;
             self.tint.Parent()?.Children()?.InsertAbove(&v, &self.tint)?;
-            self.reflection.replace(Some((v, light)));
+            self.reflection.replace(Some((v, light.clone())));
+            // One shared vector keeps both ends parallel even on rapid direction changes.
+            let connect = || -> Result<Vector2KeyFrameAnimation> {
+                self.props.InsertVector2(h!("lightPos"), Vector2 { X: -0.39, Y: -0.22 })?;
+                light.StartAnimation(h!("StartPoint"), &self.expr(h!("g.lightPos"))?)?;
+                light.StartAnimation(h!("EndPoint"), &self.expr(h!("g.lightPos + Vector2(1.12, 0.54)"))?)?;
+                let sweep = c.CreateVector2KeyFrameAnimation()?;
+                let ease = c.CreateCubicBezierEasingFunction(Vector2 { X: 0.18, Y: 0.62 }, Vector2 { X: 0.28, Y: 1. })?;
+                sweep.InsertExpressionKeyFrameWithEasingFunction(1., h!("dest"), &ease)?;
+                Ok(sweep)
+            };
+            self.sweep.replace(connect().ok());
         }
 
         let rim = c.CreateLinearGradientBrush()?;
@@ -424,21 +463,24 @@ impl Glass {
         self.shadow.StartAnimation(h!("Size"), &expr(&HSTRING::from(format!("Vector2(g.w + {}, g.h + {})", r * 2.0, r * 2.0)))?)
     }
 
-    /// Called only on a change of hover target, never in a frame timer.
+    /// Reuse the compositor curve, inheriting the current offset on each retarget.
     pub fn glint(&self, x: f32, y: f32, time: Duration) -> Result<()> {
         if time.is_zero() { return Ok(()); }
-        let optical = self.reflection.borrow();
-        let Some((_, brush)) = optical.as_ref() else { return Ok(()) };
-        let c = &self.gfx.compositor;
-        let x = x.clamp(0., 1.) - 0.56;
-        let y = y.clamp(0., 1.) - 0.27;
-        let ease = c.CreateCubicBezierEasingFunction(Vector2 { X: 0.16, Y: 0.66 }, Vector2 { X: 0.25, Y: 1. })?;
-        for (key, dx, dy) in [(h!("StartPoint"), 0., 0.), (h!("EndPoint"), 1.12, 0.54)] {
-            let a = c.CreateVector2KeyFrameAnimation()?;
-            a.InsertKeyFrameWithEasingFunction(1., Vector2 { X: x + dx, Y: y + dy }, &ease)?;
-            a.SetDuration(span(time))?;
-            brush.StartAnimation(key, &a)?;
+        let sweep = self.sweep.borrow();
+        let Some(a) = sweep.as_ref() else { return Ok(()) };
+        let x = x.clamp(0., 1.);
+        let y = y.clamp(0., 1.);
+        let now = Instant::now();
+        if let Some((last, px, py)) = self.last_light.get() {
+            let distance = (x-px).abs().max((y-py).abs());
+            if distance < 0.004 || (distance < 0.07 && now.duration_since(last) < Duration::from_millis(7)) {
+                return Ok(());
+            }
         }
+        a.SetVector2Parameter(h!("dest"), Vector2 { X: x - 0.56, Y: y - 0.27 })?;
+        a.SetDuration(span(time))?;
+        self.props.StartAnimation(h!("lightPos"), a)?;
+        self.last_light.set(Some((now, x, y)));
         Ok(())
     }
     /// A subtle travelling reflection on the existing rim. Optional on
