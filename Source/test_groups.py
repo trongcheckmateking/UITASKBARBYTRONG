@@ -28,7 +28,11 @@ with sync_playwright() as pw:
                 assert b.get_attribute('title') in p.locator('#status').inner_text()
                 assert p.locator('#page .card').count()==9
             sy = p.evaluate("list.scrollTop")
-            tile.click()
+            # The outer card margin must never dispatch a shortcut.
+            box = tile.locator("..")
+            box.scroll_into_view_if_needed()
+            r = box.bounding_box()
+            box.click(position={"x": 2 if i==1 else r["width"]-4, "y": r["height"]/2})
             p.wait_for_timeout(350)
             assert p.locator("#page .app").count() == n
             assert p.evaluate("list.scrollTop") == 0

@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
@@ -215,6 +216,9 @@ pub struct Bar {
     pub resume_apps: bool,
     pub dock_align: u8,
     pub rail:u8,
+    // 3.6.0 always persisted side_grid=true, even with an untouched profile.
+    // A wide dock now requires an explicit choice. Preserve the other settings.
+    #[serde(rename = "wide_side_dock")]
     pub side_grid: bool,
     pub move_dock:bool,
     pub group_catalog:bool,
@@ -430,7 +434,7 @@ impl Default for Bar {
             magnify: true,
             native_start: false,
             show_downloads: true, show_pulse:true, resume_apps:true, dock_align: 0,
-            rail:0,side_grid:true,move_dock:true,group_catalog:true,settings_tab:0,settings_scroll:[0;crate::settings::COUNT],large_preview:true,fold_panels:true,spread_windows:true,switch_lens:true,tab_slide:true,space_depth:true,scrub_windows:true,fullscreen_hide:true,download_popup:true, navigate: true,
+            rail:0,side_grid:false,move_dock:true,group_catalog:true,settings_tab:0,settings_scroll:[0;crate::settings::COUNT],large_preview:true,fold_panels:true,spread_windows:true,switch_lens:true,tab_slide:true,space_depth:true,scrub_windows:true,fullscreen_hide:true,download_popup:true, navigate: true,
             external_open:false,external_minimize:false,external_close:false,external_live:false,
             start_groups: BTreeMap::new(),
             group_picker: true,

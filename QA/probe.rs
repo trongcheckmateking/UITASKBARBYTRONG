@@ -18,8 +18,14 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
     st.cfg.look.liquid=true;
     crate::render::sample_catalog(st);
     st.refresh_catalog();
+    // Only the dedicated Windows VM build gets this tiny fixture app.
+    let helper=std::env::current_dir().map_err(|_| Error::from_thread())?.join("LLSample.exe");
+    let marker=helper.with_extension("ok");
+    let path=helper.to_string_lossy().to_string();
+    check(helper.is_file() && !marker.exists())?;
+    st.catalog[1][0]=path.clone();
     let sys=util::system_look();
-    st.pal=smooth_core::color::Palette::material(true,st.accent,0.45,true);
+    st.pal=smooth_core::color::Palette::material(true,st.accent,0.43,true);
     let motion=Motion{style:smooth_motion::Style::Springy,reduced:false,..Default::default()};
     p.note(&format!("QA synthetic fixture {}x{} scale {} system transparency {} animations {}",
         display.w, display.h, scale, sys.transparency, sys.animations))?;
@@ -66,6 +72,22 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
     };
     p.wait(&mut screen,540)?;
     mark(&mut p,&screen,"home")?;
+    check_group_targets(st,&screen)?;
+    let pop=Slot::Pop;
+    let page=&screen.surface(pop).ok_or_else(Error::from_thread)?.page;
+    let place=page.order().into_iter().find(|&p|matches!(page.spot(p).map(|s|&s.act),Some(Act::Launch(id)) if id==&path)).ok_or_else(Error::from_thread)?;
+    let (_,area)=screen.spot(pop,place).ok_or_else(Error::from_thread)?;
+    let Some((_, Some(hit)))=screen.hit(st,area.cx(),area.cy()) else {return check(false)};
+    let (spot,_)=screen.spot(pop,hit).ok_or_else(Error::from_thread)?;
+    let Act::Launch(id)=&spot.act else {return check(false)};
+    check(id==&path && st.folder.is_none())?;
+    check(smooth_platform::apps::launch(id,false))?;
+    for _ in 0..50 {
+        if marker.exists(){break;}
+        p.wait(&mut screen,60)?;
+    }
+    check(std::fs::read_to_string(&marker).ok().as_deref()==Some("LuuLyOk"))?;
+    p.note("PASS direct launch of fixture EXE from collapsed Start group, file marker verified")?;
     p.wait(&mut screen,320)?;
     let mut updates=vec![];
     let mut sample=vec![];
@@ -169,6 +191,16 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
             }
         }
     }
+    // Same composition, two solid reference wallpapers. The RGB delta
+    // measures backdrop transmission in the captured surface.
+    for (v,label) in [(0u8,"black"),(255,"white")] {
+        let pixels=[v,v,v,255].repeat((display.w*display.h) as usize);
+        let flat=smooth_compose::Bitmap::new(display.w as u32,display.h as u32,pixels);
+        screen.restyle(st,motion,false,Some(&flat))?;
+        screen.refresh(st,motion,&shown,topic::ALL)?;
+        p.wait(&mut screen,450)?;
+        mark(&mut p,&screen,label)?;
+    }
     // Feed the live backdrop visual a known pattern in this diagnostic
     // build only. A host backdrop is absent from isolated visual captures.
     for mode in ["off","strong"] {
@@ -205,7 +237,8 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
     #[cfg(luuly35)] check(!screen.surface(Slot::Pop).unwrap().glass.refracting())?;
     p.note("PASS solid fallback, wallpaper and lens target")?;
     shown.panel = None;
-    st.tasks = (1..=14).map(|i|smooth_core::tasks::Task {id:format!("App {i}"),windows:vec![],pinned:true}).collect();
+    check(!st.cfg.bar.side_grid)?;
+    st.tasks = (1..=5).map(|i|smooth_core::tasks::Task {id:format!("App {i}"),windows:vec![],pinned:true}).collect();
     st.cfg.bar.order.push(Island::ShowDesktop);
     screen.restyle(st,motion,false,Some(&image))?;
     for rail in [2,3] {

@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.3 · 2026-12-29
 use smooth_core::{config::{Config,Bar},desk::*};
@@ -96,4 +97,21 @@ fn ram_handles_missing_and_out_of_range_data(){
     assert_eq!(memory_fraction(11,0),0.);
     assert_eq!(memory_fraction(11,10),1.);
     assert_eq!(memory_fraction(3,4),0.75);
+}
+
+#[test]
+fn slim_side_dock_migrates_without_resetting_other_preferences() {
+    assert!(!Bar::default().side_grid);
+    for edge in [2,3] {
+        for old in [false,true] {
+            let mut cfg=Config::parse(&format!("[bar]\nrail={edge}\nside_grid={old}\nshow_sound=false\n"));
+            assert_eq!(cfg.bar.rail,edge);
+            assert!(!cfg.bar.side_grid && !cfg.bar.show_sound);
+            assert_eq!(rail_extra(&cfg.bar),0.);
+            cfg.bar.side_grid=true;
+            let saved=toml::to_string(&cfg).unwrap();
+            assert!(!saved.contains("side_grid"));
+            assert_eq!(Config::parse(&saved).bar,cfg.bar);
+        }
+    }
 }

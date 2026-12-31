@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
@@ -346,7 +347,7 @@ fn rows(l: &mut List, p: Page) {
         Page::Bar => {
             l.section(ll("Bố cục và biểu tượng", "Layout and icons"));
             l.pick(ll("Căn dock","Alignment"),"",picks!(cfg.bar.dock_align,bar.dock_align; (if cfg.bar.rail>=2{tr("Top")}else{ll("Trái","Left")})=>1u8,ll("Giữa","Center")=>0u8,(if cfg.bar.rail>=2{tr("Bottom")}else{ll("Phải","Right")})=>2u8));
-            l.toggle(ll("Dock dọc hai cột", "Two-column side dock"), ll("Áp dụng ở cạnh trái và phải", "For the left and right edges"), cfg.bar.side_grid, |c| c.bar.side_grid ^= true);
+            l.toggle(ll("Dock dọc hai cột", "Two-column side dock"), ll("Tắt để dùng một cột ở cạnh trái và phải", "Off keeps a single column on either side"), cfg.bar.side_grid, |c| c.bar.side_grid ^= true);
             l.toggle(ll("Kéo dock sang cạnh khác", "Drag dock to an edge"), ll("Giữ và kéo vạch nhỏ trên dock", "Drag the small grip"), cfg.bar.move_dock, |c| c.bar.move_dock ^= true);
             if let Some(q) = l.row(tr("App icon size"), "", 250.0) {
                 let size = cfg.bar.icon_size;

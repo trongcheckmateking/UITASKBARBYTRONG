@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.3 · modified 2026-12-29. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
@@ -873,7 +874,9 @@ fn grip(ui: &mut Ui, r: Rect, side: bool) {
 // then reserve a button for a scrollable overflow on very short displays.
 fn side_slots(h: f32, fixed: usize, count: usize, handle: bool, cols: usize) -> usize {
     let available = h - 22. - if handle { 26. } else { 6. };
-    let capacity = (available / 34.).floor().max(1.) as usize;
+    // Keep room for actual app icons even on short, high-DPI screens.
+    let pitch = if cols == 1 && h < 680. { 30. } else { 34. };
+    let capacity = (available / pitch).floor().max(1.) as usize;
     let slots = (capacity * cols).saturating_sub(fixed).max(1);
     if count <= slots { count } else { slots - 1 }
 }
@@ -885,7 +888,7 @@ pub fn side_count(st: &State, ctx: &mut Ctx) -> usize {
     let b = &st.cfg.bar;
     let count = st.tasks_on(ctx.monitor).len();
     let fixed = 1 + (b.show_desktop && b.order.contains(&Island::ShowDesktop)) as usize
-        + b.has_status() as usize + b.show_start as usize + tool_count(st, *ctx)
+        + side_status_visible(st) as usize + b.show_start as usize + tool_count(st, *ctx)
         + b.show_home as usize + (b.show_time || b.show_date) as usize
         + (b.windows_status && b.show_tray) as usize + side_pins(st).len()
         + (b.windows_status && b.show_bell) as usize + (b.windows_status && b.show_language) as usize;
@@ -893,6 +896,63 @@ pub fn side_count(st: &State, ctx: &mut Ctx) -> usize {
     ctx.apps = side_slots(ctx.h, fixed, count, b.move_dock, cols);
     (fixed + ctx.apps + (ctx.apps < count) as usize).div_ceil(cols)
 }
+fn side_status_visible(st: &State) -> bool {
+    let b = &st.cfg.bar;
+    b.show_network || b.show_sound || (b.show_battery && st.battery.is_some())
+}
+
+/// Reuse the horizontal dock's status glyphs, state colours and Quick action.
+/// On a slim rail the battery has its own line, outside the volume wheel target.
+fn side_status(ui: &mut Ui, r: Rect) {
+    let (st, c) = (ui.st, ui.c);
+    let b = &st.cfg.bar;
+    let battery = st.battery.as_ref().filter(|_| b.show_battery);
+    let n = b.show_network as usize + b.show_sound as usize;
+    let mut lower = r;
+    let top = if n > 0 && battery.is_some() {
+        lower.cut_top((r.h * 0.52).round())
+    } else { r };
+    let quick = || Act::Toggle(What::Quick(Quick::Main));
+    let label = tr("Quick settings");
+    if n > 0 {
+        let mut cells = top.columns(n, 1.).into_iter();
+        let mut detail = Vec::with_capacity(n);
+        let mut speaker = None;
+        let size = top.h.min(15.);
+        if b.show_network {
+            if let Some(cell) = cells.next() {
+                ui.p.icon(net_glyph(st), cell, size, if st.net.online { c.text } else { c.dim });
+            }
+            detail.push(if st.net.name.is_empty() {tr("Not connected").to_owned()} else {st.net.name.clone()});
+        }
+        if b.show_sound {
+            if let Some(cell) = cells.next() {
+                ui.p.icon(volume_glyph(st), cell, size, if st.sound.muted { c.dim } else { c.text });
+                speaker = Some(cell.cx() - top.x);
+            }
+            detail.push(percent(st.sound.volume));
+        }
+        let spot = ui.spot(top, label, 8., quick());
+        spot.volume_at = speaker;
+        spot.detail = detail.join(" · ");
+        spot.tip = Some(spot.detail.clone());
+        spot.alt = Act::Shell(Os::Quick);
+    }
+    if let Some(bat) = battery {
+        let text = smooth_core::i18n::percent(bat.percent);
+        let color = if bat.percent <= 10 && !bat.plugged { c.bad } else { c.text };
+        let mut value = lower;
+        let icon = value.cut_left(if b.side_grid { 15. } else { 18. });
+        ui.p.icon(battery_glyph(bat), icon, (lower.h + 1.).min(icon.w).min(17.), color);
+        let font: f32 = if bat.percent == 100 || b.side_grid { 9. } else { 10.5 };
+        ui.center(&text, value, font.min(lower.h), 600, color);
+        let spot = ui.spot(lower, tr("Battery"), 8., quick());
+        spot.detail = text.clone();
+        spot.tip = Some(format!("{} · {text}", tr("Battery")));
+        spot.alt = Act::Shell(Os::Quick);
+    }
+}
+
 fn sidebar(ui: &mut Ui) {
     let st = ui.st;
     let c = ui.c;
@@ -1048,23 +1108,8 @@ fn sidebar(ui: &mut Ui) {
         s.alt = Act::Open(What::Quick(Quick::Tray));
         s.tip = Some(tr("In the background").into());
     }
-    if b.has_status() {
-        let r = tile();
-        let mut icons = Vec::with_capacity(3);
-        if b.show_network { icons.push(net_glyph(st)); }
-        if b.show_sound { icons.push(volume_glyph(st)); }
-        if let Some(battery) = st.battery.as_ref().filter(|_| b.show_battery) {
-            icons.push(battery_glyph(battery));
-        }
-        if icons.is_empty() { icons.push(g::MORE); }
-        let size = match icons.len() { 1 => 20., 2 => 15., _ => 12. };
-        for (glyph, cell) in icons.iter().zip(r.columns(icons.len(), 1.)) {
-            ui.p.icon(*glyph, cell, size, c.text);
-        }
-        let s = ui.spot(r, "Điều khiển nhanh", 12., Act::Toggle(What::Quick(Quick::Main)));
-        s.tip = Some("Điều khiển nhanh".into());
-        if b.show_sound { s.volume_at = Some(r.w * 0.5); }
-        s.alt = Act::Open(What::Menu(Menu::Bar));
+    if side_status_visible(st) {
+        side_status(ui, tile());
     }
     if b.show_time || b.show_date {
         let q = tile();
@@ -1099,7 +1144,8 @@ fn side_grids_keep_all_apps_reachable() {
                     assert!(two >= one && two <= n);
                     for (visible, cols) in [(one,1), (two,2)] {
                         let slots = visible + usize::from(visible < n);
-                        let capacity = (((h - if grip {48.} else {28.})/34.).floor() as usize) * cols;
+                        let pitch = if cols == 1 && h < 680. {30.} else {34.};
+                        let capacity = (((h - if grip {48.} else {28.})/pitch).floor() as usize) * cols;
                         assert!(slots <= capacity.saturating_sub(fixed).max(1));
                         if n>visible { assert!(slots >= 1); }
                     }

@@ -1,4 +1,4 @@
-# Lưu Ly Dock 3.6.0
+# Lưu Ly Dock 3.6.1
 
 Modified version of the supplied Smooth 0.6.0 sources by the Lưu Ly Desktop project, 2026-12-29. GNU GPL v3 only. See LICENSE. Upstream credits are retained.
 
@@ -241,6 +241,16 @@ changes. Restoring a deep scroll starts directly at the visible strips.
 The optional reflection animates the existing gradient brush. No desktop
 capture is included in the distributed engine. The QA branch uses a
 separate Windows 11 VM fixture to inspect its own synthetic panel.
+
+## 3.6.1 · 2026-12-31
+
+- Side docks default to one app column including on upgrade. The optional
+  second column uses the new wide_side_dock key. Network, sound and battery
+  use the same glyphs as the horizontal status area. Battery shows charge.
+- The Start group border opens the entire group. Each visible icon has an
+  independent launch target with gaps reserved for opening the group.
+- Reduced tint at low strength, refined the edge mask and expanded the
+  native tests for icon hit regions and status controls.
 
 ## 3.6.0 · 2026-12-31
 
