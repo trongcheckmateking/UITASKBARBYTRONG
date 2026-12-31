@@ -1,4 +1,4 @@
-name: Luu Ly Windows 11 Liquid Glass QA
+name: Luu Ly Windows 11 updater QA
 on:
   push:
     branches: [qa/luuly-win11]
@@ -146,12 +146,22 @@ jobs:
           RC_x86_64_pc_windows_gnu: x86_64-w64-mingw32-windres
           AR_x86_64_pc_windows_gnu: x86_64-w64-mingw32-ar
         run: |
+          g++ -std=c++17 Source/test_release.cpp -o "$RUNNER_TEMP/release-test"
+          "$RUNNER_TEMP/release-test"
           python3 tools/build.py
           sha256sum dist/*.zip
+          cd Source
+          $(sed -n 's/ -o .*//p' Build.cmd | sed 's/-Wl,--subsystem,windows //;s:main.cpp ll.res:../QA/check_update.cpp:' | head -1) -o ../check_update.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Update-check
+          path: check_update.exe
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: Portable-x64
-          path: dist/LuuLy-Desktop-3.6.2-Win11-x64.zip
+          path: dist/LuuLy-Desktop-3.6.3-Win11-x64.zip
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
@@ -164,6 +174,20 @@ jobs:
         with:
           name: Portable-x64
           path: archive
+      - uses: actions/download-artifact@v4
+        with:
+          name: Update-check
+          path: test-tools
+      - name: Verify release states, SHA-256 and native ZIP extraction
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $zip=Get-Item archive/*.zip
+          $sum=(Get-FileHash -Algorithm SHA256 -LiteralPath $zip.FullName).Hash.ToLowerInvariant()
+          $dest=New-Item -ItemType Directory -Path "Lưu Ly QA (1)"
+          Copy-Item -LiteralPath $zip.FullName -Destination "$dest/package.zip"
+          $test=Start-Process test-tools/check_update.exe -ArgumentList "3.6.3",$zip.Length,$sum -WorkingDirectory $dest.FullName -NoNewWindow -Wait -PassThru
+          if ($test.ExitCode) {throw "Updater test failed ($($test.ExitCode))"}
       - name: Test the actual package on Windows 11
         shell: pwsh
         run: |

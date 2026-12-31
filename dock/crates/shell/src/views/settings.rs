@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.3 · modified 2027-01-01. See LUULY.md.
 // Lưu Ly Desktop 3.6.2 build 1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.2 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
@@ -21,7 +22,7 @@ use smooth_core::usage::seats;
 use smooth_core::{rect, Rect};
 use std::rc::Rc;
 
-const DESKTOP_VERSION: &str = "3.6.2";
+const DESKTOP_VERSION: &str = "3.6.3";
 pub const W: f32 = 880.0;
 pub const H: f32 = 620.0;
 const NAV: f32 = 216.0;
@@ -730,7 +731,9 @@ fn rows(l: &mut List, p: Page) {
         Page::About => {
             l.section("Lưu Ly");
             l.note(&format!("Lưu Ly Dock {DESKTOP_VERSION} · Smooth {}", Version::own()));
-            l.note(ll("Cập nhật bằng gói Lưu Ly.", "Update using the Lưu Ly package."));
+            l.button(ll("Cập nhật Lưu Ly", "Update Lưu Ly"),
+                ll("Kiểm tra bản Windows x64 trên GitHub", "Check GitHub for the Windows x64 package"),
+                ll("Kiểm tra cập nhật", "Check for updates"), Act::DesktopUpdate);
             l.note(tr("Free software under the GPL 3.0 licence. An independent project, not connected with Microsoft."));
             l.button(tr("Quit"), tr("The Windows taskbar comes back at once"), tr("Quit"), Act::Quit);
         }

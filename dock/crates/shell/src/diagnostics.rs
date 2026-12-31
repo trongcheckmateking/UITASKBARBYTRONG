@@ -1,4 +1,5 @@
-// Lưu Ly Desktop 3.6.2 · modified 2026-12-31. See LUULY.md.
+// Lưu Ly Desktop 3.6.3 · modified 2027-01-01. See LUULY.md.
+// Lưu Ly Desktop 3.6.3 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
@@ -110,7 +111,7 @@ fn check_group_targets(st: &State, screen: &Overlay) -> Result<()> {
 
 pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
     let mut p=Probe{file: std::fs::File::create(file)?,times:Vec::with_capacity(900),last:Instant::now()};
-    p.note("Luu Ly 3.6.2 | Windows composition checks. Esc cancels.")?;
+    p.note("Luu Ly 3.6.3 | Windows composition checks. Esc cancels.")?;
     win::register()?;
     let mut display=util::monitors().into_iter().next().ok_or_else(Error::from_thread)?;
     util::within_work_area(&mut display);

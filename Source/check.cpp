@@ -130,6 +130,7 @@ int main() {
                                                        (mode ? NONE : PREF_FIRST + quickPrefs[j]));
                                         }
                                         assert(v.at(500, 29) == EXIT_APP);
+                                        assert(v.at(364, 594) == (v.busy ? NONE : UPDATE_APP));
                                         assert(v.at(477, 594) == (v.busy ? NONE : QUIT_ALL));
                                         for (int j = 0; j < v.n; j++) {
                                             auto r = v.hit[j];

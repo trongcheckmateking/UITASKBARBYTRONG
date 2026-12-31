@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.3 · modified 2027-01-01. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
@@ -462,6 +463,10 @@ impl App {
                 self.dirty |= topic::VIEW | topic::LIMITS;
             }
             Act::Update => {
+                if crate::install::desktop_bundle() {
+                    crate::win::check_desktop_update();
+                    return;
+                }
                 if let (Some(r), false) = (self.st.update.newer().cloned(), self.st.update.busy()) {
                     self.st.update.stage = Stage::Fetching(0.0);
                     self.dirty |= topic::UPDATE;
@@ -471,6 +476,13 @@ impl App {
             Act::ColorPicker => {
                 self.close(false);
                 crate::pick::colour(&self.link);
+            }
+            Act::DesktopUpdate => {
+                if crate::win::check_desktop_update() {
+                    self.close(false);
+                } else {
+                    self.say("Lưu Ly", "Mở LuuLy.exe để kiểm tra cập nhật.");
+                }
             }
             Act::Quit => self.quit(),
             Act::RestartExplorer => util::thread("explorer", || {

@@ -45,6 +45,7 @@ enum Act {
     RESET_SECTION,
     PANEL_CLEAR, PANEL_SOFT, PANEL_OPAQUE,
     OPEN_TRANSPARENCY,
+    UPDATE_APP,
     CMD_MAX
 };
 struct RectHit {
@@ -69,6 +70,9 @@ struct View {
     wchar_t compact[12] = L"29/12", hour[12] = L"10:08", date[80] = L"THỨ BA    ·    29 THÁNG 12",
             shortDate[60] = L"Thứ Ba, 29 tháng 12";
     const wchar_t *status = nullptr;
+    const wchar_t *updateStatus = nullptr;
+    const wchar_t *updateButton = L"Cập nhật";
+    bool updateReady = false, updating = false;
     int at(float x, float y) const {
         for (int i = n - 1; i >= 0; --i)
             if (hit[i].inside(x, y))
@@ -159,7 +163,7 @@ template <class Painter> void panel(Painter &p, View &v) {
     }
     p.logo(20, 14, 33);
     p.txt(L"Lưu Ly", 60, 11, 72, 38, 19, white, 0, true);
-    p.txt(L"3.6.2", 129, 15, 39, 33, 10.5f, muted, 0, true);
+    p.txt(L"3.6.3", 129, 15, 39, 33, 10.5f, muted, 0, true);
     p.rect(169, 12, 266, 37, 13, boxBg, 0x25ffffff);
     const wchar_t *pages[] = {L"Nhanh", L"Giao diện", L"Thanh tác vụ"};
     const int left[] = {173, 243, 328, 431};
@@ -476,13 +480,17 @@ template <class Painter> void panel(Painter &p, View &v) {
     }
     p.line(23, 574, 521, 574, 1, 0x1bffffff);
     p.rect(25, 591, 7, 7, 3.5f, v.mode ? 0xff77dbb2 : c);
+    p.rect(310, 581, 116, 28, 10, v.updateReady ? c : mix(boxBg,c,.14f), 0x3fffffff, 1);
+    p.txt(v.updateButton, 311, 581, 114, 28, 12, v.updateReady ? ink : c, 1, true);
+    reg(UPDATE_APP, 310, 581, 116, 28, 10, !v.busy && !v.updating);
     reg(QUIT_ALL, 430, 580, 92, 30, 10, !v.busy);
     p.txt(L"Thoát hẳn", 430, 580, 92, 30, 12.5f, v.hot == QUIT_ALL ? white : dim, 1, true);
     p.txt(v.status ? v.status
+                   : v.updateStatus ? v.updateStatus
                    : (v.mode == 1   ? L"Đang chạy thử. Nhấn × để chạy nền."
                       : v.mode == 2 ? L"Dock đang bật. Nhấn × để chạy nền."
-                                    : L"Chạy thử sẽ giữ nguyên thanh tác vụ Windows."),
-          40, 578, 383, 32, 12.5f, dim, 0);
+                                    : L"Chạy thử giữ thanh tác vụ Windows."),
+          40, 578, 264, 32, 12.f, dim, 0);
     auto button = [&](int id, int x, const wchar_t *name, bool main) {
         p.rect(x, 614, 245, 43, 12, main ? c : 0xff262a3c, main ? 0 : 0x23ffffff, 1);
         p.txt(name, x, 614, 245, 43, 14, main ? ink : white, 1, true);

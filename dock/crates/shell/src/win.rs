@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.3 · modified 2027-01-01. See LUULY.md.
 // Lưu Ly Desktop 3.0 · modified 2026-12-29. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
 //! Windows and their messages. A window procedure only writes down what happened; the program
@@ -498,6 +499,18 @@ pub fn cancel_ime(h: isize) {
 }
 
 /// Whether an instance is running and has come far enough to be spoken to.
+pub fn check_desktop_update() -> bool {
+    unsafe {
+        let Ok(panel) = FindWindowW(w!("LuuLyDesk.V1"), w!("Lưu Ly Desktop")) else { return false };
+        let mut pid = 0;
+        GetWindowThreadProcessId(panel, Some(&mut pid));
+        if pid == 0 { return false; }
+        let _ = AllowSetForegroundWindow(pid);
+        // A check only. Download and switching versions need user interaction.
+        PostMessageW(Some(panel), WM_APP + 84, WPARAM(0), LPARAM(0)).is_ok()
+    }
+}
+
 pub fn there() -> bool {
     unsafe { FindWindowW(HOST, &home()).is_ok() }
 }

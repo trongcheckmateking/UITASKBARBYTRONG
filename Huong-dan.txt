@@ -1,15 +1,23 @@
-LƯU LY DESKTOP 3.6.2     /     WINDOWS 11 x64
+LƯU LY DESKTOP 3.6.3     /     WINDOWS 11 x64
 
-Chuyển từ bản cũ sang 3.6.2 bản dựng 1
+Cập nhật từ trong ứng dụng
 
-Giải nén toàn bộ ZIP vào một thư mục riêng trên máy và mở LuuLy.exe. Không cần chạy tệp lệnh. Trong Thuộc tính → Chi tiết, phiên bản tệp là 3.6.2.1. Chỉ mở bản mới từ tài khoản Windows đang dùng Lưu Ly. Giữ thư mục cũ đến khi kiểm tra xong.
+Mở LuuLy.exe rồi bấm Cập nhật, hoặc vào Cài đặt dock → Giới thiệu → Kiểm tra cập nhật. Lưu Ly kiểm tra phiên bản ổn định trên GitHub của dự án UITASKBARBYTRONG. Nếu có gói x64 mới, chọn Tải bản mới, chờ kiểm tra SHA-256 và giải nén, sau đó chọn Mở bản mới. Xác nhận khi sẵn sàng chuyển phiên. Có thể hủy trong lúc tải. Nếu tải lỗi, bản hiện tại vẫn chạy.
+
+Nhấp chuột phải vào biểu tượng Lưu Ly trong khay hệ thống để bật hoặc tắt Tự kiểm tra mỗi ngày. Tùy chọn này mặc định tắt và chỉ kiểm tra thông tin phiên bản. Ứng dụng không tự tải hoặc cài khi chạy nền.
+
+Bản mới ở trong %LOCALAPPDATA%\LuuLyDesktop\Versions. Giữ thư mục cũ cho đến khi xác nhận các lối tắt và cài đặt đều đúng. Gói tải chưa ký số. Chỉ tiếp tục khi tin cậy nguồn phát hành. Các bản trước 3.6.3 cần giải nén gói mới và mở LuuLy.exe một lần để có nút cập nhật.
+
+Chuyển từ bản cũ sang 3.6.3
+
+Giải nén toàn bộ ZIP vào một thư mục riêng trên máy và mở LuuLy.exe. Không cần chạy tệp lệnh. Trong Thuộc tính → Chi tiết, phiên bản tệp là 3.6.3.0. Chỉ mở bản mới từ tài khoản Windows đang dùng Lưu Ly. Giữ thư mục cũ đến khi kiểm tra xong.
 
 - Khi nhận diện được một bản Lưu Ly thấp hơn, bản mới kiểm tra tệp dock và ảnh nền, yêu cầu phiên cũ thoát rồi đọc lại cấu hình. Nếu đã chạy dock, Lưu Ly mở lại ở chế độ trước đó. Không ép dừng tiến trình khi quá thời gian chờ.
 - Lưu Ly cập nhật các tệp .lnk trỏ thẳng tới bản cũ đã xác minh trên Desktop, trong Programs của Start và thư mục lối tắt ghim taskbar của người dùng hiện tại. Giữ tên, tham số và biểu tượng tùy chỉnh. Nếu Windows lưu ghim riêng hoặc vẫn mở vị trí cũ, bỏ ghim rồi ghim lại từ thư mục mới.
 - Mục đăng nhập LuuLyDesktop đã có được đổi đường dẫn. Nếu trước đó tắt hoặc chưa đăng ký, chương trình giữ nguyên. Bật thủ công trong Cài đặt dock → Cài đặt nhanh → Khởi động cùng Windows nếu muốn.
 - Lối tắt dùng tệp lệnh, đường dẫn mạng, bản đã bị xóa và lối tắt dùng chung của máy nằm ngoài phạm vi cập nhật.
 
-ĐIỂM MỚI TRONG BẢN 3.6.2
+ĐIỂM MỚI TRONG BẢN 3.6.3
 • Bấm vào biểu tượng nhỏ trong nhóm để mở ứng dụng. Bấm viền, tên,
   khoảng trống hoặc số lượng để mở cả nhóm. Dùng chuột phải để quản lý ứng dụng.
 • Dock dọc mặc định một cột. Wi-Fi và loa nằm trên phần trăm pin.
@@ -32,7 +40,7 @@ NHÓM ỨNG DỤNG VÀ KÍNH TRONG
   Khi tăng độ mờ, viền lấy mẫu lớp nền mờ của Windows nếu máy hỗ trợ.
   Nền Đặc ẩn các thanh chỉnh và giữ giá trị đã chọn.
 • Mở lại ngay trong lúc bảng đang đóng để đảo chiều chuyển động.
-• Bản 3.6.2 chỉ phóng phần lưới ứng dụng, giữ thanh tìm kiếm và hàng nút
+• Bản 3.6.3 chỉ phóng phần lưới ứng dụng, giữ thanh tìm kiếm và hàng nút
   dưới ở kích thước gốc. Khi quay lại, danh sách khôi phục vị trí cuộn.
 • Chọn Cài đặt dock → Giao diện → Liquid Glass. Kéo Độ trong để chỉnh độ
   đậm. Chọn Đặc để tắt kính. Windows cần bật hiệu ứng trong suốt.
@@ -97,7 +105,7 @@ CÁC TIỆN ÍCH KHÁC
 • Trong Cài đặt dock, mở Start và tìm kiếm để chỉnh ứng dụng vừa dùng.
   Mở Thanh tác vụ để chỉnh Tải xuống và Hiệu năng.
 
-BẮT ĐẦU VỚI 3.6.2
+BẮT ĐẦU VỚI 3.6.3
 
 • Giải nén gói mới vào thư mục riêng và mở LuuLy.exe.
   Khi chọn Chạy thử, bấm các nút trên dock để thử giao diện riêng.
@@ -123,7 +131,7 @@ BẮT ĐẦU VỚI 3.6.2
   Nếu từng bật tự chạy Smooth độc lập, kiểm tra mục Smooth trong phần ứng dụng
   khởi động của Windows để tránh hai dock cùng chạy.
 
-DÙNG DOCK 3.6.2
+DÙNG DOCK 3.6.3
 
 • Giữ vạch nhỏ ở đầu dock rồi kéo đến cạnh trái, phải, trên hoặc dưới.
   Thả gần giữa hoặc về phía một đầu của cạnh đã chọn. Phím Esc giúp hủy kéo.
@@ -161,7 +169,7 @@ HIỆU ỨNG CỬA SỔ ỨNG DỤNG
 THỬ TRƯỚC KHI ÁP DỤNG
 
 • Đã có Windows Sandbox trên Windows 11 x64, mở Thu-trong-Sandbox.cmd để
-  chạy bản 3.6.2 trong máy ảo. Báo cáo nằm ở Ket-qua\Run-3.6.2.
+  chạy bản 3.6.3 trong máy ảo. Báo cáo nằm ở Ket-qua\Run-3.6.3.
   Mở Tong-hop.txt để biết mã thoát. Mã 0 là bộ kiểm tra đã chạy đạt.
 • Kiem-tra-Win11.cmd kiểm thử không hiện dock. Kiem-tra-Chuyen-dong.cmd
   thêm dock minh họa và một cửa sổ tạm của tiến trình thử riêng.
@@ -185,7 +193,7 @@ DÙNG LẦN ĐẦU
    huy hiệu hoặc thanh tiến trình trên thanh gốc. Chọn Chỉ hiện dock để quay
    lại. Lựa chọn này chỉ áp dụng trong phiên chạy hiện tại.
 
-TÙY CHỈNH NHANH TRONG BẢN 3.6.2
+TÙY CHỈNH NHANH TRONG BẢN 3.6.3
 
 • Mục Thanh tác vụ có 42 công tắc chia thành bốn nhóm. Đặt lại nhóm chỉ
   khôi phục các lựa chọn của nhóm đang xem. Khi dock đang chạy, dùng nút
@@ -199,7 +207,7 @@ TÙY CHỈNH NHANH TRONG BẢN 3.6.2
   cuộn đổi cửa sổ và nút giữa. Ctrl để chỉnh âm và cuộn dọc đổi cửa sổ mặc
   định tắt. Chỉ cuộn đúng trên loa mới chỉnh âm lượng. Chuột giữa đóng nhóm
   mặc định tắt vì có thể đóng nhiều cửa sổ của cùng ứng dụng.
-• Bản 3.6.2 lọc rung nhỏ khi cuộn, giữ hướng vuốt khi nhận dữ liệu chéo
+• Bản 3.6.3 lọc rung nhỏ khi cuộn, giữ hướng vuốt khi nhận dữ liệu chéo
   và chặn quán tính từ biểu tượng trước truyền sang ứng dụng khác hoặc loa.
   Khi giữ Ctrl để chỉnh âm lượng, dock xét Ctrl tại thời điểm nhận sự kiện.
   Thao tác kéo lệch rõ rệt trên ứng dụng được hủy để tránh bấm nhầm.
@@ -342,7 +350,7 @@ KHÔI PHỤC VÀ DỮ LIỆU
 THÀNH PHẦN VÀ KIỂM TRA
 
 LuuLy.exe là bảng điều khiển và đồng hồ Win32 viết bằng C++.
-Engine\smooth.exe là Lưu Ly Dock 3.6.2, biên dịch từ mã Smooth 0.6.0 đã sửa đổi
+Engine\smooth.exe là Lưu Ly Dock 3.6.3, biên dịch từ mã Smooth 0.6.0 đã sửa đổi
 ngày 29/12/2026. Bản gốc của Smooth contributors phát hành theo GPL-3.0-only.
 Xem Engine\LICENSE.txt, thư mục dock và Source\README.txt.
 Không kèm Hạo Thiên. Tệp HTML chứa giấy phép bộ chữ số Open Sans Light.

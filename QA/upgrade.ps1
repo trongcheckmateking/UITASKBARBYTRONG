@@ -19,14 +19,14 @@ $src="$dir\old\LuuLy"
 $dst="$dir\Mới & (1)\LuuLy"
 $old="$src\LuuLy.exe"
 $new="$dst\LuuLy.exe"
-if ((Get-Item $old).VersionInfo.FileVersion -ne '3.5.0' -or (Get-Item $new).VersionInfo.FileVersion -ne '3.6.2.1') { throw 'Unexpected file versions' }
+if ((Get-Item $old).VersionInfo.FileVersion -ne '3.5.0' -or (Get-Item $new).VersionInfo.FileVersion -ne '3.6.3.0') { throw 'Unexpected file versions' }
 foreach($folder in @($src,$dst)){
  foreach($row in (Get-Content -LiteralPath "$folder\SHA256SUMS.txt")){
     $hash,$path=$row -split '  '
     if ((Get-FileHash -LiteralPath "$folder\$path").Hash -ne $hash) {throw "Wrong hash for $path"}
  }
 }
-Write-Host 'PASS original 3.5.0 and native 3.6.2.1 executable checks'
+Write-Host 'PASS original 3.5.0 and native 3.6.3.0 executable checks'
 Add-Type -Name Win -Namespace LL -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("user32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode)] public static extern System.IntPtr FindWindow(string cls,string title);
 [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr hwnd);
@@ -168,7 +168,7 @@ try {
  Start-Sleep -Milliseconds 300
  if ($first.HasExited) {throw 'Old controller exited when closing its window'}
  $next=Start-Process -FilePath $new -WorkingDirectory $dst -PassThru
- WaitFor '3.5.0 -> 3.6.2.1 without prompt, no duplicate instance' { $first.HasExited -and (Live $new) -and [LL.Win]::IsWindowVisible((Panel)) -and @(Get-Process LuuLy).Count -eq 1 } 40
+ WaitFor '3.5.0 -> 3.6.3.0 without prompt, no duplicate instance' { $first.HasExited -and (Live $new) -and [LL.Win]::IsWindowVisible((Panel)) -and @(Get-Process LuuLy).Count -eq 1 } 40
  WaitFor 'Trial dock resumed under new path' { (DockIs $dst) -and !(DockIs $src) }
  WaitFor 'Registered login now points at new folder' { (Entry $reg) -eq $newcmd }
  WaitFor 'Shortcut migration committed' { Migrated }
@@ -260,12 +260,16 @@ try {
  }
  Write-Host 'PASS native UIA slider endpoints, opacity, blur, edge refraction, solid, wallpaper and live'
 
+ Choose 'Giới thiệu'
+ WaitFor 'Check for updates exposed in About' { FindControl 'Kiểm tra cập nhật, Cập nhật Lưu Ly' }
+ Choose 'Kiểm tra cập nhật, Cập nhật Lưu Ly'
+ WaitFor 'About opens controller for update without restarting dock' { [LL.Win]::IsWindowVisible((Panel)) -and (DockIs $dst) }
  EndPanel
  Remove-ItemProperty -Path $reg -Name LuuLyDesktop
  Start-Process -FilePath $old
  WaitFor '3.5.0 stopped dock case' {Live $old}
  Start-Process -FilePath $new
- WaitFor '3.6.2.1 starts without enabling automatic login' {Live $new}
+ WaitFor '3.6.3.0 starts without enabling automatic login' {Live $new}
  Start-Sleep -Seconds 1
  if ((Entry $reg) -or (DockIs $dst)) {throw 'Enabled disabled feature'}
  # Cover a Show request immediately followed by Quit. Show must never
