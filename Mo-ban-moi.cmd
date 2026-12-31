@@ -23,6 +23,7 @@ if not exist "%~dp0Art\Alpenglow.png" goto incomplete
   "$sid=[Diagnostics.Process]::GetCurrentProcess().SessionId;" ^
   "function Panels { Get-Process -Name LuuLy -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $sid } };" ^
   "$live=@(Panels); if($live.Count -gt 1){ throw 'Co nhieu phien. Hay chon Thoat han trong khay he thong roi thu lai.' };" ^
+  "function Launch([string]$flags){ $psi=New-Object Diagnostics.ProcessStartInfo; $psi.FileName=$exe; $psi.WorkingDirectory=$root; $psi.Arguments=$flags; $psi.UseShellExecute=$false; return [Diagnostics.Process]::Start($psi) };" ^
   "$same=$false;" ^
   "if($live.Count -eq 1){" ^
   "  $old=$live[0]; $src=$old.Path; if(!$src){ throw 'Khong doc duoc duong dan. Hay chon Thoat han trong ban cu.' };" ^
@@ -32,8 +33,10 @@ if not exist "%~dp0Art\Alpenglow.png" goto incomplete
   "    $yes=Read-Host 'Dung han phien dang chay va mo ban da chon? Go Y va nhan Enter de dong y (Y/N)';" ^
   "    if($yes -ne 'Y'){ Write-Host 'Da huy. Giu nguyen ban dang chay.'; exit 2 };" ^
   "    $check=@(Panels); if($old.HasExited -or $check.Count -ne 1 -or $check[0].Id -ne $old.Id){throw 'Phien dang chay da thay doi. Hay thu lai.'};" ^
-  "    $stop=Start-Process -FilePath $exe -WorkingDirectory $root -ArgumentList '--quit' -PassThru;" ^
-  "    if(!$stop.WaitForExit(5000) -or $stop.ExitCode -ne 0 -or !$old.WaitForExit(25000)){ throw 'Ban cu chua thoat. Hay chon Thoat han trong cua so cu roi thu lai.' };" ^
+  "    $stop=Launch '--quit';" ^
+  "    if(!$stop.WaitForExit(10000)){ throw 'Lenh thoat chua hoan tat. Hay kiem tra ban dang chay.' };" ^
+  "    if($stop.ExitCode -ne 0){ throw ('Lenh thoat bi tu choi. Ma loi '+$stop.ExitCode) };" ^
+  "    if(!$old.WaitForExit(25000)){ throw 'Ban cu chua thoat. Hay chon Thoat han trong cua so cu roi thu lai.' };" ^
   "    $engine=[IO.Path]::Combine([IO.Path]::GetDirectoryName($src),'Engine\smooth.exe');" ^
   "    foreach($dock in @(Get-Process -Name smooth -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $sid -and $_.Path -eq $engine })){" ^
   "      if(!$dock.WaitForExit(6000)){ throw 'Dock cu van con chay. Chay Khoi-phuc.cmd roi thu lai.' };" ^
@@ -41,7 +44,7 @@ if not exist "%~dp0Art\Alpenglow.png" goto incomplete
   "  };" ^
   "};" ^
   "if(!$same -and @(Panels).Count){ throw 'Mot phien khac vua khoi dong. Hay thu lai.' };" ^
-  "$p=Start-Process -FilePath $exe -WorkingDirectory $root -PassThru; if($same){$p=$old};" ^
+  "$p=Launch ''; if($same){$p=$old};" ^
   "for($i=0;$i -lt 120;$i++){ $p.Refresh(); if($p.HasExited -or $p.MainWindowTitle -like 'L* Ly Desktop'){break}; Start-Sleep -Milliseconds 100 };" ^
   "$now=@(Panels); if($p.HasExited -or $p.MainWindowTitle -notlike 'L* Ly Desktop' -or $p.Path -ne $exe -or !($now.Id -contains $p.Id)){ throw 'Chua xac nhan duoc cua so moi. Kiem tra khay he thong va so phien ban.' };" ^
   "Write-Host ('Da mo dung Luu Ly '+$ver+'  PID '+$p.Id) -ForegroundColor Green;" ^
