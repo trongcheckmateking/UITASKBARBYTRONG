@@ -184,6 +184,82 @@ try {
  Start-Sleep -Milliseconds 1400
  ClickPanel 400 635
  WaitFor 'Dock settings leave no stacked controller' { ![LL.Win]::IsWindowVisible((Panel)) -or [LL.Win]::IsIconic((Panel)) }
+ # Drive the real dock's UI Automation controls, then check persisted TOML.
+ Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+ WaitFor 'Running dock with accessible settings' {
+   $script:inputHwnd=[LL.Win]::FindWindow('SmoothShell','Smooth')
+   $script:inputHwnd -ne [IntPtr]::Zero
+ }
+ function FindControl([string]$label) {
+   $scope=[System.Windows.Automation.TreeScope]::Descendants
+   $root=[System.Windows.Automation.AutomationElement]::FromHandle($script:inputHwnd)
+   $filter=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$label)
+   return $root.FindFirst($scope,$filter)
+ }
+ function GetLevel([string]$label) {
+   $element=FindControl $label
+   if (!$element) {throw "Cannot find control $label"}
+   return $element.GetCurrentPattern([System.Windows.Automation.RangeValuePattern]::Pattern)
+ }
+ function Choose([string]$label) {
+   $element=FindControl $label
+   if (!$element) {throw "Cannot find option $label"}
+   $element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+   Start-Sleep -Milliseconds 600
+ }
+ WaitFor 'Appearance in native settings' { FindControl 'Giao diện' } 10
+ Choose 'Giao diện'
+ WaitFor 'All 3 sliders accessible' { (FindControl 'Độ trong') -and (FindControl 'Độ mờ') -and (FindControl 'Khúc xạ') } 8
+ foreach($label in @('Độ trong','Độ mờ','Khúc xạ')){
+   foreach($level in @(0,100,36)){
+     (GetLevel $label).SetValue($level)
+     WaitFor "$label value $level" { (GetLevel $label).Current.Value -eq $level } 5
+   }
+ }
+ # Use the slider's accessibility bounds so the drag also works at high DPI.
+ Add-Type -Name Pointer -Namespace LL -MemberDefinition @'
+ [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool ScreenToClient(System.IntPtr hwnd,[System.Runtime.InteropServices.In,System.Runtime.InteropServices.Out]int[] point);
+'@
+ function DragGlass([string]$label) {
+   $box=(FindControl $label).Current.BoundingRectangle
+   if ($box.Width -lt 50 -or $box.Height -lt 10){throw "Invalid slider bounds $box"}
+   [int[]]$xy=@([int]$box.X,[int]($box.Y+$box.Height/2))
+   if (![LL.Pointer]::ScreenToClient($script:inputHwnd,$xy)){throw 'Cannot map input window'}
+   function SendPoint([int]$msg,[double]$x) {
+      $pt=([int]($xy[0]+$box.Width*$x) -band 65535) + 65536*$xy[1]
+      if (![LL.Win]::PostMessage($script:inputHwnd,$msg,[int]($msg -ne 514),$pt)){throw 'Mouse event failed'}
+   }
+   SendPoint 513 0.45
+   foreach($v in (45..100)+(99..0)+(1..80)) {
+     SendPoint 512 ($v/100.0)
+     if ($v%5 -eq 0) {Start-Sleep -Milliseconds 8}
+   }
+   SendPoint 514 0.80
+   Start-Sleep -Milliseconds 500
+   $got=(GetLevel $label).Current.Value
+   Write-Host "Slider after mouse drag $label = $got"
+   if ([Math]::Abs($got-80) -gt 1) {throw "Bad drag position for $label"}
+ }
+ DragGlass 'Khúc xạ'
+ (GetLevel 'Khúc xạ').SetValue(36)
+ Start-Sleep -Milliseconds 500
+
+ Choose 'Đặc'
+ if (FindControl 'Độ trong') {throw 'Slider still accessible under Solid'}
+ Choose 'Ảnh nền'
+ foreach($label in @('Độ trong','Độ mờ','Khúc xạ')){
+   if ((GetLevel $label).Current.Value -ne 36){throw "Slider value lost for $label"}
+ }
+ Choose 'Trực tiếp'
+ (GetLevel 'Độ trong').SetValue(62)
+ (GetLevel 'Độ mờ').SetValue(40)
+ (GetLevel 'Khúc xạ').SetValue(32)
+ WaitFor 'Saved dock values and direct mode' {
+   $conf=Get-Content -Raw -LiteralPath "$profileDir\Dock\config.toml"
+   $conf -match 'glass_blur\s*=\s*40\b' -and $conf -match 'lens_strength\s*=\s*32\b' -and $conf -match 'glass\s*=\s*"live"' -and (GetLevel 'Độ trong').Current.Value -eq 62
+ }
+ Write-Host 'PASS native UIA slider endpoints, opacity, blur, edge refraction, solid, wallpaper and live'
+
  EndPanel
  Remove-ItemProperty -Path $reg -Name LuuLyDesktop
  Start-Process -FilePath $old

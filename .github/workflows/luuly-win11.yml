@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   unit:
-    if: "!contains(github.event.head_commit.message, '[switch]')"
+    if: "!contains(github.event.head_commit.message, '[switch]') && !contains(github.event.head_commit.message, '[check-upgrade]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -19,7 +19,7 @@ jobs:
           cd dock
           cargo +1.93.1 test --locked -p smooth-core -p smooth-motion -p smooth-shapes
   start:
-    if: "!contains(github.event.head_commit.message, '[portable]') && !contains(github.event.head_commit.message, '[switch]')"
+    if: "!contains(github.event.head_commit.message, '[portable]') && !contains(github.event.head_commit.message, '[switch]') && !contains(github.event.head_commit.message, '[check-upgrade]')"
     strategy:
       fail-fast: false
       matrix:
@@ -219,6 +219,33 @@ jobs:
       - name: Exercise the actual 3.6.2 controller in two directories
         shell: pwsh
         run: ./QA/switch.ps1
+
+  check_migration:
+    if: contains(github.event.head_commit.message, '[check-upgrade]')
+    runs-on: windows-11-arm
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Portable-x64
+          path: current
+          github-token: ${{ github.token }}
+          run-id: 53004684688
+      - uses: actions/download-artifact@v4
+        with:
+          name: Portable-x64
+          path: legacy
+          github-token: ${{ github.token }}
+          run-id: 52766969532
+      - name: Upgrade the original 3.5.0 package in a disposable desktop
+        shell: pwsh
+        run: ./QA/upgrade.ps1
 
   upgrade:
     needs: pack
