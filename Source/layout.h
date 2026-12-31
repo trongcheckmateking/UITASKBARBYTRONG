@@ -142,7 +142,7 @@ template <class Painter> void panel(Painter &p, View &v) {
     p.rect(0, 0, WIDTH, HEIGHT, 0, 0xff10111b);
     p.logo(20, 14, 33);
     p.txt(L"Lưu Ly", 60, 11, 72, 38, 19, white, 0, true);
-    p.txt(L"3.6.0", 129, 15, 39, 33, 10.5f, muted, 0, true);
+    p.txt(L"3.6.1", 129, 15, 39, 33, 10.5f, muted, 0, true);
     p.rect(169, 12, 266, 37, 13, boxBg, 0x25ffffff);
     const wchar_t *pages[] = {L"Nhanh", L"Giao diện", L"Thanh tác vụ"};
     const int left[] = {173, 243, 328, 431};

@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
@@ -87,7 +88,7 @@ impl GlassStyle {
             mask.SetStartPoint(axis(a))?;
             mask.SetEndPoint(axis(1.-a))?;
             let stops = mask.ColorStops()?;
-            for (at, alpha) in [(0.,0.94),(0.18,0.9),(0.48,0.61),(0.77,0.14),(1.,0.)] {
+            for (at, alpha) in [(0.,1.),(0.18,0.98),(0.48,0.72),(0.77,0.18),(1.,0.)] {
                 stops.Append(&c.CreateColorGradientStopWithOffsetAndColor(at, ui_color(Color::WHITE.alpha(alpha)))?)?;
             }
             next.push(EdgeBrush { band, mask });

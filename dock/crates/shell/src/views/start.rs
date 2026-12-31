@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
@@ -128,7 +129,7 @@ fn shortcut(ui: &mut Ui, r: Rect, id: &str) {
     let label = ui.st.app_name(id);
     let spot = ui.spot(r, &label, 9., Act::Launch(id.into()));
     spot.alt = Act::Open(What::Menu(Menu::StartApp(id.into())));
-    spot.tip = Some(label);
+    spot.tip = Some(format!("{} · {label}", tr("Open")));
 }
 fn tile(ui: &mut Ui, r: Rect, id: &str) {
     let name = ui.st.app_name(id);
@@ -166,14 +167,15 @@ pub fn body(ui: &mut Ui) {
                 Tile::Group(g,items)=>{
                     let label=GROUPS[*g as usize];
                     let q=r.inset(4.0,3.0);
-                    ui.spot(q,label,16.0,Act::Folder(Some(*g)));
-                    let boxr=rect(q.cx()-25.0,q.y+6.0,50.0,50.0);
+                    let folder = ui.spot(q,label,16.0,Act::Folder(Some(*g)));
+                    folder.tip = Some(format!("{} · {}", label, items.len()));
+                    let boxr=rect(q.cx()-30.,q.y+1.,60.,60.);
                     ui.p.fill(boxr,14.0,c.track);
                     for (i,name) in items.iter().take(4).enumerate(){
-                        let mini = rect(boxr.x+2.+23.*(i%2) as f32,boxr.y+2.+23.*(i/2) as f32,23.,23.);
+                        let mini = rect(boxr.x+5.+26.*(i%2) as f32,boxr.y+5.+26.*(i/2) as f32,24.,24.);
                         shortcut(ui, mini, name);
                         let key=st.cfg.bar.icons.get(*name).map_or(*name,|s|s.as_str());
-                        ui.picture(&IconRef::App(key.into()),mini.center(19.,19.));
+                        ui.picture(&IconRef::App(key.into()),mini.center(21.,21.));
                     }
                     ui.center(label,rect(q.x+2.0,q.bottom()-28.0,q.w-4.0,20.0),12.0,500,c.text);
                 }
@@ -338,7 +340,10 @@ fn catalog_view(ui: &mut Ui, mut a: Rect, columns: usize, group_columns: usize) 
                 false,
             );
             ui.p.stroke(card.inset(0.5, 0.5), 16.5, 1., c.line);
-            ui.spot(card, label, 17., Act::Folder(Some(32 + *i as u8)));
+            // The card owns the border, title, count and every gap. Give the
+            // painted 1-DIP outline an extra 2 DIPs outside for imprecise clicks.
+            let open = ui.spot(card.inset(-2., -2.), label, 18., Act::Folder(Some(32 + *i as u8)));
+            open.tip = Some(format!("{} · {}",label,items.len()));
             card = card.inset(13., 10.);
             let mut title = card.cut_top(24.);
             ui.right(
@@ -349,12 +354,14 @@ fn catalog_view(ui: &mut Ui, mut a: Rect, columns: usize, group_columns: usize) 
                 c.dim,
             );
             ui.text(label, title, 13.5, 600, c.text);
-            let n = items.len().min(4);
-            for (id, r) in items.iter().take(n).zip(card.columns(4, 3.)) {
+            for (id, r) in items.iter().take(4).zip(card.columns(4, 5.)) {
                 let key = st.cfg.bar.icons.get(id).unwrap_or(id);
-                let d = r.w.min(r.h).min(30.);
-                shortcut(ui, r, id);
-                ui.picture(&IconRef::App(key.clone()), r.center(d, d));
+                let d = r.w.min(r.h).min(32.);
+                // Avoid invisible launch regions stretching into empty card
+                // space on wide layouts. Keep the hit box around its icon.
+                let target = r.center((d + 4.).min(r.w), (d + 4.).min(r.h));
+                shortcut(ui, target, id);
+                ui.picture(&IconRef::App(key.clone()), target.center(d, d));
             }
         }
     }

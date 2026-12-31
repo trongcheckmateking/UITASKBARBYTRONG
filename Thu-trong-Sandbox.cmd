@@ -1,10 +1,10 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 pushd "%~dp0" || exit /b 1
-title Luu Ly 3.6.0 - Windows Sandbox
+title Luu Ly 3.6.1 - Windows Sandbox
 set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%PS%" goto failed
-echo Luu Ly Desktop 3.6.0 - Thu trong Windows Sandbox
+echo Luu Ly Desktop 3.6.1 - Thu trong Windows Sandbox
 echo Chay ban 3.3 trong may ao.
 echo Can Windows 11 x64 da bat Windows Sandbox.
 echo May ao se tat mang va clipboard, chi ghi vao thu muc ket qua moi.

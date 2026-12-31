@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
@@ -158,9 +159,9 @@ impl Palette {
         let t = ((strength - 0.3) / 0.65).clamp(0., 1.);
         p.liquid = true;
         let (top, bottom, alpha) = if dark {
-            (rgb(0x192337), rgb(0x080e1c), 0.155 + 0.615 * t * t.sqrt())
+            (rgb(0x192337), rgb(0x080e1c), 0.122 + 0.648 * t * t.sqrt())
         } else {
-            (rgb(0xffffff), rgb(0xdceaff), 0.24 + 0.59 * t * t.sqrt())
+            (rgb(0xffffff), rgb(0xdceaff), 0.21 + 0.62 * t * t.sqrt())
         };
         p.tint = (top.alpha(alpha), bottom.mix(accent, 0.035).alpha(alpha + 0.08));
         p.rim = Color::WHITE.alpha(if dark { 0.83 } else { 0.98 });
@@ -243,7 +244,8 @@ mod tests {
     fn liquid_clear_range_and_legible_options() {
         for dark in [true,false] {
             let glass = |t| Palette::material(dark,rgb(0x7492cc),t,true);
-            assert!(glass(0.45).tint.0.a < 0.37);
+            assert!(glass(0.45).tint.0.a < 0.30);
+            assert!(glass(0.43).tint.1.a < 0.35);
             assert!(glass(0.95).tint.0.a >= 0.75);
             let mut last = 0.;
             for k in 30..=95 {

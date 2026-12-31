@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
@@ -64,9 +65,51 @@ impl Probe {
     }
 }
 
+// Test against the actual scrolled page and the catalog IDs. A check
+// against spot centres alone cannot catch a card covering a shortcut.
+fn check_group_targets(st: &State, screen: &Overlay) -> Result<()> {
+    use crate::state::Act;
+    let pop = Slot::Pop;
+    let page = &screen.surface(pop).ok_or_else(Error::from_thread)?.page;
+    let mut count = 0;
+    for place in page.order() {
+        let Some((sp, frame)) = screen.spot(pop, place) else { continue };
+        let Act::Folder(Some(index)) = &sp.act else { continue };
+        if *index < 32 { continue; }
+        let ids = &st.catalog[(*index - 32) as usize];
+        let card = frame.inset(2., 2.);
+        let hits = |x,y,p| screen.hit(st,x,y) == Some((pop,Some(p)));
+        for (x,y) in [(card.x+0.5,card.cy()), (card.right()-0.5,card.cy()),
+                      (card.cx(),card.y+0.5), (card.cx(),card.bottom()-0.5),
+                      (card.cx(),card.y+18.), (card.right()-23.,card.y+20.)] {
+            check(hits(x,y,place))?;
+        }
+        let mut last_edge: Option<f32> = None;
+        let mut seen = 0;
+        for child in page.order() {
+            let Some((target, r)) = screen.spot(pop,child) else { continue };
+            let Act::Launch(app) = &target.act else { continue };
+            if !card.contains(r.cx(), r.cy()) { continue; }
+            check(ids.get(seen) == Some(app))?;
+            for (x,y) in [(r.cx(),r.cy()),(r.x+1.,r.cy()),(r.right()-1.,r.cy()),
+                          (r.cx(),r.y+1.),(r.cx(),r.bottom()-1.)] {
+                check(hits(x,y,child))?;
+            }
+            if let Some(edge) = last_edge {
+                check(hits((edge + r.x)*0.5,r.cy(),place))?;
+            }
+            last_edge=Some(r.right());
+            seen += 1;
+        }
+        check(seen==ids.len().min(4))?;
+        count+=seen;
+    }
+    check(count==8)
+}
+
 pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
     let mut p=Probe{file: std::fs::File::create(file)?,times:Vec::with_capacity(900),last:Instant::now()};
-    p.note("Luu Ly 3.6.0 | Windows composition checks. Esc cancels.")?;
+    p.note("Luu Ly 3.6.1 | Windows composition checks. Esc cancels.")?;
     win::register()?;
     let mut display=util::monitors().into_iter().next().ok_or_else(Error::from_thread)?;
     util::within_work_area(&mut display);
@@ -158,6 +201,26 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
         screen.refresh(st,motion,&shown,topic::ALL)?;
         p.wait(&mut screen,360)?;
         check(screen.surface(layer).is_some_and(|s|s.what==what && s.rect.w>0.0 && s.rect.h>0.0))?;
+        if label == "Start" {
+            let page=&screen.surface(layer).ok_or_else(Error::from_thread)?.page;
+            let mut pins = 0;
+            for key in page.order() {
+                let Some((spot, bounds))=screen.spot(layer,key) else {continue};
+                match &spot.act {
+                    crate::state::Act::Launch(app) if app=="demoA" || app=="demoB" => {
+                        check(screen.hit(st,bounds.cx(),bounds.cy()) == Some((layer,Some(key))))?;
+                        pins += 1;
+                    }
+                    crate::state::Act::Folder(Some(0)) => {
+                        check(screen.hit(st,bounds.cx(),bounds.bottom()-12.) == Some((layer,Some(key))))?;
+                        pins += 1;
+                    }
+                    _=>{}
+                }
+            }
+            check(pins==3)?;
+            p.note("PASS pinned group title and both app shortcuts")?;
+        }
         shown=Shown::default();
         screen.refresh(st,motion,&shown,topic::ALL)?;
         p.wait(&mut screen,195)?;
@@ -193,17 +256,7 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
         let y = if id.is_none() { hit.y + 17. } else { hit.cy() };
         check(screen.hit(st, hit.cx(), y) == Some((Slot::Pop, Some(last))))?;
         if id.is_none() {
-            let mut previews = 0;
-            let page = &screen.surface(Slot::Pop).unwrap().page;
-            for place in page.order() {
-                if !matches!(page.spot(place).map(|s| &s.act), Some(crate::state::Act::Launch(_))) {continue;}
-                let Some((_, pos))=screen.spot(Slot::Pop,place) else {continue};
-                if pos.cy() > hit.y && pos.cy() < hit.bottom() {
-                    check(screen.hit(st,pos.cx(),pos.cy())==Some((Slot::Pop,Some(place))))?;
-                    previews += 1;
-                }
-            }
-            check(previews >= 4)?;
+            check_group_targets(st, &screen)?;
         }
     }
     shown = Shown::default();
@@ -212,7 +265,7 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
     (st.cfg, st.apps, st.catalog, st.pal) = saved;
     screen.restyle(st, motion, !look.transparency, None)?;
     screen.refresh(st, motion, &shown, topic::ALL)?;
-    p.note("PASS direct app targets inside collapsed catalog cards")?;
+    p.note("PASS direct app targets inside collapsed catalog cards | 8 IDs, 40 icon points, 12 frame/title points and 6 gaps")?;
     p.note("PASS Start same-popup round trips and last tile hit in groups of 72 and 5")?;
     screen.step_aside(st,motion,Side::Gone,Some(r.cx()));
     p.wait(&mut screen,560)?;
@@ -237,6 +290,9 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
         id: format!("Demo {i}"), pinned: true, windows: vec![],
     }).collect();
     let grid = st.cfg.bar.side_grid;
+    check(!grid)?;
+    st.cfg.bar.show_battery=true;
+    st.cfg.bar.show_network=true;
     for (rail, columns) in [(2,false),(3,false),(2,true),(3,true)] {
         st.cfg.bar.side_grid = columns;
         st.cfg.bar.rail=rail;
@@ -253,6 +309,14 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
             check(visible == screen.ctx.apps && visible > 0 && visible < st.tasks.len())?;
             let more = spots.iter().find(|s|matches!(s.act,crate::state::Act::Toggle(What::Widget(Island::Apps))))
                 .ok_or_else(Error::from_thread)?.r.offset(q.x,q.y);
+            let audio = spots.iter().find(|s|s.volume_at.is_some()).ok_or_else(Error::from_thread)?;
+            let charge = spots.iter().find(|s|s.label == crate::ui::ll("Pin", "Battery")).ok_or_else(Error::from_thread)?;
+            check(audio.r.bottom() <= charge.r.y + 0.01 && charge.volume_at.is_none())?;
+            check(charge.detail == smooth_core::i18n::percent(78))?;
+            check(audio.volume_at.unwrap() > audio.r.w * 0.5)?;
+            for s in [audio, charge] {
+                check(matches!(s.act, crate::state::Act::Toggle(What::Quick(Quick::Main))))?;
+            }
             for (i, tile) in spots.iter().enumerate() {
                 check(tile.r.y >= 0. && tile.r.bottom() <= q.h + 0.01)?;
                 check(screen.hit(st,tile.r.cx()+q.x,tile.r.cy()+q.y)==Some((slot,Some(Place::Chrome(i)))))?;
@@ -278,13 +342,22 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
             }
         }
     }
+    let battery = st.battery.take();
     st.cfg.bar.side_grid = grid;
+    screen.refresh(st,motion,&shown,topic::ALL)?;
+    p.wait(&mut screen,330)?;
+    let spots=&screen.surface(slot).ok_or_else(Error::from_thread)?.page.out.spots;
+    check(!spots.iter().any(|s|s.label==crate::ui::ll("Pin", "Battery")))?;
+    check(spots.iter().any(|s|s.volume_at.is_some() && s.detail.contains(&st.net.name)))?;
+    st.battery = battery;
+    p.note("PASS no-battery desktop hides charge and retains network and volume")?;
     st.tasks = tasks;
     st.cfg.bar.rail=0;
     st.cfg.bar.dock_align=0;
     screen.refresh(st,motion,&shown,topic::ALL)?;
     p.wait(&mut screen,385)?;
     p.note("PASS both side docks and six vertical positions")?;
+    p.note("PASS slim default, network, speaker wheel bounds and battery charge target")?;
     external_probe(&mut p,&mut screen,st,motion)?;
     let calm=Motion{reduced:true,..motion};
     st.cfg.bar.animations=false;
