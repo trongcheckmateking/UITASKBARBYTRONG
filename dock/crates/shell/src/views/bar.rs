@@ -946,9 +946,9 @@ fn side_status(ui: &mut Ui, r: Rect) {
         ui.p.icon(battery_glyph(bat), icon, (lower.h + 1.).min(icon.w).min(17.), color);
         let font: f32 = if bat.percent == 100 || b.side_grid { 9. } else { 10.5 };
         ui.center(&text, value, font.min(lower.h), 600, color);
-        let spot = ui.spot(lower, tr("Battery"), 8., quick());
+        let spot = ui.spot(lower, ll("Pin", "Battery"), 8., quick());
         spot.detail = text.clone();
-        spot.tip = Some(format!("{} · {text}", tr("Battery")));
+        spot.tip = Some(format!("{} · {text}", ll("Pin", "Battery")));
         spot.alt = Act::Shell(Os::Quick);
     }
 }

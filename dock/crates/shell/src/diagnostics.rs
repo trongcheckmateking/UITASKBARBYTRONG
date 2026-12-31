@@ -201,6 +201,26 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
         screen.refresh(st,motion,&shown,topic::ALL)?;
         p.wait(&mut screen,360)?;
         check(screen.surface(layer).is_some_and(|s|s.what==what && s.rect.w>0.0 && s.rect.h>0.0))?;
+        if label == "Start" {
+            let page=&screen.surface(layer).ok_or_else(Error::from_thread)?.page;
+            let mut pins = 0;
+            for key in page.order() {
+                let Some((spot, bounds))=screen.spot(layer,key) else {continue};
+                match &spot.act {
+                    crate::state::Act::Launch(app) if app=="demoA" || app=="demoB" => {
+                        check(screen.hit(st,bounds.cx(),bounds.cy()) == Some((layer,Some(key))))?;
+                        pins += 1;
+                    }
+                    crate::state::Act::Folder(Some(0)) => {
+                        check(screen.hit(st,bounds.cx(),bounds.bottom()-12.) == Some((layer,Some(key))))?;
+                        pins += 1;
+                    }
+                    _=>{}
+                }
+            }
+            check(pins==3)?;
+            p.note("PASS pinned group title and both app shortcuts")?;
+        }
         shown=Shown::default();
         screen.refresh(st,motion,&shown,topic::ALL)?;
         p.wait(&mut screen,195)?;
@@ -290,7 +310,7 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
             let more = spots.iter().find(|s|matches!(s.act,crate::state::Act::Toggle(What::Widget(Island::Apps))))
                 .ok_or_else(Error::from_thread)?.r.offset(q.x,q.y);
             let audio = spots.iter().find(|s|s.volume_at.is_some()).ok_or_else(Error::from_thread)?;
-            let charge = spots.iter().find(|s|s.label == smooth_core::i18n::tr("Battery")).ok_or_else(Error::from_thread)?;
+            let charge = spots.iter().find(|s|s.label == crate::ui::ll("Pin", "Battery")).ok_or_else(Error::from_thread)?;
             check(audio.r.bottom() <= charge.r.y + 0.01 && charge.volume_at.is_none())?;
             check(charge.detail == smooth_core::i18n::percent(78))?;
             check(audio.volume_at.unwrap() > audio.r.w * 0.5)?;
@@ -322,7 +342,15 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
             }
         }
     }
+    let battery = st.battery.take();
     st.cfg.bar.side_grid = grid;
+    screen.refresh(st,motion,&shown,topic::ALL)?;
+    p.wait(&mut screen,330)?;
+    let spots=&screen.surface(slot).ok_or_else(Error::from_thread)?.page.out.spots;
+    check(!spots.iter().any(|s|s.label==crate::ui::ll("Pin", "Battery")))?;
+    check(spots.iter().any(|s|s.volume_at.is_some() && s.detail.contains(&st.net.name)))?;
+    st.battery = battery;
+    p.note("PASS no-battery desktop hides charge and retains network and volume")?;
     st.tasks = tasks;
     st.cfg.bar.rail=0;
     st.cfg.bar.dock_align=0;
