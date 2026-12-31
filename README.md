@@ -4,12 +4,19 @@ Thanh tác vụ và trình khởi chạy cho Windows 11 x64. Có thể thử doc
 
 ## Dùng bản portable
 
-1. Thoát hẳn phiên bản cũ. Giải nén toàn bộ gói **LuuLy-Desktop-3.6.2-Win11-x64.zip** sang một thư mục mới. Gói tải mã nguồn từ GitHub cần được biên dịch theo hướng dẫn bên dưới.
+1. Giải nén toàn bộ gói ZIP của bản chạy Windows vào một thư mục mới. Gói tải mã nguồn từ GitHub cần được biên dịch theo hướng dẫn bên dưới.
 2. Mở **LuuLy.exe → Chạy thử** để giữ thanh tác vụ Windows. Trong chế độ này, hãy thử Start, Tìm kiếm và Tổng quan bằng các nút trên dock. Phím tắt toàn cục vẫn do Windows xử lý.
 3. Muốn dùng menu Lưu Ly cho cả nút Start và phím Win, chọn **Dừng dock → Áp dụng dock**, tắt **Start của Windows** trong **Thanh tác vụ → Nút và nhóm** và bật phím Win trong **Cài đặt dock → Phím tắt**.
 4. Nhấn **×** để ẩn bảng điều khiển và tiếp tục chạy nền. Mở lại từ khay hệ thống hoặc chạy lại LuuLy.exe. Chọn **Thoát hẳn** để dừng dock và trả lại thanh Windows. Nếu cần khôi phục, chạy **Khoi-phuc.cmd** trong thư mục đã giải nén.
 
 Các tệp chạy chưa ký số. Dùng tài khoản thông thường và giữ nguyên các biện pháp bảo vệ trên máy. Xem [hướng dẫn chi tiết](Huong-dan.txt) và [quy trình kiểm thử Windows](Kiem-thu.txt).
+
+## Nếu mở bản mới mà vẫn thấy bản cũ
+
+1. Mở thư mục vừa giải nén. Chạy **Mo-ban-moi.cmd** bằng tài khoản đang dùng. Kiểm tra hai đường dẫn trên màn hình. Nếu đang chạy từ thư mục khác, nhập **Y** rồi nhấn **Enter** để chuyển. Nhập **N** để hủy.
+2. Công cụ đối chiếu hai tệp chạy với SHA256SUMS.txt, yêu cầu ứng dụng cũ thoát bình thường rồi chờ cửa sổ mới. Nó giữ nguyên cài đặt, lối tắt và mục khởi động cùng Windows. Nếu công cụ báo lỗi, chọn **Thoát hẳn** trong khay hệ thống hoặc chạy **Thoat-han.cmd**. Đợi biểu tượng biến mất rồi mở **LuuLy.exe** ở thư mục mới.
+3. Kiểm tra số **3.6.2** cạnh tên Lưu Ly. Bỏ ghim lối tắt cũ nếu cần và tạo lối tắt tới **LuuLy.exe** ở thư mục mới.
+4. Muốn mở bản mới khi đăng nhập, bật **Cài đặt dock → Cài đặt nhanh → Khởi động cùng Windows** trong bản mới. Muốn tắt hẳn việc tự mở, tắt tùy chọn trong bản đã đăng ký trước khi chuyển.
 
 ## Dùng các tính năng trong 3.6.2
 

@@ -1,5 +1,12 @@
 LƯU LY DESKTOP 3.6.2     /     WINDOWS 11 x64
 
+NẾU VẪN THẤY BẢN CŨ
+
+1. Mở thư mục vừa giải nén. Chạy Mo-ban-moi.cmd bằng tài khoản đang dùng. Kiểm tra hai đường dẫn trên màn hình. Nếu đang chạy từ thư mục khác, nhập Y rồi nhấn Enter để chuyển. Nhập N để hủy.
+2. Công cụ đối chiếu hai tệp chạy với SHA256SUMS.txt, yêu cầu ứng dụng cũ thoát bình thường rồi chờ cửa sổ mới. Nó giữ nguyên cài đặt, lối tắt và mục khởi động cùng Windows. Nếu công cụ báo lỗi, chọn Thoát hẳn trong khay hệ thống hoặc chạy Thoat-han.cmd. Đợi biểu tượng biến mất rồi mở LuuLy.exe ở thư mục mới.
+3. Kiểm tra số 3.6.2 cạnh tên Lưu Ly. Bỏ ghim lối tắt cũ nếu cần và tạo lối tắt tới LuuLy.exe ở thư mục mới.
+4. Muốn mở bản mới khi đăng nhập, bật Cài đặt dock → Cài đặt nhanh → Khởi động cùng Windows trong bản mới. Muốn tắt hẳn việc tự mở, tắt tùy chọn trong bản đã đăng ký trước khi chuyển.
+
 ĐIỂM MỚI TRONG BẢN 3.6.2
 • Bấm vào biểu tượng nhỏ trong nhóm để mở ứng dụng. Bấm viền, tên,
   khoảng trống hoặc số lượng để mở cả nhóm. Dùng chuột phải để quản lý ứng dụng.

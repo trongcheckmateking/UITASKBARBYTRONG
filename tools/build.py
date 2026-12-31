@@ -67,7 +67,7 @@ def portable_preview(destination):
 def copy_sources(out):
     files = ["README.md", "Huong-dan.txt", "Kiem-thu.txt", "Art/Alpenglow.png",
              "Engine/LICENSE.txt", "Chuyen-dong.html", "Xem-truoc.html",
-             "Khoi-phuc.cmd", "Thoat-han.cmd", "Kiem-tra-Chuyen-dong.cmd",
+             "Khoi-phuc.cmd", "Thoat-han.cmd", "Mo-ban-moi.cmd", "Kiem-tra-Chuyen-dong.cmd",
              "Thu-trong-Sandbox.cmd", "QA/Kiem-tra-Win11.cmd.in", "QA/Sandbox.xml",
              "QA/Run-Guest.cmd", "tools/build.py", "dock/Cargo.lock", "dock/Cargo.toml",
              "dock/LICENSE", "dock/UPSTREAM.txt", "dock/LUULY.md", "dock/rustfmt.toml"]
