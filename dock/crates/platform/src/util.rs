@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.2 · modified 2026-12-31. See LUULY.md.
 // Modified by the Luu Ly Desktop project on 2026-12-29. See LUULY.md.
 //! Small helpers shared by the other modules.
 use std::path::PathBuf;
@@ -168,6 +169,16 @@ pub fn typed_languages() -> Vec<String> {
     let n = unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetKeyboardLayoutList(Some(&mut all)) };
     all.iter().take(n.max(0) as usize).map(|k| language_name(k.0 as usize as u16)).collect()
 }
+// Keep both the controller and the dock opaque for contrast themes.
+fn contrast_theme() -> bool {
+    use windows::Win32::UI::Accessibility::{HIGHCONTRASTW, HCF_HIGHCONTRASTON};
+    let mut hc = HIGHCONTRASTW::default();
+    hc.cbSize = std::mem::size_of::<HIGHCONTRASTW>() as u32;
+    unsafe {
+        SystemParametersInfoW(SPI_GETHIGHCONTRAST, hc.cbSize, Some(&mut hc as *mut _ as _), Default::default()).is_ok()
+            && hc.dwFlags.contains(HCF_HIGHCONTRASTON)
+    }
+}
 pub fn system_look() -> SystemLook {
     const P: &str = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
     unsafe {
@@ -176,7 +187,7 @@ pub fn system_look() -> SystemLook {
         let h24 = reg_text(HKEY_CURRENT_USER, r"Control Panel\International", "sShortTime").is_none_or(|f| f.contains('H'));
         SystemLook {
             dark: reg_u32(HKEY_CURRENT_USER, P, "SystemUsesLightTheme") != Some(1),
-            transparency: reg_u32(HKEY_CURRENT_USER, P, "EnableTransparency") != Some(0),
+            transparency: !contrast_theme() && reg_u32(HKEY_CURRENT_USER, P, "EnableTransparency") != Some(0),
             animations: anim.as_bool(),
             h24,
             language: smooth_core::i18n::detect(&ui_language()),

@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.2 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
@@ -328,6 +329,9 @@ impl Overlay {
         for layer in self.depth.drain(..) {
             let _ = self.external_root.Children()?.Remove(&layer.visual);
         }
+        // The clear centre is composed by Windows over the actual desktop.
+        // Wallpaper supplies only the four optical strips along the edge.
+        let through = !solid && st.cfg.look.glass == smooth_core::config::Glass::Clear;
         let backdrop = match wall {
             _ if solid => Backdrop::Solid,
             Some(b) => {
@@ -347,8 +351,9 @@ impl Overlay {
             false
         });
         self.style = GlassStyle::new(&self.gfx, backdrop, self.scale, Self::shadow(st))?;
+        self.style.through = through;
         if wall.is_none() || solid { self.wall = None; }
-        if st.pal.liquid && !solid {
+        if st.pal.liquid && !solid && (!through || wall.is_some()) {
             use smooth_core::config::Refraction;
             let depth = match st.cfg.look.refraction {
                 Refraction::Off => 0., Refraction::Soft => 0.34, Refraction::Strong => 0.64,

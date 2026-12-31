@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lưu Ly 3.6.1 · Cài đặt</title>
+<title>Lưu Ly 3.6.2 · Cài đặt</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#f6f8ff;--soft:#c3cde1;--faint:#a3b2ce;--accent:#adcaff;--line:#eef5ff21;--panel:linear-gradient(145deg,#19253beb,#101420e8);--card:#eef4ff0d;--base:#0c111f99;--chosen:#d9e5ff29;--glow:#a9ccff21}
@@ -10,6 +10,7 @@ body:before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradi
 body.liquid{--panel:linear-gradient(158deg,rgb(38 55 79 / var(--tint)),rgb(10 19 32 / calc(var(--tint) + .1)));--line:#e7f0ff42;--card:#ffffff14;--base:#0002}
 body.light.liquid{--panel:linear-gradient(158deg,rgb(255 255 255 / calc(var(--tint) + .1)),rgb(221 237 255 / calc(var(--tint) + .17)));--card:#fff4;--line:#fff8}
 .liquid main{box-shadow:inset 0 1px 1px #ffffff94,inset 0 0 var(--rim,8px) #c9e7ff42,inset 0 -1px 1px #ffffff4d,0 0 0 1px #ccdfff36,0 22px 64px #040b2369;backdrop-filter:blur(16px) saturate(1.24)}
+body.clear main{backdrop-filter:none}
 body.solid{--panel:#171e31}body.solid.light{--panel:#eef3fc}
 .wrapper{width:min(900px,100%);min-width:0}
 main{display:grid;grid-template-columns:220px minmax(0,1fr);background:var(--panel);border-radius:26px;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff28,0 0 0 1px #bbcffe44,0 32px 90px #01041077;backdrop-filter:blur(36px) saturate(1.3);height:clamp(458px,calc(100dvh - 108px),660px)}
@@ -58,7 +59,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;background:#ff
 </style>
 <div class="wrapper">
 <main>
-<aside><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>Lưu Ly<small>3.6.1</small></div><nav aria-label="Danh mục"></nav></aside>
+<aside><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>Lưu Ly<small>3.6.2</small></div><nav aria-label="Danh mục"></nav></aside>
 <section><header><h1>Cài đặt nhanh</h1><div class="search"><input aria-label="Tìm cài đặt" placeholder="Tìm cài đặt" spellcheck="false" maxlength="80"><kbd>Ctrl + F</kbd><button id="clear" aria-label="Xóa tìm kiếm" hidden></button></div></header>
 <div id="scroll"><div id="content"></div></div></section>
 </main><footer><span>Mô phỏng · Chỉ thay đổi trong bản xem thử</span><button id="reset">Đặt lại</button></footer></div>
@@ -747,8 +748,8 @@ const pages=[
    [
     "toggle",
     "Liquid Glass",
-    "Kính trong cho dock, Start và mọi bảng Lưu Ly",
-    false,
+    "Chọn nền Trong để nhìn xuyên qua dock",
+    true,
     "Liquid Glass"
    ],
    [
@@ -794,19 +795,23 @@ const pages=[
    [
     "pick",
     "Nền",
-    "Hình nền nhẹ máy hơn",
+    "Trong cho thấy cả cửa sổ phía sau",
     [
      [
-      "Làm mờ trực tiếp",
-      true
+      "Mờ",
+      false
      ],
      [
       "Hình nền",
       false
      ],
      [
-      "Màu đặc",
+      "Đặc",
       false
+     ],
+     [
+      "Trong",
+      true
      ]
     ],
     "Nền"
@@ -1618,7 +1623,7 @@ const pages=[
    ],
    [
     "note",
-    "Lưu Ly Dock 3.6.1 · Smooth 0.6.0"
+    "Lưu Ly Dock 3.6.2 · Smooth 0.6.0"
    ],
    [
     "note",
@@ -1664,12 +1669,13 @@ pages.forEach(([name,slug],i)=>{
 })
 function sync(){
  document.body.style.setProperty('--warmth',memory.get('Ánh sáng đêm')?[.07,.13,.2][memory.get('Độ ấm')??1]:0)
- document.body.classList.toggle('liquid',!!memory.get('Liquid Glass'))
- document.body.style.setProperty('--tint',.155+.615*Math.pow((memory.get('Sắc độ')??45)/100,1.5))
+ document.body.classList.toggle('liquid',memory.get('Liquid Glass')??true)
+ document.body.classList.toggle('clear',(memory.get('Nền')??3)===3)
+ document.body.style.setProperty('--tint',.122+.648*Math.pow((memory.get('Sắc độ')??20)/100,1.5))
  const strength=memory.get('Khúc xạ')??1
  document.body.style.setProperty('--rim',strength===0?'0px':strength===1?'8px':'18px')
  const optics=document.querySelector('[aria-label="Khúc xạ"]')
- if(optics)optics.closest('.row').style.display=memory.get('Liquid Glass')?'':'none'
+ if(optics)optics.closest('.row').style.display=(memory.get('Liquid Glass')??true)?'':'none'
  document.body.classList.toggle('still',memory.get('Bật hiệu ứng')===false)
  document.body.classList.toggle('light',memory.get('Chủ đề')===1)
  document.body.classList.toggle('solid',memory.get('Nền')===2)
@@ -1687,9 +1693,9 @@ function addRow(r){
    if(id==='Liquid Glass')el.id='liquid'
    el.onclick=()=>{
      memory.set(id,!val(r))
-     if(id==='Liquid Glass'&&val(r)&&memory.get('Nền')===2){
-       memory.set('Nền',1)
-       content.querySelectorAll('[aria-label="Nền"] button').forEach((b,i)=>b.setAttribute('aria-pressed',i===1))
+     if(id==='Liquid Glass'&&val(r)&&[0,2].includes(memory.get('Nền'))){
+       memory.set('Nền',3)
+       content.querySelectorAll('[aria-label="Nền"] button').forEach((b,i)=>b.setAttribute('aria-pressed',i===3))
      }
      el.setAttribute('aria-checked',val(r));sync()
    }
@@ -1699,6 +1705,7 @@ function addRow(r){
     if(id==='Căn dock'&&memory.get('Vị trí dock')>=2)s=['Trên','Giữa','Dưới'][i]
     const btn=txt(list,'button',s);btn.setAttribute('aria-pressed',val(r)===i)
     btn.onclick=()=>{
+      if(id==='Nền'&&i===3){memory.set('Liquid Glass',true);$('#liquid')?.setAttribute('aria-checked',true)}
       if(id==='Nền'&&i===2){memory.set('Liquid Glass',false);$('#liquid')?.setAttribute('aria-checked',false)}
       memory.set(id,i);[...list.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));sync()
       if(id==='Vị trí dock') {

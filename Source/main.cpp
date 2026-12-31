@@ -22,7 +22,7 @@ static constexpr UINT TRAY_EVENT = WM_APP + 81, QUIT_ALL_MSG = WM_APP + 82;
 static UINT trayReset;
 static bool trayReady = false;
 static HICON icon;
-static Bitmap *wall, *previewCache, *panelBuffer;
+static Bitmap *wall, *previewCache;
 static float scale = 1, zoom = 1;
 static const wchar_t title[] = L"Lưu Ly Desktop", windowClass[] = L"LuuLyDesk.V1";
 static wchar_t root[MAX_PATH], base[MAX_PATH], ini[MAX_PATH], photo[MAX_PATH], engine[MAX_PATH],
@@ -65,6 +65,16 @@ static void num(const wchar_t *k, int x) {
 static int clamp(int x, int lo, int hi) {
     return x < lo ? lo : (x > hi ? hi : x);
 }
+static bool windowsTransparency() {
+    HIGHCONTRASTW hc = {};
+    hc.cbSize = sizeof(hc);
+    if (SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(hc), &hc, 0) &&
+        (hc.dwFlags & HCF_HIGHCONTRASTON))
+        return false;
+    DWORD value = 1, bytes = sizeof(value);
+    return RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+                        L"EnableTransparency", RRF_RT_REG_DWORD, NULL, &value, &bytes) != ERROR_SUCCESS || value != 0;
+}
 static bool initPaths() {
     if (!GetModuleFileNameW(NULL, root, MAX_PATH) || wcslen(root) > 208)
         return false;
@@ -93,6 +103,8 @@ static bool initPaths() {
     }
     Options &o = v.o;
     o.theme = clamp(get(L"theme", 0), 0, 3);
+    v.transparency = windowsTransparency();
+    v.panelTint = clamp(get(L"panelTint", 0), 0, 2);
     if (get(L"appliedTheme", -1) < 0)
         num(L"appliedTheme", o.theme);
     o.size = clamp(get(L"size", 1), 0, 2);
@@ -121,6 +133,7 @@ static bool initPaths() {
 static void save() {
     auto &o = v.o;
     num(L"theme", o.theme);
+    num(L"panelTint", v.panelTint);
     num(L"size", o.size);
     num(L"top", o.top);
     num(L"controls", v.controls);
@@ -143,7 +156,10 @@ static bool writeTheme() {
     if (isfile(conf) && !old)
         return false;
     FILE *f = _wfopen(temp, L"wb");
-    bool ok = f && patchProfile(old, f, v.o, !presetChosen && get(L"appliedTheme", v.o.theme) == v.o.theme);
+    // The first preset used to be Pha lê. Migrate its material once and
+    // retain later changes to the individual dock controls on every restart.
+    const bool upgradeGlass = v.o.theme == 0 && get(L"clearMaterial", 0) == 0;
+    bool ok = f && patchProfile(old, f, v.o, !presetChosen && !upgradeGlass && get(L"appliedTheme", v.o.theme) == v.o.theme);
     if (old)
         fclose(old);
     if (f && fclose(f) != 0)
@@ -156,6 +172,7 @@ static bool writeTheme() {
         DeleteFileW(temp);
     else {
         presetChosen = false;
+        if (v.o.theme == 0) num(L"clearMaterial", 1);
         num(L"appliedTheme", v.o.theme);
     }
     return ok;
@@ -166,7 +183,7 @@ static HANDLE verifyEngine() {
         CreateFileW(engine, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (f == INVALID_HANDLE_VALUE)
         return NULL;
-    static const BYTE expected[] = {0x4a, 0xf7, 0x91, 0x5e, 0x07, 0x4e, 0x97, 0x48, 0x70, 0x41, 0x03, 0x85, 0x6d, 0xb6, 0xdb, 0xff, 0xba, 0xd6, 0xe6, 0x2b, 0x17, 0x76, 0xd4, 0xa8, 0xf7, 0x92, 0x47, 0x7d, 0x0d, 0xd1, 0xd1, 0xc3};
+    static const BYTE expected[] = {0x76, 0xf4, 0x98, 0x70, 0x9e, 0x5d, 0x7b, 0xe0, 0x9d, 0x6b, 0xf4, 0xeb, 0xad, 0x00, 0x58, 0x39, 0x9d, 0xf0, 0x85, 0x43, 0x93, 0x0c, 0xc2, 0x07, 0x64, 0x0d, 0x34, 0xdb, 0x8d, 0xcf, 0x36, 0x03};
     BCRYPT_ALG_HANDLE alg = NULL;
     BCRYPT_HASH_HANDLE hash = NULL;
     BYTE bytes[16384], sum[32];
@@ -216,7 +233,7 @@ static bool otherDock() {
 static HANDLE smooth(const wchar_t *args) {
     HANDLE lock = verifyEngine();
     if (!lock) {
-        alert(L"Thiếu tệp Lưu Ly Dock 3.6.1 hoặc nội dung đã thay đổi. Hãy kiểm tra lại thư mục Engine.");
+        alert(L"Thiếu tệp Lưu Ly Dock 3.6.2 hoặc nội dung đã thay đổi. Hãy kiểm tra lại thư mục Engine.");
         return NULL;
     }
     STARTUPINFOW si = {};
@@ -314,7 +331,7 @@ static void dock(int m, bool atLogin = false) {
                  L"hoặc Thoát hẳn để trả lại thanh cũ. Tiếp tục?"))
         return;
     if (m && !get(L"notice3", 0)) {
-        if (!confirm(L"Lưu Ly Dock 3.6.1 dùng mã Smooth đã sửa đổi. Tệp chưa ký số. Chỉ tiếp tục nếu bạn tin "
+        if (!confirm(L"Lưu Ly Dock 3.6.2 dùng mã Smooth đã sửa đổi. Tệp chưa ký số. Chỉ tiếp tục nếu bạn tin "
                      L"cậy nguồn tệp. Mở dock?"))
             return;
         num(L"notice3", 1);
@@ -493,6 +510,81 @@ struct Painter {
         g.DrawImage(previewCache, x, y, w, h);
     }
 };
+struct PanelSurface {
+    HDC dc = nullptr;
+    HBITMAP dib = nullptr;
+    HGDIOBJ prior = nullptr;
+    Bitmap *image = nullptr;
+    int width = 0, height = 0;
+    void reset() {
+        delete image;
+        image = nullptr;
+        if (dc && prior) SelectObject(dc, prior);
+        if (dib) DeleteObject(dib);
+        if (dc) DeleteDC(dc);
+        dc = nullptr;
+        dib = nullptr;
+        prior = nullptr;
+        width = height = 0;
+    }
+    bool prepare(int w, int h) {
+        if (image && width == w && height == h) return true;
+        reset();
+        BITMAPINFO info = {};
+        info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+        info.bmiHeader.biWidth = w;
+        info.bmiHeader.biHeight = -h;
+        info.bmiHeader.biPlanes = 1;
+        info.bmiHeader.biBitCount = 32;
+        void *pixels = nullptr;
+        dc = CreateCompatibleDC(nullptr);
+        if (dc) dib = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &pixels, nullptr, 0);
+        if (dib && pixels) {
+            prior = SelectObject(dc, dib);
+            if (prior && prior != HGDI_ERROR)
+                image = new Bitmap(w, h, w*4, PixelFormat32bppPARGB, (BYTE *)pixels);
+        }
+        if (!image || image->GetLastStatus() != Ok) { reset(); return false; }
+        width = w;
+        height = h;
+        return true;
+    }
+    bool render(View &view, float k, int w, int h) {
+        if (!prepare(w,h)) return false;
+        Graphics g(image);
+        if (g.Clear(Color(0u)) != Ok) return false;
+        Painter painter(g, k);
+        panel(painter, view);
+        g.Flush(FlushIntentionSync);
+        return true;
+    }
+    bool present(HWND window) {
+        POINT src = {};
+        SIZE sz = {width, height};
+        BLENDFUNCTION blend = {AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
+        return UpdateLayeredWindow(window, nullptr, nullptr, &sz, dc, &src, 0, &blend, ULW_ALPHA) != FALSE;
+    }
+};
+static PanelSurface surface;
+static void renderPanel(HWND h, HDC paintDC) {
+    RECT r = {};
+    GetClientRect(h, &r);
+    if (r.right <= 0 || r.bottom <= 0 || IsIconic(h)) return;
+    if (!surface.render(v, scale, r.right, r.bottom)) return;
+    auto style = GetWindowLongPtrW(h, GWL_EXSTYLE);
+    if (style & WS_EX_LAYERED) {
+        if (surface.present(h)) return;
+        // Preserve a usable controller on a failed compositor update.
+        SetWindowLongPtrW(h, GWL_EXSTYLE, style & ~WS_EX_LAYERED);
+        InvalidateRect(h, nullptr, FALSE);
+    }
+    if (paintDC) {
+        Graphics screen(paintDC);
+        screen.SetPageUnit(UnitPixel);
+        screen.Clear(Color(0xff10111bu));
+        screen.DrawImage(surface.image, 0, 0, (int)r.right, (int)r.bottom);
+    }
+}
 static bool tick() {
     SYSTEMTIME st;
     GetLocalTime(&st);
@@ -732,6 +824,16 @@ static void act(int id) {
         paint();
         return;
     }
+    if (id >= PANEL_CLEAR && id <= PANEL_OPAQUE && !v.busy) {
+        v.panelTint = id - PANEL_CLEAR;
+        num(L"panelTint", v.panelTint);
+        paint();
+        return;
+    }
+    if (id == OPEN_TRANSPARENCY) {
+        ShellExecuteW(mainWnd, L"open", L"ms-settings:colors", NULL, NULL, SW_SHOWNORMAL);
+        return;
+    }
     if (id == OPEN_WINDOWS) {
         ShellExecuteW(mainWnd, L"open", L"ms-settings:taskbar", NULL, NULL, SW_SHOWNORMAL);
         return;
@@ -787,6 +889,7 @@ static void act(int id) {
         return;
     } else if (id >= THEME1 && id <= THEME4) {
         v.o.theme = id - THEME1;
+        if (!v.o.theme) v.panelTint = 0;
         presetChosen = true;
         motion();
         drawWidget();
@@ -907,30 +1010,7 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         }
         PAINTSTRUCT ps;
         HDC dc = BeginPaint(h, &ps);
-        RECT r = {};
-        GetClientRect(h, &r);
-        if (r.right && r.bottom) {
-            if (!panelBuffer || int(panelBuffer->GetWidth()) != r.right ||
-                int(panelBuffer->GetHeight()) != r.bottom) {
-                delete panelBuffer;
-                panelBuffer = new Bitmap(r.right, r.bottom, PixelFormat32bppPARGB);
-                if (!panelBuffer || panelBuffer->GetLastStatus() != Ok) {
-                    delete panelBuffer;
-                    panelBuffer = nullptr;
-                    EndPaint(h, &ps);
-                    return 0;
-                }
-            }
-            {
-                Graphics g(panelBuffer);
-                g.Clear(Color(0xff10111bu));
-                Painter p(g, scale);
-                panel(p, v);
-            }
-            Graphics screen(dc);
-            screen.SetPageUnit(UnitPixel);
-            screen.DrawImage(panelBuffer, 0, 0, (int)r.right, (int)r.bottom);
-        }
+        renderPanel(h, dc);
         EndPaint(h, &ps);
         return 0;
     }
@@ -941,11 +1021,15 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         return 0;
     }
     case WM_SETTINGCHANGE:
+    case WM_THEMECHANGED:
+        v.transparency = windowsTransparency();
         motion();
+        paint();
         if (wp == SPI_SETWORKAREA)
             drawWidget(true);
         return 0;
     case WM_DISPLAYCHANGE:
+        paint();
         sizePanel(h, GetDpiForWindow(h), -99999, 0);
         drawWidget(true);
         return 0;
@@ -1097,7 +1181,50 @@ static int recovery() {
     return 0;
 }
 // Explicit, non-interactive GDI+ smoke test. Does not load or save user settings.
-static int checkPanel(HINSTANCE hi) {
+// Exercise the same BGRA surface and UpdateLayeredWindow call as the controller.
+// The fixture has no tray, global hooks, data directory or external windows.
+static int checkMaterial(HINSTANCE hi, bool exportImages) {
+    HWND wnd = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+        L"STATIC", L"LuuLy material QA", WS_POPUP, 0,0,WIDTH,HEIGHT,nullptr,nullptr,hi,nullptr);
+    if (!wnd) return 51;
+    View test{};
+    test.o.top=3;
+    test.o.widget=1;
+    test.mode=1;
+    PanelSurface buffer;
+    const CLSID png = {0x557cf406,0x1a04,0x11d3,{0x9a,0x73,0x00,0x00,0xf8,0x1e,0xf3,0x2e}};
+    int status=0;
+    const float levels[] = {1.f,1.25f,1.5f,2.f};
+    for (float k : levels) {
+        int last = 0;
+        for (int level = 0; level < 4; level++) {
+            test.transparency = level != 3;
+            test.panelTint = level % 3;
+            if (!buffer.render(test,k,(int)ceilf(WIDTH*k),(int)ceilf(HEIGHT*k)) || !buffer.present(wnd)) {
+                status=52; break;
+            }
+            Color material, content;
+            if (buffer.image->GetPixel(int(11*k),int(300*k),&material)!=Ok ||
+                buffer.image->GetPixel(int(288*k),int(635*k),&content)!=Ok) { status=53;break; }
+            int a=material.GetA();
+            if (a == 0 || (level < 3 && a <= last) || (level >= 2 && a!=255) ||
+                (level<2 && a>=245) || content.GetA()<245) { status=54;break; }
+            last=a;
+            if (level < 3 && test.at(320 + 79 * level,492) != PANEL_CLEAR+level) {status=55;break;}
+            if (level == 3 && test.at(420,492)!=OPEN_TRANSPARENCY) {status=56;break;}
+            if (exportImages && level < 3 && k==1.25f) {
+                wchar_t path[64]={};
+                swprintf(path,64,L"panel-%d.png",level);
+                if (buffer.image->Save(path,&png,nullptr)!=Ok) {status=57;break;}
+            }
+        }
+        if (status) break;
+    }
+    buffer.reset();
+    DestroyWindow(wnd);
+    return status;
+}
+static int checkPanel(HINSTANCE hi, bool exportImages) {
     wchar_t path[MAX_PATH] = {};
     DWORD n = GetModuleFileNameW(NULL, path, MAX_PATH);
     if (!n || n >= MAX_PATH - 25)
@@ -1144,7 +1271,7 @@ static int checkPanel(HINSTANCE hi) {
                 g.Flush(FlushIntentionSync);
             }
             Color corner;
-            if (canvas.GetPixel(4, 4, &corner) != Ok || corner.GetA() != 255)
+            if (canvas.GetPixel(int(10*k), int(320*k), &corner) != Ok || (t == 0 ? (corner.GetA()==0 || corner.GetA()>=255) : corner.GetA()!=255))
                 return 24;
             for (int j = 0; j < 10; ++j) {
                 const int id = test.at(60 + 254 * (j % 2), 352 + 42 * (j / 2));
@@ -1157,8 +1284,9 @@ static int checkPanel(HINSTANCE hi) {
                 return 26;
         }
     }
+    int material = checkMaterial(hi, exportImages);
     wall = nullptr;
-    return 0;
+    return material;
 }
 // Disposable shell interaction test for the sandbox. Never attach to a
 // running LuuLy instance, edit a profile or start an external dock.
@@ -1195,16 +1323,46 @@ static int checkTray(HINSTANCE hi) {
     DestroyWindow(mainWnd);
     return trayReady ? 46 : rc;
 }
+// The 3.5 single-instance path unconditionally surfaced the older UI.
+// Request a cooperative exit only for another verified LuuLy path and
+// only after explicit consent. Never force-terminate a running instance.
+static bool switchCopy(HWND previous) {
+    DWORD pid=0, bytes=MAX_PATH;
+    wchar_t other[MAX_PATH]={}, here[MAX_PATH]={};
+    if (!previous || !GetWindowThreadProcessId(previous,&pid) || !pid) return false;
+    HANDLE process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE,FALSE,pid);
+    if (!process) return false;
+    DWORD n=GetModuleFileNameW(nullptr, here, MAX_PATH);
+    bool ok = n && n<MAX_PATH && QueryFullProcessImageNameW(process,0,other,&bytes);
+    const wchar_t *leaf = wcsrchr(other,L'\\');
+    if (!ok || !leaf || _wcsicmp(leaf+1,L"LuuLy.exe") || !_wcsicmp(here,other)) {
+        CloseHandle(process);
+        return false;
+    }
+    wchar_t question[900]={};
+    swprintf(question,900,L"Lưu Ly đang chạy từ thư mục khác.\n\n%ls\n\nThoát bản đang chạy và mở Lưu Ly 3.6.2 ở thư mục này? Bạn có thể bật lại dock sau khi chuyển.",other);
+    bool changed=false;
+    if (MessageBoxW(nullptr,question,title,MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2)==IDYES) {
+        DWORD still=0;
+        changed=GetWindowThreadProcessId(previous,&still) && still==pid &&
+            PostMessageW(previous,QUIT_ALL_MSG,0,0) && WaitForSingleObject(process,16000)==WAIT_OBJECT_0;
+        if (!changed)
+            alert(L"Bản cũ chưa thoát. Chọn Thoát hẳn ở bản đang chạy rồi mở lại Lưu Ly 3.6.2.");
+    }
+    CloseHandle(process);
+    return changed;
+}
 int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR args, int) {
     inst = hi;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     bool trayTest = args && !wcscmp(args, L"--check-tray");
-    if (trayTest || (args && !wcscmp(args, L"--check-ui"))) {
+    bool exportImages = args && !wcscmp(args,L"--check-glass");
+    if (trayTest || exportImages || (args && !wcscmp(args, L"--check-ui"))) {
         ULONG_PTR token = 0;
         GdiplusStartupInput startup;
         if (GdiplusStartup(&token, &startup, NULL) != Ok)
             return 20;
-        const int rc = trayTest ? checkTray(hi) : checkPanel(hi);
+        const int rc = trayTest ? checkTray(hi) : checkPanel(hi, exportImages);
         delete previewCache;
         GdiplusShutdown(token);
         return rc;
@@ -1218,11 +1376,19 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR args, int) {
     bool background = args && !wcscmp(args, L"--background") && loginEnabled();
     HANDLE mutex = CreateMutexW(NULL, FALSE, L"Local\\LuuLyDesktop-1");
     if (mutex && GetLastError() == ERROR_ALREADY_EXISTS) {
-        mainWnd = FindWindowW(windowClass, NULL);
-        if (mainWnd && !background)
-            raisePanel();
+        HWND other = FindWindowW(windowClass, NULL);
         CloseHandle(mutex);
-        return 0;
+        if (background) return 0;
+        if (!switchCopy(other)) {
+            if (IsWindow(other)) { mainWnd=other; raisePanel(); }
+            return 0;
+        }
+        mutex=CreateMutexW(NULL,FALSE,L"Local\\LuuLyDesktop-1");
+        if (!mutex || GetLastError()==ERROR_ALREADY_EXISTS) {
+            if (mutex) CloseHandle(mutex);
+            alert(L"Một phiên Lưu Ly khác vừa được mở. Hãy kiểm tra khay hệ thống.");
+            return 0;
+        }
     }
     CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
     ULONG_PTR gdip = 0;
@@ -1249,7 +1415,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR args, int) {
     wc.lpfnWndProc = clockProc;
     if (!RegisterClassW(&wc))
         return 1;
-    mainWnd = CreateWindowExW(WS_EX_APPWINDOW, windowClass, title, WS_POPUP | WS_MINIMIZEBOX | WS_SYSMENU, 0,
+    mainWnd = CreateWindowExW(WS_EX_APPWINDOW | WS_EX_LAYERED, windowClass, title, WS_POPUP | WS_MINIMIZEBOX | WS_SYSMENU, 0,
                               0, WIDTH, HEIGHT, NULL, NULL, hi, NULL);
     widget = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, wc.lpszClassName,
                              L"Đồng hồ Lưu Ly", WS_POPUP, 0, 0, 1, 1, NULL, NULL, hi, NULL);
@@ -1273,6 +1439,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR args, int) {
         if (!v.busy && !v.mode)
             hidden = false;
     }
+    renderPanel(mainWnd, nullptr);
     if (!hidden) {
         ShowWindow(mainWnd, SW_SHOWNORMAL);
         UpdateWindow(mainWnd);
@@ -1283,7 +1450,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR args, int) {
         TranslateMessage(&m);
         DispatchMessageW(&m);
     }
-    delete panelBuffer;
+    surface.reset();
     delete previewCache;
     delete wall;
     GdiplusShutdown(gdip);

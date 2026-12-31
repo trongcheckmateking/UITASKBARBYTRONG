@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.2 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
@@ -453,14 +454,21 @@ fn rows(l: &mut List, p: Page) {
         Page::Look => {
             l.section(tr("Glass"));
             let hint = if st.look.transparency {
-                ll("Kính trong cho dock, Start và mọi bảng Lưu Ly", "Clear glass on the dock, Start and all panels")
+                ll("Chọn nền Trong để nhìn xuyên qua dock", "Select Clear to see through the dock")
             } else {
                 ll("Bật hiệu ứng trong suốt trong Windows để dùng kính", "Enable transparency effects in Windows")
             };
+            if !st.look.transparency {
+                l.button(ll("Kính đang bị tắt", "Transparency is off"), ll("Hiệu ứng trong suốt của Windows", "Windows transparency effects"),
+                    ll("Mở tùy chọn", "Open settings"), Act::Url("ms-settings:colors".into()));
+            }
             l.toggle("Liquid Glass", hint, cfg.look.liquid && cfg.look.glass != Glass::Solid, |c| {
                 c.look.liquid = !c.look.liquid || c.look.glass == Glass::Solid;
                 if c.look.liquid {
-                    if c.look.glass == Glass::Solid { c.look.glass = Glass::Wallpaper; }
+                    if c.look.glass == Glass::Solid || c.look.glass == Glass::Live {
+                        c.look.glass = Glass::Clear;
+                        c.look.tint = c.look.tint.min(0.43);
+                    }
                     if c.look.refraction == Refraction::Off { c.look.refraction = Refraction::Strong; }
                 }
             });
@@ -471,11 +479,16 @@ fn rows(l: &mut List, p: Page) {
             l.pick(tr("Theme"), "", picks!(cfg.look.theme, look.theme; tr("Dark") => Theme::Dark, tr("Light") => Theme::Light, tr("Like Windows") => Theme::Auto));
             l.pick(
                 tr("Background"),
-                tr("Live blurs what is behind; wallpaper costs less"),
+                ll("Trong cho thấy cả cửa sổ phía sau", "Clear shows windows underneath"),
                 &[
-                    (tr("Live"), cfg.look.glass == Glass::Live, Rc::new(|c| c.look.glass = Glass::Live)),
-                    (tr("Wallpaper"), cfg.look.glass == Glass::Wallpaper, Rc::new(|c| c.look.glass = Glass::Wallpaper)),
-                    (tr("Solid"), cfg.look.glass == Glass::Solid, Rc::new(|c| {
+                    (ll("Trong", "Clear"), cfg.look.glass == Glass::Clear, Rc::new(|c| {
+                        c.look.glass = Glass::Clear;
+                        c.look.liquid = true;
+                        c.look.tint = c.look.tint.min(0.43);
+                    })),
+                    (ll("Mờ", "Blur"), cfg.look.glass == Glass::Live, Rc::new(|c| c.look.glass = Glass::Live)),
+                    (ll("Ảnh nền", "Image"), cfg.look.glass == Glass::Wallpaper, Rc::new(|c| c.look.glass = Glass::Wallpaper)),
+                    (ll("Đặc", "Solid"), cfg.look.glass == Glass::Solid, Rc::new(|c| {
                         c.look.glass = Glass::Solid;
                         c.look.liquid = false;
                     })),

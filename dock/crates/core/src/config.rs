@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.2 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
@@ -57,7 +58,7 @@ choice!(
     /// What the disk island tells: the space that is left, or how busy the drive is.
     DiskShows { Free, Activity }
 );
-choice!(Glass { Live, Wallpaper, Solid });
+choice!(Glass { Live, Wallpaper, Solid, Clear });
 choice!(Refraction { Soft, Off, Strong });
 choice!(Theme { Dark, Light, Auto });
 choice!(MotionStyle { Springy, Calm });
@@ -706,5 +707,20 @@ mod material_tests {
         let saved: Config = toml::from_str(&toml::to_string(&c).unwrap()).unwrap();
         assert!(saved.look.liquid);
         assert_eq!((saved.look.glass, saved.look.tint), (Glass::Wallpaper, 0.52));
+    }
+}
+
+#[cfg(test)]
+mod clear_tests {
+    use super::*;
+    #[test]
+    fn independent_background_modes_survive_restart() {
+        for (key, mode) in [("live",Glass::Live),("solid",Glass::Solid),("wallpaper",Glass::Wallpaper),("clear",Glass::Clear)] {
+            let c=Config::parse(&format!("[look]\nglass = \"{key}\"\ntint=0.43\nliquid=true\nrefraction=\"strong\"\n"));
+            assert_eq!(c.look.glass,mode);
+            let saved=Config::parse(&toml::to_string(&c).unwrap());
+            assert_eq!(saved.look.glass,mode);
+            assert_eq!(saved.look.refraction,Refraction::Strong);
+        }
     }
 }

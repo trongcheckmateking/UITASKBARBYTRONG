@@ -8,7 +8,7 @@ struct Preset {
     const char *hex, *theme, *material, *tone, *curve, *speed;
 };
 static const Preset themes[] = {
-    {L"Liquid Glass", 0xffb2cbff, 0x76243256, "#B2CBFF", "dark", "wallpaper", "0.43", "springy", "normal"},
+    {L"Liquid Glass", 0xffb2cbff, 0x4c243256, "#B2CBFF", "dark", "clear", "0.43", "springy", "normal"},
     {L"Hắc ngọc", 0xff8de6d3, 0xdb030509, "#8DE6D3", "dark", "live", "0.85", "springy", "snappy"},
     {L"Sương mai", 0xfff8c6dd, 0xadeaeaff, "#95568A", "light", "live", "0.57", "springy", "relaxed"},
     {L"Tĩnh lặng", 0xffcfbaff, 0xff212338, "#CFBAFF", "dark", "solid", "0.95", "calm", "snappy"}};
@@ -204,7 +204,7 @@ static int profile(char *buf, size_t cap, const Options &o) {
     }
     return snprintf(
         buf, cap,
-        "# Luu Ly Desktop 3.6.1 | modified Smooth 0.6.0\n"
+        "# Luu Ly Desktop 3.6.2 | modified Smooth 0.6.0\n"
         "[general]\nlanguage = \"vi\"\nname = \"\"\nsize = \"normal\"\n"
         "replace_taskbar = true\nwin_key = true\nalt_tab = false\nmedia_keys = false\nclips_key = false\n"
         "clock = \"h24\"\nweek_starts_monday = true\nwelcomed = true\nupdates = false\n\n"
