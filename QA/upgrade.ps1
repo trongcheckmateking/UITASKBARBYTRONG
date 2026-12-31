@@ -84,11 +84,49 @@ function SeedLinks {
  $q=$shell.CreateShortcut($links[1]);$q.Arguments='--restore';$q.WorkingDirectory=$dir;$q.Save()
  $q=$shell.CreateShortcut($ignore);$q.TargetPath="$env:SystemRoot\System32\notepad.exe";$q.Save()
 }
+Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+[ComImport, Guid("000214F9-0000-0000-C000-000000000046"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface ILinkW {
+ void GetPath([Out,MarshalAs(UnmanagedType.LPWStr)] StringBuilder value,int length,IntPtr find,uint flags);
+ void GetIDList(out IntPtr v);
+ void SetIDList(IntPtr v);
+ void GetDescription([Out,MarshalAs(UnmanagedType.LPWStr)] StringBuilder value,int length);
+ void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string value);
+ void GetWorkingDirectory([Out,MarshalAs(UnmanagedType.LPWStr)] StringBuilder value,int length);
+ void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string value);
+ void GetArguments([Out,MarshalAs(UnmanagedType.LPWStr)] StringBuilder value,int length);
+ void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string value);
+ void GetHotkey(out short key);
+ void SetHotkey(short key);
+ void GetShowCmd(out int cmd);
+ void SetShowCmd(int cmd);
+ void GetIconLocation([Out,MarshalAs(UnmanagedType.LPWStr)] StringBuilder value,int length,out int index);
+}
+public class ShortcutInfo {
+    public string TargetPath, Description, WorkingDirectory, Arguments, IconLocation;
+    public ShortcutInfo(string name) {
+        object obj=Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046")));
+        ((IPersistFile)obj).Load(name,0);
+        var link=(ILinkW)obj;
+        var value=new StringBuilder(1024);
+        link.GetPath(value,1024,IntPtr.Zero,4); TargetPath=value.ToString();
+        link.GetDescription(value.Clear(),1024); Description=value.ToString();
+        link.GetWorkingDirectory(value.Clear(),1024); WorkingDirectory=value.ToString();
+        link.GetArguments(value.Clear(),1024); Arguments=value.ToString();
+        int index; link.GetIconLocation(value.Clear(),1024,out index); IconLocation=value.ToString();
+        Marshal.FinalReleaseComObject(obj);
+    }
+}
+'@
 function CheckLinks {
  foreach($link in $links){
-    $q=$shell.CreateShortcut($link)
-    Write-Host "$link -> $($q.TargetPath)"
-    if ($q.TargetPath -ne $new -or $q.Description -ne 'Keep description' -or !$q.IconLocation.StartsWith($new)) {throw 'Shortcut mismatch'}
+    $q=[ShortcutInfo]::new($link)
+    Write-Host ($q|ConvertTo-Json -Compress -EscapeHandling EscapeNonAscii)
+    if ($q.TargetPath -ne $new -or $q.Description -ne 'Keep description' -or $q.IconLocation -ne $new) {throw 'Shortcut mismatch'}
     if ($link -eq $links[1]){
         if ($q.Arguments -ne '--restore' -or $q.WorkingDirectory -ne $dir){throw 'Lost custom metadata'}
     } elseif ($q.WorkingDirectory -ne $dst){throw 'Wrong working directory'}
@@ -145,7 +183,7 @@ try {
  New-ItemProperty -Path $approved -Name LuuLyDesktop -Value $disabled -PropertyType Binary -Force|Out-Null
  SeedLinks
  Start-Process -FilePath $new
- WaitFor 'Offline migration after closing old copy' { (Live $new) -and ((Entry $reg) -eq $newcmd) -and ($shell.CreateShortcut($links[0]).TargetPath -eq $new) }
+ WaitFor 'Offline migration after closing old copy' { (Live $new) -and ((Entry $reg) -eq $newcmd) -and ([ShortcutInfo]::new($links[0]).TargetPath -eq $new) }
  if (((Entry $approved) -join ',') -ne ($disabled -join ',')){throw 'Reactivated disabled auto-start'}
  Write-Host 'PASS disabled StartupApproved bytes unchanged'
  EndPanel
