@@ -129,6 +129,9 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
     let motion=Motion{reduced:!look.animations,..Default::default()};
     p.note(&format!("Work area {}x{} scale {:.2} | Reduced motion {}",display.w,display.h,display.scale,motion.reduced))?;
     if motion.reduced {p.note("SKIP animated transitions per system preference. Still checking layouts.")?;}
+    st.cfg.look.liquid=true;
+    st.cfg.look.glass=smooth_core::config::Glass::Clear;
+    st.pal=smooth_core::color::Palette::material(st.pal.dark,st.accent,0.43,look.transparency);
     let mut screen=Overlay::new(gfx,st,&display)?;
     let mut shown=Shown::default();
     screen.restyle(st,motion,!look.transparency,None)?;
@@ -170,9 +173,15 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
             let phase=begin.elapsed().as_secs_f32()/1.3;
             let x=r.cx()-(r.w*0.43)*(phase*std::f32::consts::TAU*2.0).cos();
             screen.lens_to(x);
+            if look.transparency {
+                let glass=&screen.surface(slot).ok_or_else(Error::from_thread)?.glass;
+                check(glass.light_ready())?;
+                glass.glint((x-r.x)/r.w.max(1.),0.5,std::time::Duration::from_millis(112))?;
+            }
             p.frame(&mut screen)?;
         }
     }
+    if !motion.reduced && look.transparency { p.note("PASS continuous pointer light and two lens direction reversals")?; }
     screen.magnify(None,motion);
     screen.lift(st,Island::Status,true,motion);
     p.wait(&mut screen,160)?;

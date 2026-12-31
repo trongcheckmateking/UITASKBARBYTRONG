@@ -49,7 +49,7 @@ enum Act {
 };
 struct RectHit {
     int id;
-    float x, y, w, h;
+    float x, y, w, h, radius = 0;
     bool inside(float a, float b) const {
         return a >= x && a < x + w && b >= y && b < y + h;
     }
@@ -57,7 +57,7 @@ struct RectHit {
 struct View {
     Options o;
     bool quick = false, controls = false;
-    int panelTint = 0;
+    int panelTint = 1;
     bool transparency = true;
     int section = 0;
     float cursor = 0, target = 0;
@@ -135,7 +135,7 @@ template <class Painter> void panel(Painter &p, View &v) {
     auto reg = [&](int id, float x, float y, float w, float h, float r, bool enabled = true) {
         if (!enabled)
             return;
-        v.hit[v.n++] = {id, x, y, w, h};
+        v.hit[v.n++] = {id, x, y, w, h, r};
         if (v.alpha[id] > .005f)
             p.rect(x, y, w, h, r, withAlpha(white, (int)(v.alpha[id] * 23)));
         if (v.pressed == id)
@@ -151,7 +151,7 @@ template <class Painter> void panel(Painter &p, View &v) {
     const U muted = liquid ? 0xffd1dbf1 : 0xff9399b3;
     if (liquid) {
         p.rect(.5f, .5f, WIDTH - 1, HEIGHT - 1, 22,
-               v.panelTint == 0 ? 0x70101a2d : 0xbb0b1425, 0x99ecf6ff, 1.f);
+               v.panelTint == 0 ? 0x70101a2d : 0x9b0b1425, 0x99ecf6ff, 1.f);
         p.line(25, 1.2f, WIDTH * .60f, 1.2f, 1.1f, 0x70ffffff);
         p.line(WIDTH * .62f, HEIGHT - 1.3f, WIDTH - 26, HEIGHT - 1.3f, 1.1f, 0x49c4e7ff);
     } else {
@@ -182,7 +182,7 @@ template <class Painter> void panel(Painter &p, View &v) {
         const float tagY = v.o.top ? 244.f : 71.f;
         const float tagX = v.o.top == 2 ? 78.f : 36.f;
         p.rect(tagX, tagY, 108, 24, 12, 0x8c0c1628, 0x39ffffff, .7f);
-        p.txt(L"Nền trực tiếp", tagX, tagY, 108, 24, 11.5f, white, 1, true);
+        p.txt(v.panelTint==1 ? L"Kính mờ" : L"Nền trực tiếp", tagX, tagY, 108, 24, 11.5f, white, 1, true);
     } else {
         p.photo(22, 60, 500, 222, 19);
     }
@@ -413,7 +413,7 @@ template <class Painter> void panel(Painter &p, View &v) {
         if (v.o.theme == 0 && v.transparency) {
             p.txt(L"Nền cửa sổ Lưu Ly", 25, 474, 240, 36, 13.5f, white, 0, true);
             p.rect(277, 473, 245, 38, 12, boxBg, 0x25ffffff);
-            const wchar_t *levels[] = {L"Trong", L"Dịu", L"Đặc"};
+            const wchar_t *levels[] = {L"Trong", L"Mờ", L"Đặc"};
             for (int i = 0; i < 3; ++i) {
                 float x = 281.f + i * 79.f;
                 bool selected = i == v.panelTint;

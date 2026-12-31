@@ -195,7 +195,7 @@ int main() {
             for (auto &item : expected)
                 assert(strstr(raw, item));
             assert(strstr(raw, keep ? "liquid = false" : "liquid = true"));
-            assert(strstr(raw, keep ? "glass = \"solid\"" : "glass = \"clear\""));
+            assert(strstr(raw, keep ? "glass = \"solid\"" : "glass = \"live\""));
             assert(strstr(raw, "refraction = "));
             assert(!strstr(strstr(raw,"liquid = ")+1, "liquid = "));
             assert(!strstr(strstr(raw,"refraction = ")+1, "refraction = "));

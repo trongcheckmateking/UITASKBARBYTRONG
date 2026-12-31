@@ -4,23 +4,32 @@ Thanh tác vụ và trình khởi chạy cho Windows 11 x64. Có thể thử doc
 
 ## Dùng bản portable
 
-1. Thoát hẳn phiên bản cũ. Giải nén toàn bộ gói **LuuLy-Desktop-3.6.2-Win11-x64.zip** sang một thư mục mới. Gói tải mã nguồn từ GitHub cần được biên dịch theo hướng dẫn bên dưới.
+1. Giải nén toàn bộ gói ZIP vào thư mục mới. Mã nguồn trên GitHub cần được biên dịch theo hướng dẫn bên dưới.
 2. Mở **LuuLy.exe → Chạy thử** để giữ thanh tác vụ Windows. Trong chế độ này, hãy thử Start, Tìm kiếm và Tổng quan bằng các nút trên dock. Phím tắt toàn cục vẫn do Windows xử lý.
 3. Muốn dùng menu Lưu Ly cho cả nút Start và phím Win, chọn **Dừng dock → Áp dụng dock**, tắt **Start của Windows** trong **Thanh tác vụ → Nút và nhóm** và bật phím Win trong **Cài đặt dock → Phím tắt**.
 4. Nhấn **×** để ẩn bảng điều khiển và tiếp tục chạy nền. Mở lại từ khay hệ thống hoặc chạy lại LuuLy.exe. Chọn **Thoát hẳn** để dừng dock và trả lại thanh Windows. Nếu cần khôi phục, chạy **Khoi-phuc.cmd** trong thư mục đã giải nén.
 
 Các tệp chạy chưa ký số. Dùng tài khoản thông thường và giữ nguyên các biện pháp bảo vệ trên máy. Xem [hướng dẫn chi tiết](Huong-dan.txt) và [quy trình kiểm thử Windows](Kiem-thu.txt).
 
+## Chuyển từ bản cũ sang 3.6.2 bản dựng 1
+
+Giải nén toàn bộ ZIP vào một thư mục riêng trên máy và mở **LuuLy.exe**. Không cần chạy tệp lệnh. Trong Thuộc tính → Chi tiết, phiên bản tệp là **3.6.2.1**. Chỉ mở bản mới từ tài khoản Windows đang dùng Lưu Ly. Giữ thư mục cũ đến khi kiểm tra xong.
+
+- Khi nhận diện được một bản Lưu Ly thấp hơn, bản mới kiểm tra tệp dock và ảnh nền, yêu cầu phiên cũ thoát rồi đọc lại cấu hình. Nếu đã chạy dock, Lưu Ly mở lại ở chế độ trước đó. Không ép dừng tiến trình khi quá thời gian chờ.
+- Lưu Ly cập nhật các tệp .lnk trỏ thẳng tới bản cũ đã xác minh trên Desktop, trong Programs của Start và thư mục lối tắt ghim taskbar của người dùng hiện tại. Giữ tên, tham số và biểu tượng tùy chỉnh. Nếu Windows lưu ghim riêng hoặc vẫn mở vị trí cũ, bỏ ghim rồi ghim lại từ thư mục mới.
+- Mục đăng nhập LuuLyDesktop đã có được đổi đường dẫn. Nếu trước đó tắt hoặc chưa đăng ký, chương trình giữ nguyên. Bật thủ công trong **Cài đặt dock → Cài đặt nhanh → Khởi động cùng Windows** nếu muốn.
+- Lối tắt dùng tệp lệnh, đường dẫn mạng, bản đã bị xóa và lối tắt dùng chung của máy nằm ngoài phạm vi cập nhật.
+
 ## Dùng các tính năng trong 3.6.2
 
 - **Dock trái và phải** dùng một cột khi cài mới và khi nâng cấp. Wi‑Fi và loa ở hàng trên, biểu tượng pin và phần trăm ở hàng dưới nếu máy có pin. Bấm cụm này để mở Điều khiển nhanh. Cuộn trên loa để đổi âm lượng theo tùy chọn chuột. Nhấn **…** để xem các ứng dụng chưa vừa màn hình. Muốn dùng hai cột, bật **Cài đặt dock → Thanh tác vụ → Dock dọc hai cột**.
 - Trong **Start**, bấm một biểu tượng nhỏ để mở thẳng ứng dụng. Bấm viền, tên, số lượng hoặc khoảng trống trong ô để mở cả nhóm. Chuột phải trên biểu tượng mở menu của ứng dụng.
 - **Điều khiển nhanh → Ánh sáng đêm** bật tắt lớp màu ấm của Lưu Ly trên các màn hình chạy dock. Đặt mức Nhẹ, Vừa hoặc Đậm trong **Giao diện**. Lớp này biến mất khi thoát hẳn, độc lập với Night light của Windows.
-- **Liquid Glass** dùng độ trong riêng cho bảng điều khiển và dock. Mở **Giao diện → Nền cửa sổ Lưu Ly** để chọn **Trong**, **Dịu** hoặc **Đặc**. Chọn lại chủ đề Liquid Glass khi dock đang dừng để khôi phục cài đặt kính mặc định.
+- **Liquid Glass** dùng độ trong riêng cho bảng điều khiển và dock. Mở **Giao diện → Nền cửa sổ Lưu Ly** để chọn **Trong**, **Mờ** hoặc **Đặc**. Chọn lại chủ đề Liquid Glass khi dock đang dừng để khôi phục cài đặt kính mặc định.
 
 ## Liquid Glass và chuyển động
 
-Kiểm tra số **3.6.2** cạnh chữ Lưu Ly. Nếu chạy từ một thư mục khác khi bản cũ vẫn còn mở, Lưu Ly hỏi trước khi yêu cầu bản cũ thoát. Khi nâng cấp từ chủ đề đầu tiên, lần khởi động dock đầu tiên áp dụng lại bộ Liquid Glass mới một lần. Các lần sau giữ thay đổi riêng trong cài đặt dock.
+Chọn **Mờ** để giữ màu nền mà giảm độ rõ của chữ phía sau. Bảng chính yêu cầu nền acrylic trên các máy hỗ trợ và dùng lớp màu đậm hơn khi không khả dụng. Khi mở **Cài đặt dock**, bảng chính tự ẩn hoặc thu nhỏ. Mở lại qua biểu tượng khay hoặc LuuLy.exe. Bảng cài đặt dock có lớp làm mờ riêng cả khi dock để **Trong**.
 
 Bật hiệu ứng trong suốt trong phần màu của Windows. Trong **Cài đặt dock → Giao diện**, chọn **Nền → Trong** và giảm **Sắc độ** để nhìn xuyên qua dock và Start. Đặt cửa sổ có chữ hoặc màu sáng phía sau rồi kéo qua lại để thấy nền thay đổi. Mục **Khúc xạ** điều khiển độ uốn ở bốn mép. Chọn **Tắt** để giữ độ trong và bỏ phần uốn viền.
 

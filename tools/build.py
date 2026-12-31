@@ -97,6 +97,10 @@ def build(out):
         ("QA/PlatformTests.exe", "smooth-platform", "smooth_platform", True),
     ]:
         shutil.copyfile(cargo(pkg, name, test), out / path)
+    finish_controller(out)
+
+
+def finish_controller(out):
     # Pin only the staged controller to this build. Keep the checkout intact.
     src = out / "Source"
     subprocess.run([sys.executable, "PinEngine.py"], cwd=src, check=True)

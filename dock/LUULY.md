@@ -1,3 +1,7 @@
+# Lưu Ly Desktop 3.6.2 build 1 · 2026-12-31
+
+This build updates the settings and about labels, applies a separate reading material, reuses a compositor light animation, smooths pointer magnification and extends the Windows interaction check. Modified sources are in compose/src and shell/src.
+
 # Lưu Ly Dock 3.6.2
 
 Modified version of the supplied Smooth 0.6.0 sources by the Lưu Ly Desktop project, 2026-12-29. GNU GPL v3 only. See LICENSE. Upstream credits are retained.

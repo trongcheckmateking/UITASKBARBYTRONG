@@ -219,3 +219,28 @@ jobs:
       - name: Exercise the actual 3.6.2 controller in two directories
         shell: pwsh
         run: ./QA/switch.ps1
+
+  upgrade:
+    needs: pack
+    runs-on: windows-11-arm
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Portable-x64
+          path: current
+      - uses: actions/download-artifact@v4
+        with:
+          name: Portable-x64
+          path: legacy
+          github-token: ${{ github.token }}
+          run-id: 52766969532
+      - name: Upgrade the original 3.5.0 package in a disposable desktop
+        shell: pwsh
+        run: ./QA/upgrade.ps1

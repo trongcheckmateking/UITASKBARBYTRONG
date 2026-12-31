@@ -232,9 +232,9 @@ impl Glass {
             fade_until: Cell::new(None),
             frost: RefCell::new(None),
             highlight: RefCell::new(None),
-            last_light: Cell<Option<(Instant, f32, f32)>>,
-    sweep: RefCell<Option<Vector2KeyFrameAnimation>>,
-    reflection: RefCell::new(None),
+            last_light: Cell::new(None),
+            sweep: RefCell::new(None),
+            reflection: RefCell::new(None),
             lens: RefCell::new(None),
         })
     }
@@ -463,6 +463,7 @@ impl Glass {
         self.shadow.StartAnimation(h!("Size"), &expr(&HSTRING::from(format!("Vector2(g.w + {}, g.h + {})", r * 2.0, r * 2.0)))?)
     }
 
+    pub fn light_ready(&self) -> bool { self.sweep.borrow().is_some() }
     /// Reuse the compositor curve, inheriting the current offset on each retarget.
     pub fn glint(&self, x: f32, y: f32, time: Duration) -> Result<()> {
         if time.is_zero() { return Ok(()); }
