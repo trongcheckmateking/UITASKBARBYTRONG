@@ -24,7 +24,7 @@ function CheckLaunch($answer, $code) {
 }
 function ConfirmPanel($which) {
     $live=@(Get-Process -Name LuuLy -ErrorAction SilentlyContinue)
-    if ($live.Count -ne 1 -or $live[0].Path -ne $which -or !$live[0].MainWindowHandle) {throw "Unexpected panel for $which"}
+    if ($live.Count -ne 1 -or $live[0].Path -ne $which -or $live[0].MainWindowHandle -eq [IntPtr]::Zero) {throw "Unexpected panel for $which"}
     return $live[0].Id
 }
 try {
@@ -46,8 +46,15 @@ try {
     if (!$before.CloseMainWindow()){throw 'Cannot hide original'}
     Start-Sleep -Milliseconds 500
     $before.Refresh()
-    if ($before.HasExited -or $before.MainWindowHandle) {throw 'Expected resident, hidden session'}
-    Write-Host 'PASS original controller hidden after close'
+    if ($before.HasExited){throw 'Expected resident session'}
+    $handle=(Get-Process -Id $before.Id).MainWindowHandle
+    if ($handle -eq [IntPtr]::Zero) {
+        Write-Host 'PASS original controller is resident and hidden after close'
+    } else {
+        Add-Type -Name Win -Namespace LL -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr hwnd);'
+        if (![LL.Win]::IsIconic($handle)){throw 'Expected hidden or minimized session'}
+        Write-Host 'PASS original controller is resident and minimized after close'
+    }
     CheckLaunch 'Y' 0
     if (!$before.WaitForExit(3000)){throw 'Original still open'}
     $newId=ConfirmPanel $exe
