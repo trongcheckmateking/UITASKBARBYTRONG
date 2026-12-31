@@ -12,10 +12,11 @@ if not exist "%~dp0Art\Alpenglow.png" goto incomplete
   "$root=$env:LL_NEW_ROOT; $exe=[IO.Path]::Combine($root,'LuuLy.exe');" ^
   "if($exe.Length -gt 208){ throw 'Duong dan qua dai. Hay giai nen vao thu muc ngan hon.' };" ^
   "$list=Get-Content -LiteralPath ([IO.Path]::Combine($root,'SHA256SUMS.txt'));" ^
+  "function ReadDigest($file){ $sha=[Security.Cryptography.SHA256]::Create(); try{ $stream=[IO.File]::OpenRead($file); try{ return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') }finally{ $stream.Dispose() } }finally{ $sha.Dispose() } };" ^
   "foreach($rel in @('LuuLy.exe','Engine/smooth.exe')){" ^
   "  $row=@($list | Where-Object { $_ -match ('^[0-9a-f]{64}  '+[regex]::Escape($rel)+'$') });" ^
   "  $bin=[IO.Path]::Combine($root,$rel);" ^
-  "  if($row.Count -ne 1 -or (Get-FileHash -LiteralPath $bin -Algorithm SHA256).Hash -ne $row[0].Substring(0,64)){ throw ('Tep sai phien ban. Hay giai nen lai goi moi vao thu muc rieng. '+$rel) };" ^
+  "  if($row.Count -ne 1 -or (ReadDigest $bin) -ne $row[0].Substring(0,64)){ throw ('Tep sai phien ban. Hay giai nen lai goi moi vao thu muc rieng. '+$rel) };" ^
   "};" ^
   "function VersionOf($file){ $info=[Diagnostics.FileVersionInfo]::GetVersionInfo($file); if($info.ProductName -ne 'Luu Ly Desktop' -or $info.OriginalFilename -ne 'LuuLy.exe'){ throw ('Khong xac dinh duoc ban Luu Ly. '+$file) }; return [version]$info.FileVersion };" ^
   "$ver=VersionOf $exe; Write-Host ('Se mo Luu Ly '+$ver) -ForegroundColor Cyan; Write-Host $exe;" ^
@@ -45,7 +46,7 @@ if not exist "%~dp0Art\Alpenglow.png" goto incomplete
   "$now=@(Panels); if($p.HasExited -or $p.MainWindowHandle -eq [IntPtr]::Zero -or $p.Path -ne $exe -or !($now.Id -contains $p.Id)){ throw 'Chua xac nhan duoc cua so moi. Kiem tra khay he thong va so phien ban.' };" ^
   "Write-Host ('Da mo dung Luu Ly '+$ver+'  PID '+$p.Id) -ForegroundColor Green;" ^
   "$run=(Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name LuuLyDesktop -ErrorAction SilentlyContinue).LuuLyDesktop;" ^
-  "if($run -and $run -ne ([char]34+$exe+[char]34+' --background')){" ^
+  "if($run -and $run -ne ([string][char]34+$exe+[char]34+' --background')){" ^
   " Write-Warning ('Khoi dong cung Windows dang tro den duong dan khac. '+$run);" ^
   " Write-Host 'Neu muon tu mo ban moi, bat Khoi dong cung Windows trong Cai dat dock cua ban moi.';" ^
   " [void](Read-Host 'Nhan Enter de dong cua so nay');" ^

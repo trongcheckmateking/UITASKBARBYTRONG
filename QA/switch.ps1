@@ -17,7 +17,9 @@ $oldexe=Join-Path $old 'LuuLy.exe'
 $exe=Join-Path $new 'LuuLy.exe'
 Set-Location -LiteralPath $new
 function CheckLaunch($answer, $code) {
-    $answer | cmd.exe /d /c Mo-ban-moi.cmd | Out-Host
+    $lines=$answer | cmd.exe /d /c Mo-ban-moi.cmd
+    $lines | Out-Host
+    if ($code -eq 1 -and !(($lines -join ' ') -match 'Tep sai phien ban|Hay giai nen tat ca')){throw 'Unexpected preflight failure'}
     if ($LASTEXITCODE -ne $code){throw "Unexpected exit code $LASTEXITCODE, wanted $code"}
 }
 function ConfirmPanel($which) {
@@ -41,6 +43,11 @@ try {
     CheckLaunch 'N' 2
     if ((ConfirmPanel $oldexe) -ne $before.Id){throw 'Cancellation stopped original'}
     Write-Host 'PASS decline preserves old PID'
+    if (!$before.CloseMainWindow()){throw 'Cannot hide original'}
+    Start-Sleep -Milliseconds 500
+    $before.Refresh()
+    if ($before.HasExited -or $before.MainWindowHandle) {throw 'Expected resident, hidden session'}
+    Write-Host 'PASS original controller hidden after close'
     CheckLaunch 'Y' 0
     if (!$before.WaitForExit(3000)){throw 'Original still open'}
     $newId=ConfirmPanel $exe
