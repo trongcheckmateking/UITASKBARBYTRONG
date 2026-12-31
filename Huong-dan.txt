@@ -1,11 +1,13 @@
 LƯU LY DESKTOP 3.6.2     /     WINDOWS 11 x64
 
-NẾU VẪN THẤY BẢN CŨ
+Chuyển từ bản cũ sang 3.6.2 bản dựng 1
 
-1. Mở thư mục vừa giải nén. Chạy Mo-ban-moi.cmd bằng tài khoản đang dùng. Kiểm tra hai đường dẫn trên màn hình. Nếu đang chạy từ thư mục khác, nhập Y rồi nhấn Enter để chuyển. Nhập N để hủy.
-2. Công cụ đối chiếu hai tệp chạy với SHA256SUMS.txt, yêu cầu ứng dụng cũ thoát bình thường rồi chờ cửa sổ mới. Nó giữ nguyên cài đặt, lối tắt và mục khởi động cùng Windows. Nếu công cụ báo lỗi, chọn Thoát hẳn trong khay hệ thống hoặc chạy Thoat-han.cmd. Đợi biểu tượng biến mất rồi mở LuuLy.exe ở thư mục mới.
-3. Kiểm tra số 3.6.2 cạnh tên Lưu Ly. Bỏ ghim lối tắt cũ nếu cần và tạo lối tắt tới LuuLy.exe ở thư mục mới.
-4. Muốn mở bản mới khi đăng nhập, bật Cài đặt dock → Cài đặt nhanh → Khởi động cùng Windows trong bản mới. Muốn tắt hẳn việc tự mở, tắt tùy chọn trong bản đã đăng ký trước khi chuyển.
+Giải nén toàn bộ ZIP vào một thư mục riêng trên máy và mở LuuLy.exe. Không cần chạy tệp lệnh. Trong Thuộc tính → Chi tiết, phiên bản tệp là 3.6.2.1. Chỉ mở bản mới từ tài khoản Windows đang dùng Lưu Ly. Giữ thư mục cũ đến khi kiểm tra xong.
+
+- Khi nhận diện được một bản Lưu Ly thấp hơn, bản mới kiểm tra tệp dock và ảnh nền, yêu cầu phiên cũ thoát rồi đọc lại cấu hình. Nếu đã chạy dock, Lưu Ly mở lại ở chế độ trước đó. Không ép dừng tiến trình khi quá thời gian chờ.
+- Lưu Ly cập nhật các tệp .lnk trỏ thẳng tới bản cũ đã xác minh trên Desktop, trong Programs của Start và thư mục lối tắt ghim taskbar của người dùng hiện tại. Giữ tên, tham số và biểu tượng tùy chỉnh. Nếu Windows lưu ghim riêng hoặc vẫn mở vị trí cũ, bỏ ghim rồi ghim lại từ thư mục mới.
+- Mục đăng nhập LuuLyDesktop đã có được đổi đường dẫn. Nếu trước đó tắt hoặc chưa đăng ký, chương trình giữ nguyên. Bật thủ công trong Cài đặt dock → Cài đặt nhanh → Khởi động cùng Windows nếu muốn.
+- Lối tắt dùng tệp lệnh, đường dẫn mạng, bản đã bị xóa và lối tắt dùng chung của máy nằm ngoài phạm vi cập nhật.
 
 ĐIỂM MỚI TRONG BẢN 3.6.2
 • Bấm vào biểu tượng nhỏ trong nhóm để mở ứng dụng. Bấm viền, tên,
@@ -17,22 +19,22 @@ NẾU VẪN THẤY BẢN CŨ
 • Bấm cụm âm lượng → Ánh sáng đêm để bật tắt lớp màu ấm của Lưu Ly.
   Chỉnh Độ ấm trong Giao diện. Lớp màu chỉ hoạt động trên màn hình
   có dock và mất khi thoát hẳn. Cài đặt Night light của Windows giữ nguyên.
-• Kiểm tra số 3.6.2 cạnh chữ Lưu Ly. Nếu vẫn là 3.5.0, chọn Thoát hẳn
-  trong khay rồi chạy LuuLy.exe ở thư mục mới. Nếu đã bật tự khởi động,
-  kiểm tra lại đường dẫn bản chạy cùng Windows khi chuyển thư mục.
+• Khi mở Cài đặt dock, bảng chính ẩn vào khay hoặc thu nhỏ. Bảng cài đặt dùng kính mờ để dễ đọc.
 • Chủ đề đầu tiên sẽ được chuyển sang Liquid Glass mới một lần. Muốn
   đặt lại thủ công, chọn Dừng dock → Giao diện → Liquid Glass → Chạy thử.
 
 NHÓM ỨNG DỤNG VÀ KÍNH TRONG
 • Bật Hiệu ứng trong suốt của Windows ở Cá nhân hóa → Màu sắc.
-• Bảng điều khiển có Giao diện → Nền cửa sổ Lưu Ly → Trong, Dịu, Đặc.
-• Với dock và Start, chọn Cài đặt dock → Giao diện → Nền → Trong.
-  Lớp giữa cho thấy cửa sổ phía sau. Viền khúc xạ dùng ảnh nền tĩnh.
-  Chọn Mờ để làm mờ nền trực tiếp hoặc Ảnh nền để chỉ dùng hình nền.
+• Bảng điều khiển có Giao diện → Nền cửa sổ Lưu Ly → Trong, Mờ, Đặc.
+• Mở Cài đặt dock → Giao diện → Liquid Glass → Nền → Trực tiếp.
+  Thử Độ trong 62%, Độ mờ 40%, Khúc xạ 32%. Kéo đến 0 để tắt uốn viền.
+  Khi độ mờ bằng 0, mép kính dùng ảnh nền và tâm dock trong trực tiếp.
+  Khi tăng độ mờ, viền lấy mẫu lớp nền mờ của Windows nếu máy hỗ trợ.
+  Nền Đặc ẩn các thanh chỉnh và giữ giá trị đã chọn.
 • Mở lại ngay trong lúc bảng đang đóng để đảo chiều chuyển động.
 • Bản 3.6.2 chỉ phóng phần lưới ứng dụng, giữ thanh tìm kiếm và hàng nút
   dưới ở kích thước gốc. Khi quay lại, danh sách khôi phục vị trí cuộn.
-• Chọn Cài đặt dock → Giao diện → Liquid Glass. Kéo Sắc độ để chỉnh độ
+• Chọn Cài đặt dock → Giao diện → Liquid Glass. Kéo Độ trong để chỉnh độ
   đậm. Chọn Đặc để tắt kính. Windows cần bật hiệu ứng trong suốt.
 • Mở Start, chọn một nhóm. Dùng mũi tên quay lại để về đúng vị trí cũ.
   Đổi sang Danh sách để xem ứng dụng không chia nhóm.
@@ -97,7 +99,7 @@ CÁC TIỆN ÍCH KHÁC
 
 BẮT ĐẦU VỚI 3.6.2
 
-• Dừng bản cũ, giải nén gói mới vào thư mục riêng và mở LuuLy.exe.
+• Giải nén gói mới vào thư mục riêng và mở LuuLy.exe.
   Khi chọn Chạy thử, bấm các nút trên dock để thử giao diện riêng.
   Windows giữ phím tắt toàn cục trong lúc chạy thử.
 • Muốn phím Win và nút Start mở cùng menu, chọn Áp dụng dock.

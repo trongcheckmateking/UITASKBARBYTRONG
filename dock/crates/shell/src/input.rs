@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.2 build 1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4 · modified 2026-12-30. See LUULY.md.
@@ -274,6 +275,20 @@ impl App {
         self.pointer = at.map(|(x, y)| (win, x, y));
         let along=at.map(|(x,y)|if self.st.cfg.bar.rail>=2{y}else{x});
         let over_apps = self.st.cfg.bar.magnify && !self.motion.reduced && matches!(hit, Some((_, Slot::Bar(Island::Apps), _)));
+        // Track the pointer continuously, not just the boundaries between buttons.
+        // Compress motion across the short axis to suppress touchpad tremor.
+        if !self.motion.reduced && self.st.cfg.bar.light_effect && self.st.pal.liquid {
+            if let (Some((_, slot, _)), Some((x,y))) = (hit, at) {
+                if let Some(s) = self.screens[n].surface(slot) {
+                    let r = s.rect;
+                    let mut u = (x - r.x) / r.w.max(1.);
+                    let mut v = (y - r.y) / r.h.max(1.);
+                    if r.w > 2. * r.h { v = 0.4 + 0.2*v; }
+                    if r.h > 2. * r.w { u = 0.4 + 0.2*u; }
+                    let _ = s.glass.glint(u,v,std::time::Duration::from_millis(112));
+                }
+            }
+        }
         if hit == self.hover {
             if let (true, Some(x)) = (over_apps, along) {
                 self.screens[n].lens_to(x);
@@ -300,10 +315,6 @@ impl App {
         }
         if let Some((_, slot, place)) = hit {
             let _ = self.screens[n].with(&self.st, self.motion, slot, |cx, s| {
-                if let Some((x,y)) = at.filter(|_| !cx.motion.reduced && cx.st.cfg.bar.light_effect) {
-                    let r = s.rect;
-                    let _ = s.glass.glint((x-r.x)/r.w.max(1.), (y-r.y)/r.h.max(1.), std::time::Duration::from_millis(240));
-                }
                 s.page.hover(cx, place)
             });
             if let (Slot::Bar(i), true) = (slot, was.is_none_or(|w| (w.0, w.1) != (win, slot))) {
@@ -649,7 +660,30 @@ impl App {
                     self.dirty |= topic::MEDIA;
                 }
             }
-            Slide::Tint => self.set(|c| c.look.tint = 0.3 + 0.65 * v),
+            Slide::Clarity | Slide::Frost | Slide::Refraction => {
+                if !v.is_finite() { return; }
+                let value=(v.clamp(0.,1.)*100.).round() as u8;
+                let look=&mut self.st.cfg.look;
+                let source=look.glass;
+                match s {
+                    Slide::Clarity if value!=look.clarity() => look.tint=0.95-0.65*(value as f32/100.),
+                    Slide::Frost if value!=look.blur() => look.set_blur(value),
+                    Slide::Refraction if value!=look.lens() => look.lens_strength=Some(value),
+                    _ => return,
+                }
+                // Keep the slider under the pointer. Batch expensive brush work
+                // and save only after an idle period, not once per pointer event.
+                let source_changed = source != look.glass;
+                self.unsaved.config=true;
+                self.later(Tick::Save,400);
+                if source_changed { self.wallpaper(); }
+                if matches!(s,Slide::Clarity) {
+                    let old=self.st.pal;
+                    self.st.pal=smooth_core::color::Palette::material(old.dark,old.accent,self.st.cfg.look.tint,old.liquid);
+                }
+                self.after(Tick::Restyle,48);
+                self.dirty |= topic::VIEW;
+            },
             Slide::IconSize => self.set(|c| c.bar.icon_size = (Bar::ICON_SIZE_MIN + (Bar::ICON_SIZE_MAX - Bar::ICON_SIZE_MIN) * v).round()),
         }
     }

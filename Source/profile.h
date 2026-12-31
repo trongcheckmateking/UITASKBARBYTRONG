@@ -60,13 +60,15 @@ static bool patchProfile(FILE *old, FILE *out, const Options &o, bool preserveMo
             section[n] = 0;
             if (!strcmp(section, "[look]") && !preserveMotion) {
                 if (fputs(line, out) < 0 ||
-                    fprintf(out, "liquid = %s\nrefraction = \"strong\"\n", yes(o.theme == 0)) < 0)
+                    fprintf(out, "liquid = %s\nrefraction = \"soft\"\n", yes(o.theme == 0)) < 0)
                     return false;
                 continue;
             }
         }
         if (!preserveMotion && !strcmp(section, "[look]") &&
             ((!strncmp(s, "liquid", 6) && s[6 + strspn(s+6, " \t")] == '=') ||
+             (!strncmp(s, "glass_blur", 10) && s[10 + strspn(s+10, " \t")] == '=') ||
+             (!strncmp(s, "lens_strength", 13) && s[13 + strspn(s+13, " \t")] == '=') ||
              (!strncmp(s, "refraction", 10) && s[10 + strspn(s+10, " \t")] == '=')))
             continue;
         if (!strcmp(section, "[bar]")) {

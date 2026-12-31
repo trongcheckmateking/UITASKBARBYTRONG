@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.2 build 1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.2 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
@@ -20,6 +21,7 @@ use smooth_core::usage::seats;
 use smooth_core::{rect, Rect};
 use std::rc::Rc;
 
+const DESKTOP_VERSION: &str = "3.6.2";
 pub const W: f32 = 880.0;
 pub const H: f32 = 620.0;
 const NAV: f32 = 216.0;
@@ -68,7 +70,7 @@ pub fn draw(ui: &mut Ui, p: Page) {
         if !compact {
             top.cut_left(10.);
             ui.text("Lưu Ly", top, 17., 600, c.text);
-            ui.right("3.5.0", top, 11., 500, c.faint);
+            ui.right(DESKTOP_VERSION, top, 11., 500, c.faint);
         }
     }
     for (index, x) in Page::NAV.into_iter().enumerate() {
@@ -454,7 +456,7 @@ fn rows(l: &mut List, p: Page) {
         Page::Look => {
             l.section(tr("Glass"));
             let hint = if st.look.transparency {
-                ll("Chọn nền Trong để nhìn xuyên qua dock", "Select Clear to see through the dock")
+                ll("Kéo Độ mờ về 0 để nhìn xuyên qua dock", "Set blur to 0 for clear glass")
             } else {
                 ll("Bật hiệu ứng trong suốt trong Windows để dùng kính", "Enable transparency effects in Windows")
             };
@@ -463,42 +465,33 @@ fn rows(l: &mut List, p: Page) {
                     ll("Mở tùy chọn", "Open settings"), Act::Url("ms-settings:colors".into()));
             }
             l.toggle("Liquid Glass", hint, cfg.look.liquid && cfg.look.glass != Glass::Solid, |c| {
-                c.look.liquid = !c.look.liquid || c.look.glass == Glass::Solid;
-                if c.look.liquid {
-                    if c.look.glass == Glass::Solid || c.look.glass == Glass::Live {
-                        c.look.glass = Glass::Clear;
-                        c.look.tint = c.look.tint.min(0.43);
-                    }
-                    if c.look.refraction == Refraction::Off { c.look.refraction = Refraction::Strong; }
-                }
+                if c.look.glass == Glass::Solid {
+                    c.look.direct();
+                    c.look.liquid=true;
+                } else { c.look.liquid = !c.look.liquid; }
             });
-            if cfg.look.liquid && cfg.look.glass != Glass::Solid {
-                l.pick(ll("Khúc xạ", "Refraction"), ll("Uốn nền dọc viền kính", "Bend the background along the rim"),
-                    picks!(cfg.look.refraction, look.refraction; ll("Tắt","Off") => Refraction::Off, ll("Nhẹ","Soft") => Refraction::Soft, ll("Rõ","Strong") => Refraction::Strong));
+            let source=cfg.look.glass;
+            l.pick(tr("Background"), "", &[
+                (ll("Trực tiếp","Live"),matches!(source,Glass::Clear|Glass::Live),Rc::new(|c|c.look.direct())),
+                (ll("Ảnh nền","Wallpaper"),source==Glass::Wallpaper,Rc::new(|c|c.look.glass=Glass::Wallpaper)),
+                (ll("Đặc","Solid"),source==Glass::Solid,Rc::new(|c|c.look.glass=Glass::Solid)),
+            ]);
+            if source!=Glass::Solid {
+                for (label,level,control) in [
+                    (ll("Độ trong","Transparency"),cfg.look.clarity(),Slide::Clarity),
+                    (ll("Độ mờ","Blur"),cfg.look.blur(),Slide::Frost),
+                    (ll("Khúc xạ","Refraction"),cfg.look.lens(),Slide::Refraction)
+                ] {
+                    if control==Slide::Refraction && !cfg.look.liquid { continue; }
+                    if let Some(q)=l.row(label,"",292.) {
+                        let w=(q.w-54.).clamp(60.,236.);
+                        let r=rect(q.right()-w-51.,q.cy()-14.,w,28.);
+                        l.ui.slider(r,level as f32/100.,None,label,control);
+                        l.ui.right(&format!("{level}%"),rect(q.right()-48.,q.y,48.,q.h),12.5,600,l.ui.c.text);
+                    }
+                }
             }
             l.pick(tr("Theme"), "", picks!(cfg.look.theme, look.theme; tr("Dark") => Theme::Dark, tr("Light") => Theme::Light, tr("Like Windows") => Theme::Auto));
-            l.pick(
-                tr("Background"),
-                ll("Trong cho thấy cả cửa sổ phía sau", "Clear shows windows underneath"),
-                &[
-                    (ll("Trong", "Clear"), cfg.look.glass == Glass::Clear, Rc::new(|c| {
-                        c.look.glass = Glass::Clear;
-                        c.look.liquid = true;
-                        c.look.tint = c.look.tint.min(0.43);
-                    })),
-                    (ll("Mờ", "Blur"), cfg.look.glass == Glass::Live, Rc::new(|c| c.look.glass = Glass::Live)),
-                    (ll("Ảnh nền", "Image"), cfg.look.glass == Glass::Wallpaper, Rc::new(|c| c.look.glass = Glass::Wallpaper)),
-                    (ll("Đặc", "Solid"), cfg.look.glass == Glass::Solid, Rc::new(|c| {
-                        c.look.glass = Glass::Solid;
-                        c.look.liquid = false;
-                    })),
-                ],
-            );
-            if let Some(q) = l.row(tr("Tint"), tr("How strongly the glass is coloured"), 230.0) {
-                let w = q.w.min(220.);
-                let r = rect(q.right() - w, q.cy() - 15.0, w, 30.0);
-                l.ui.slider(r, (cfg.look.tint - 0.3) / 0.65, None, tr("Tint"), Slide::Tint);
-            }
             accent(l);
             l.section(ll("Màu màn hình", "Screen colour"));
             l.toggle(tr("Night light"), ll("Lớp màu ấm của Lưu Ly", "Warm screen tint by Lưu Ly"),
@@ -736,7 +729,7 @@ fn rows(l: &mut List, p: Page) {
         }
         Page::About => {
             l.section("Lưu Ly");
-            l.note(&format!("Lưu Ly Dock 3.5.0 · Smooth {}", Version::own()));
+            l.note(&format!("Lưu Ly Dock {DESKTOP_VERSION} · Smooth {}", Version::own()));
             l.note(ll("Cập nhật bằng gói Lưu Ly.", "Update using the Lưu Ly package."));
             l.note(tr("Free software under the GPL 3.0 licence. An independent project, not connected with Microsoft."));
             l.button(tr("Quit"), tr("The Windows taskbar comes back at once"), tr("Quit"), Act::Quit);

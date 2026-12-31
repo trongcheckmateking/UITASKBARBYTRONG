@@ -58,16 +58,22 @@ with sync_playwright() as p:
     assert not page.evaluate("document.body.classList.contains('still')")
     items.nth(5).click()
     assert page.evaluate("document.body.classList.contains('liquid')")
-    assert page.get_by_role("button", name="Trong", exact=True).get_attribute("aria-pressed") == "true"
-    assert page.evaluate("getComputedStyle(document.querySelector('main')).backdropFilter") == "none"
+    assert page.get_by_role("button", name="Trực tiếp", exact=True).get_attribute("aria-pressed") == "true"
+    for title in ["Độ trong","Độ mờ","Khúc xạ"]:
+        f=page.get_by_role("slider",name=title,exact=True)
+        f.fill("0"); f.fill("100"); f.fill("56")
+        assert f.input_value()=="56"
+    page.get_by_role("slider",name="Độ mờ").fill("0")
+    assert page.evaluate("getComputedStyle(document.querySelector('main')).backdropFilter")=="none"
     page.get_by_role("button", name="Đặc", exact=True).click()
+    assert page.get_by_role("slider",name="Độ trong").count()==0
     assert page.locator("#liquid").get_attribute("aria-checked") == "false"
     page.click("#liquid")
-    assert page.get_by_role("button", name="Trong", exact=True).get_attribute("aria-pressed") == "true"
-    page.get_by_role("button", name="Mờ", exact=True).click()
+    page.get_by_role("slider",name="Độ mờ").fill("30")
     assert "blur" in page.evaluate("getComputedStyle(document.querySelector('main')).backdropFilter")
-    page.get_by_role("button", name="Hình nền", exact=True).click()
-    page.get_by_role("button", name="Trong", exact=True).click()
+    page.get_by_role("button", name="Ảnh nền", exact=True).click()
+    page.get_by_role("button", name="Trực tiếp", exact=True).click()
+    assert page.get_by_role("slider",name="Khúc xạ").input_value()=="56"
     page.get_by_role("switch",name="Ánh sáng đêm",exact=False).click()
     page.get_by_role("button",name="Đậm",exact=True).click()
     assert page.evaluate("getComputedStyle(document.body).getPropertyValue('--warmth')")=='0.2'

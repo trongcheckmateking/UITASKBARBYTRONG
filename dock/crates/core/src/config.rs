@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.2 build 1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.2 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
@@ -182,6 +183,9 @@ pub struct Look {
     /// Clear tint and specular edges on every transparent surface.
     pub liquid: bool,
     pub refraction: Refraction,
+    /// None retains the earlier Clear/Live choice and three-level lens setting.
+    pub glass_blur: Option<u8>,
+    pub lens_strength: Option<u8>,
     pub night: bool,
     pub warmth: u8,
     /// 0.3 (clear) – 0.95 (nearly solid).
@@ -401,6 +405,28 @@ impl Default for General {
         }
     }
 }
+impl Look {
+    pub fn clarity(&self) -> u8 {
+        (((0.95 - self.tint) / 0.65).clamp(0.,1.)*100.).round() as u8
+    }
+    pub fn blur(&self) -> u8 {
+        if self.glass == Glass::Clear { 0 } else { self.glass_blur.unwrap_or(40).min(100) }
+    }
+    pub fn lens(&self) -> u8 {
+        self.lens_strength.unwrap_or(match self.refraction {
+            Refraction::Off => 0, Refraction::Soft => 32, Refraction::Strong => 76,
+        }).min(100)
+    }
+    pub fn set_blur(&mut self, value: u8) {
+        self.glass_blur=Some(value.min(100));
+        if matches!(self.glass, Glass::Live | Glass::Clear) {
+            self.glass=if value==0 { Glass::Clear } else { Glass::Live };
+        }
+    }
+    pub fn direct(&mut self) {
+        self.glass=if self.glass_blur==Some(0) { Glass::Clear } else { Glass::Live };
+    }
+}
 impl Default for Look {
     fn default() -> Self {
         Self {
@@ -408,6 +434,8 @@ impl Default for Look {
             glass: Glass::Live,
             liquid: false,
             refraction: Refraction::Soft,
+            glass_blur: None,
+            lens_strength: None,
             night: false,
             warmth: 2,
             tint: 0.62,
@@ -585,6 +613,9 @@ impl Config {
             }
         }
         self.look.warmth = self.look.warmth.clamp(1, 3);
+        self.look.glass_blur = self.look.glass_blur.map(|x|x.min(100));
+        self.look.lens_strength = self.look.lens_strength.map(|x|x.min(100));
+        if self.look.glass==Glass::Clear { self.look.glass_blur=Some(0); }
         self.look.tint = if self.look.tint.is_finite() { self.look.tint.clamp(0.3, 0.95) } else { 0.62 };
         self.bar.icon_size = if self.bar.icon_size.is_finite() { self.bar.icon_size.clamp(Bar::ICON_SIZE_MIN, Bar::ICON_SIZE_MAX).round() } else { 26.0 };
         if !matches!(self.look.accent.as_str(), "" | "windows") && Color::parse(&self.look.accent).is_none() {
@@ -722,5 +753,32 @@ mod clear_tests {
             assert_eq!(saved.look.glass,mode);
             assert_eq!(saved.look.refraction,Refraction::Strong);
         }
+    }
+}
+
+#[cfg(test)]
+mod glass_slider_tests {
+    use super::*;
+    #[test]
+    fn migrate_and_preserve_independent_sliders() {
+        let mut c=Config::parse("[look]\nglass=\"clear\"\nliquid=true\nrefraction=\"off\"\n");
+        assert_eq!((c.look.blur(), c.look.lens()), (0,0));
+        for pc in 0..=100u8 {
+            c.look.tint=0.95-0.65*(pc as f32/100.);
+            c.look.set_blur(pc);
+            c.look.lens_strength=Some(100-pc);
+            let live=c.look.glass;
+            assert_eq!(live, if pc==0 { Glass::Clear } else { Glass::Live });
+            c.look.glass=Glass::Wallpaper;
+            assert_eq!(c.look.blur(),pc);
+            c.look.glass=Glass::Solid;
+            let mut s=Config::parse(&toml::to_string(&c).unwrap());
+            s.look.direct();
+            assert_eq!((s.look.clarity(),s.look.blur(),s.look.lens()),(pc,pc,100-pc));
+            assert_eq!(s.look.glass,live);
+            c=s;
+        }
+        let c=Config::parse("[look]\nglass=\"live\"\nglass_blur=172\nlens_strength=155\n");
+        assert_eq!((c.look.blur(),c.look.lens()),(100,100));
     }
 }

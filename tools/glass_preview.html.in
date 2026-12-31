@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lưu Ly · Thử kính 3.6.2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#1a2948,transparent 60%),#0c101a;color:#f3f6ff;font:15px/1.5 "Segoe UI",Arial,sans-serif;min-height:100dvh;display:grid;align-content:center;color-scheme:dark}header,main,footer{width:min(1160px,93%);margin:auto}header,footer,.row,.seg,.top{display:flex;gap:10px;align-items:center;justify-content:space-between}header{padding:22px 0}header b{font-size:19px;display:flex;align-items:center;gap:8px}header img{width:32px}header span,footer{font-size:13px;color:#b4c3db}main{display:grid;grid-template-columns:1.9fr 1fr;border-radius:28px;background:#151c2b;border:1px solid #cedfff1c;overflow:hidden;box-shadow:0 24px 80px #0003}.screen{position:relative;isolation:isolate;min-height:490px;overflow:hidden}#scene,#glass{display:block;position:absolute;width:100%;height:100%;inset:0}.time{position:absolute;top:9%;left:0;width:100%;text-align:center;letter-spacing:.02em;font-weight:500;text-shadow:0 3px 13px #01052469;color:#f2f5ff}.time b{display:block;font-size:clamp(62px,8vw,106px);font-weight:300;line-height:1.1;letter-spacing:-.045em;font-family:"Segoe UI Light","Segoe UI",sans-serif}.dock{position:absolute;width:min(88%,530px);height:78px;display:flex;align-items:center;justify-content:space-evenly;gap:2%;padding:0 3%;border-radius:40px;overflow:hidden;cursor:grab;touch-action:none;user-select:none;box-shadow:0 12px 28px #0409163b,0 2px 3px #04091655;outline-offset:5px;outline-color:#aacfff}.dock:active{cursor:grabbing}.dock:after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse 31% 142% at var(--light,25%) 0%,#fff4,transparent 89%),linear-gradient(130deg,#fff1,transparent 50%);border:1px solid #eef7ffaa;box-shadow:inset 0 1px 3px #fff6,inset 0 -2px 5px #96bbfd4a;pointer-events:none}.dock svg,.dock img{position:relative;width:7%;max-height:48%;filter:drop-shadow(0 1px 2px #101728aa);z-index:2;pointer-events:none}.dock svg{fill:none;stroke:white;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}.dock img{width:9%}.dock i{height:42%;width:1px;background:#e7eeff4d;z-index:2}.dock:focus-visible{outline:3px solid #d2e4ff}.help{position:absolute;bottom:4%;width:100%;text-align:center;color:#ebf1ff;text-shadow:0 1px 4px #040612;font-size:13px;pointer-events:none}
+aside{padding:clamp(23px,2.8vw,37px)}h1{font-weight:600;font-size:30px;margin:0;letter-spacing:-.04em}p{color:#b7c5dc;margin:6px 0 22px;font-size:14px}.seg{border-radius:15px;background:#0e1421;padding:4px;gap:4px;margin:9px 0 26px}.seg button{flex:1;background:transparent;color:#bfcce2;height:40px;border-radius:11px;border:0;font:inherit;cursor:pointer;white-space:nowrap;font-size:14px}.seg button[aria-pressed=true]{background:#b6ceff;color:#12203c;font-weight:600}button:hover{filter:brightness(110%)}button:focus-visible,input:focus-visible{outline:2px solid #97ceff;outline-offset:3px}label{display:block;margin:16px 0 5px}.row{font-weight:500}.row output{color:#bfdaff;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}input{width:100%;margin:4px 0 0;accent-color:#afcbff;cursor:pointer}.bottom{border-top:1px solid #ffffff14;margin-top:21px;padding-top:17px}.bottom button{border:none;background:none;color:#c2d9ff;cursor:pointer;font:inherit;padding:0}.bottom label{display:flex;align-items:center;gap:9px;margin:0}.bottom input{width:17px;height:17px;margin:0}footer{padding:18px 2px 30px;align-items:flex-start}footer span:last-child{max-width:60%;text-align:right}
+@media(max-width:840px){body{align-content:start}main{grid-template-columns:1fr}.screen{min-height:0;aspect-ratio:1.6}aside{padding:22px}.dock{height:62px}.time b{font-size:60px}.time{font-size:12px}.help{font-size:12px}h1{font-size:24px}.seg{margin-bottom:17px}p{margin-bottom:12px}footer{display:block}footer span{display:block}footer span:last-child{max-width:100%;text-align:left}header{padding:16px 0}header span{font-size:12px}}
+@media(max-width:490px){header b{font-size:16px}.screen{aspect-ratio:1.3}.dock{height:54px}.time b{font-size:49px}.seg button{font-size:13px}aside{padding:17px}.help{font-size:11.5px}.row{font-size:14px}label{margin-top:12px}}
+</style>
+<header><b><img alt="" src="@logo@">Lưu Ly</b><span>3.6.2 · Bản dựng 1</span></header>
+<main><div class="screen"><canvas id="scene"></canvas><div class="time" id="clock"><span></span><b></b></div>
+<div class="dock" tabindex="0" aria-label="Kéo dock hoặc dùng phím mũi tên để di chuyển">
+<canvas id="glass"></canvas>
+<svg viewBox="0 0 24 24" style="fill:#bfd5ff;stroke:none"><path d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></svg>
+<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg>
+<svg viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="15" rx="3"/><path d="M14 2h5a3 3 0 0 1 3 3v11"/></svg>
+<svg viewBox="0 0 24 24"><path d="M12 2v15M6 11l6 6 6-6M4 21h16"/></svg><i></i><img alt="" src="@logo@">
+<svg viewBox="0 0 24 24" style="stroke:none"><path d="M1 5c0-1 1-2 2-2h6l3 3h9q2 0 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2" fill="#f5ab24"/><rect x="1" y="8" width="22" height="12" rx="2" fill="#ffda65"/></svg>
+<svg viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5 12q7-6 14 0M8.5 16q3.5-3 7 0"/><circle cx="12" cy="20" r="1" fill="white"/></svg>
+<svg viewBox="0 0 24 24"><rect x="1" y="6" width="19" height="12" rx="3"/><path d="M23 10v4"/><rect x="4" y="9" width="11" height="6" rx=".6" fill="#c6ffe8" stroke="none"/></svg>
+</div><span class="help">Kéo thanh dock qua đỉnh núi để xem viền kính</span></div>
+<aside><h1>Liquid Glass</h1><p>Đổi hướng rê chuột để xem vệt sáng. Bật lưới để thấy rõ độ uốn ở mép kính.</p>
+<div class="seg" role="group" aria-label="Nền"><button aria-pressed="true">Trực tiếp</button><button aria-pressed="false">Ảnh nền</button><button aria-pressed="false">Đặc</button></div>
+<div id="knobs"></div>
+<div class="row bottom"><label><input id="grid" type="checkbox">Lưới kiểm tra</label><button id="reset">Đặt lại</button></div></aside></main>
+<footer><span>Bản mô phỏng tương tác trong trình duyệt.</span><span>Trong Lưu Ly, mở Cài đặt dock → Giao diện → Liquid Glass. Hiệu ứng thực tế tùy bộ dựng hình Windows.</span></footer>
+<script>
+const $=s=>document.querySelector(s), scene=$('#scene'), glass=$('#glass'), host=$('.screen'), dock=$('.dock'),photo=new Image(),bg=document.createElement('canvas'),fog=document.createElement('canvas'),clock=$('#clock');
+const labels=['Độ trong','Độ mờ','Khúc xạ'], defaults=[62,40,32],keys=['clarity','blur','lens'],sliders=[],outputs=[];
+const modes=[...document.querySelectorAll('.seg button')],grid=$('#grid');
+let mx=.5,my=.60,mode=0,grab=null,light=.28,target=.28,frame=0,dirty=true,material=true,render=true,stamp=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const constrain=(n,a,b)=>Math.max(a,Math.min(b,n));
+function updateTime(){
+ let d=new Date();clock.firstElementChild.textContent=d.toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long'});clock.lastElementChild.textContent=d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false});
+}
+updateTime();setInterval(updateTime,30000);
+function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
+function resetMode(i){mode=i;modes.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));sliders.forEach(el=>el.disabled=i===2);material=render=true;schedule()}
+modes.forEach((b,i)=>b.onclick=()=>resetMode(i));
+labels.forEach((name,i)=>{
+ const item=document.createElement('label');item.innerHTML='<span class="row"><span>'+name+'</span><output>'+defaults[i]+'%</output></span><input aria-label="'+name+'" id="'+keys[i]+'" type="range" min="0" max="100" value="'+defaults[i]+'">';
+ $('#knobs').append(item);const inp=item.lastElementChild;sliders.push(inp);outputs.push(item.querySelector('output'));
+ inp.oninput=()=>{outputs[i].value=inp.value+'%';if(i===1)material=true;render=true;schedule()};
+});
+grid.onchange=()=>{dirty=true;schedule()};
+$('#reset').onclick=()=>{sliders.forEach((el,i)=>{el.value=defaults[i];el.oninput()});grid.checked=false;mx=.5;my=.60;dirty=true;resetMode(0)};
+const ratio=()=>Math.min(1.5,devicePixelRatio);
+function size(c,w,h){c.width=Math.round(w);c.height=Math.round(h)}
+function backdrop(){
+ const k=ratio(),W=host.clientWidth*k,H=host.clientHeight*k;
+ size(scene,W,H);size(bg,W,H);size(fog,W,H);size(glass,dock.clientWidth*k,dock.clientHeight*k);
+ const a=scene.getContext('2d'),b=bg.getContext('2d');
+ const zoom=Math.max(W/photo.width,H/photo.height);
+ const w=photo.width*zoom,h=photo.height*zoom;
+ b.drawImage(photo,(W-w)*.61,(H-h)*.5,w,h);a.drawImage(bg,0,0);
+ if(grid.checked){
+  a.strokeStyle='#edf6ffb8';a.lineWidth=1.3*k;a.beginPath();
+  for(let x=0;x<W;x+=28*k){a.moveTo(x,0);a.lineTo(x,H)}
+  for(let y=0;y<H;y+=28*k){a.moveTo(0,y);a.lineTo(W,y)}
+  a.stroke();
+ }
+ dirty=false;material=true
+}
+function defocus(){
+ const a=fog.getContext('2d'),s=mode===1?bg:scene;
+ a.filter='blur('+(Number(sliders[1].value)*.135*ratio())+'px) saturate(122%)';
+ a.clearRect(0,0,fog.width,fog.height);a.drawImage(s,0,0);
+ a.filter='none';material=false;render=true;
+}
+function drawDock(){
+ const k=ratio(),w=glass.width,h=glass.height,R=h/2;
+ const ox=Math.round((scene.width-w)*mx),oy=Math.round((scene.height-h)*my);
+ dock.style.left=ox/k+'px';dock.style.top=oy/k+'px';
+ const out=glass.getContext('2d'),f=fog.getContext('2d',{willReadFrequently:true});
+ if(mode===2){out.fillStyle='#172236';out.fillRect(0,0,w,h);render=false;return}
+ const pixels=f.getImageData(ox,oy,w,h),data=pixels.data,copy=new Uint8ClampedArray(data);
+ const depth=Number(sliders[2].value)*.006,band=Math.min(R*.82,22*k);
+ if(depth>0)for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const dx=x-constrain(x,R,w-R),dy=y-R,dist=Math.hypot(dx,dy),edge=R-dist;
+  if(edge<0||edge>=band)continue;
+  const u=(1-edge/band),bend=depth*band*u*u/dist;
+  const src=4*(Math.round(y-bend*dy)*w+Math.round(x-bend*dx)),dst=4*(y*w+x);
+  for(let j=0;j<3;j++)data[dst+j]=copy[src+j];
+ }
+ out.putImageData(pixels,0,0);
+ const dark=.122+.648*Math.pow(1-Number(sliders[0].value)*.01,1.5);
+ const g=out.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(28,39,60,'+dark+')');g.addColorStop(1,'rgba(8,14,28,'+(dark+.08)+')');out.fillStyle=g;out.fillRect(0,0,w,h);
+ render=false;
+}
+function draw(t){
+ frame=0;if(!photo.naturalWidth)return;
+ if(dirty)backdrop();if(material)defocus();if(render)drawDock();
+ const d=stamp?Math.min(t-stamp,32):16;stamp=t;
+ light+=(target-light)*(reduce.matches?1:1-Math.exp(-d/60));
+ dock.style.setProperty('--light',(light*100)+'%');
+ if(Math.abs(target-light)>.001)schedule();
+}
+dock.onpointerdown=e=>{const r=dock.getBoundingClientRect();grab=[e.clientX-r.x,e.clientY-r.y];dock.setPointerCapture(e.pointerId)};
+dock.onpointermove=e=>{
+ const r=dock.getBoundingClientRect();target=constrain((e.clientX-r.x)/r.width,0,1);
+ if(grab){const b=host.getBoundingClientRect();mx=constrain((e.clientX-b.x-grab[0])/(b.width-r.width),0,1);my=constrain((e.clientY-b.y-grab[1])/(b.height-r.height),0,1);render=true}
+ schedule()
+};
+dock.onlostpointercapture=dock.onpointercancel=()=>grab=null;
+dock.onpointerleave=()=>{target=.28;schedule()};
+dock.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();mx=constrain(mx+.05*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),0,1);my=constrain(my+.04*((e.key==='ArrowDown')-(e.key==='ArrowUp')),0,1);render=true;schedule()};
+new ResizeObserver(()=>{dirty=true;schedule()}).observe(host);
+photo.onload=()=>{dirty=true;schedule()};photo.src='@photo@'
+</script></html>
