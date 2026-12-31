@@ -179,7 +179,8 @@ int main() {
             bar += 6;
             FILE *old = tmpfile(), *out = tmpfile();
             assert(old && out);
-            fwrite(config, 1, bar - config, old);
+            fwrite(config, 1, bar - config - 6, old);
+            fputs("glass_blur = 71\nlens_strength = 17\n[bar]\n", old);
             const char *opts[] = {"external_open", "external_close", "external_minimize", "external_live"};
             char expected[4][72] = {};
             for (int i = 0; i < 4; i++) {
@@ -197,6 +198,8 @@ int main() {
             assert(strstr(raw, keep ? "liquid = false" : "liquid = true"));
             assert(strstr(raw, keep ? "glass = \"solid\"" : "glass = \"live\""));
             assert(strstr(raw, "refraction = "));
+            assert((strstr(raw, "glass_blur = 71") != nullptr) == (keep != 0));
+            assert((strstr(raw, "lens_strength = 17") != nullptr) == (keep != 0));
             assert(!strstr(strstr(raw,"liquid = ")+1, "liquid = "));
             assert(!strstr(strstr(raw,"refraction = ")+1, "refraction = "));
             assert(strstr(raw, keep ? "style = \"calm\"" : "style = \"springy\""));

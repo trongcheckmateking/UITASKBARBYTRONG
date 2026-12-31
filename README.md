@@ -31,9 +31,9 @@ Giải nén toàn bộ ZIP vào một thư mục riêng trên máy và mở **Lu
 
 Chọn **Mờ** để giữ màu nền mà giảm độ rõ của chữ phía sau. Bảng chính yêu cầu nền acrylic trên các máy hỗ trợ và dùng lớp màu đậm hơn khi không khả dụng. Khi mở **Cài đặt dock**, bảng chính tự ẩn hoặc thu nhỏ. Mở lại qua biểu tượng khay hoặc LuuLy.exe. Bảng cài đặt dock có lớp làm mờ riêng cả khi dock để **Trong**.
 
-Bật hiệu ứng trong suốt trong phần màu của Windows. Trong **Cài đặt dock → Giao diện**, chọn **Nền → Trong** và giảm **Sắc độ** để nhìn xuyên qua dock và Start. Đặt cửa sổ có chữ hoặc màu sáng phía sau rồi kéo qua lại để thấy nền thay đổi. Mục **Khúc xạ** điều khiển độ uốn ở bốn mép. Chọn **Tắt** để giữ độ trong và bỏ phần uốn viền.
+Bật hiệu ứng trong suốt trong phần màu của Windows. Trong **Cài đặt dock → Giao diện**, chọn **Trực tiếp** và bật **Liquid Glass**. Kéo ba thanh từ 0 đến 100. Độ trong điều khiển lớp màu, Độ mờ điều khiển độ khuếch tán, Khúc xạ điều khiển độ uốn ở bốn mép. Mức 0 tắt độ mờ hoặc khúc xạ. Mức gợi ý là 62% trong, 40% mờ và 32% khúc xạ. Các phần trăm là mức điều khiển, không phải độ truyền sáng đo được.
 
-**Trong** để Windows ghép lớp trực tiếp lên nội dung phía dưới. Chỉ phần khúc xạ sát mép lấy mẫu ảnh nền của màn hình, không bẻ cong trực tiếp nội dung ứng dụng khác. **Ảnh nền** dùng ảnh cho toàn bộ bề mặt. **Mờ** dùng bộ lọc của Windows. **Đặc** bỏ độ trong. Bảng LuuLy.exe dùng độ trong theo từng điểm ảnh và không khúc xạ chữ phía sau.
+Với nền trực tiếp và độ mờ lớn hơn 0, dock lấy mẫu nền do Windows tổng hợp để uốn nhẹ vùng sát mép nếu máy hỗ trợ. Khi độ mờ bằng 0, tâm trong và viền dùng ảnh nền. Bảng cài đặt luôn giữ lớp mờ tối thiểu để đọc chữ. Chọn **Ảnh nền** để dùng ảnh cho toàn bộ bề mặt hoặc **Đặc** để tắt kính. Ba thanh áp dụng cho dock và các bảng của dock. Bảng LuuLy.exe có chế độ Trong, Mờ và Đặc riêng.
 
 Khi mở lại một bảng đang thu ở cùng vị trí, Lưu Ly đảo chiều trên chính lớp kính cũ. Tắt **Khúc xạ** để giảm chi phí vẽ. Chế độ giảm chuyển động của Windows vẫn có hiệu lực.
 

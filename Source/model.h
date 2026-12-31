@@ -208,7 +208,7 @@ static int profile(char *buf, size_t cap, const Options &o) {
         "[general]\nlanguage = \"vi\"\nname = \"\"\nsize = \"normal\"\n"
         "replace_taskbar = true\nwin_key = true\nalt_tab = false\nmedia_keys = false\nclips_key = false\n"
         "clock = \"h24\"\nweek_starts_monday = true\nwelcomed = true\nupdates = false\n\n"
-        "[look]\ntheme = \"%s\"\nglass = \"%s\"\ntint = %s\naccent = \"%s\"\nliquid = %s\nrefraction = \"strong\"\n"
+        "[look]\ntheme = \"%s\"\nglass = \"%s\"\ntint = %s\naccent = \"%s\"\nliquid = %s\nrefraction = \"soft\"\n"
         "style = \"%s\"\nspeed = \"%s\"\nmarquee = %s\nalbum_colour = true\n\n"
         "[bar]\ndock_align = %d\nrail = %d\nedge = \"%s\"\norder = [\"pill\", \"apps\", \"tray\", "
         "\"status\", "

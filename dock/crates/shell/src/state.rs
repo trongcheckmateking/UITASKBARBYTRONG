@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.2 build 1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.4.3 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.1 · modified 2026-12-30. See LUULY.md.
@@ -122,7 +123,9 @@ pub enum Slide {
     Brightness(isize),
     App(String),
     Seek,
-    Tint,
+    Clarity,
+    Frost,
+    Refraction,
     IconSize,
 }
 

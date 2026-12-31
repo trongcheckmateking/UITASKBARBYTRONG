@@ -26,13 +26,15 @@ Giải nén toàn bộ ZIP vào một thư mục riêng trên máy và mở LuuL
 NHÓM ỨNG DỤNG VÀ KÍNH TRONG
 • Bật Hiệu ứng trong suốt của Windows ở Cá nhân hóa → Màu sắc.
 • Bảng điều khiển có Giao diện → Nền cửa sổ Lưu Ly → Trong, Mờ, Đặc.
-• Với dock và Start, chọn Cài đặt dock → Giao diện → Nền → Trong.
-  Lớp giữa cho thấy cửa sổ phía sau. Viền khúc xạ dùng ảnh nền tĩnh.
-  Chọn Mờ để làm mờ nền trực tiếp hoặc Ảnh nền để chỉ dùng hình nền.
+• Mở Cài đặt dock → Giao diện → Liquid Glass → Nền → Trực tiếp.
+  Thử Độ trong 62%, Độ mờ 40%, Khúc xạ 32%. Kéo đến 0 để tắt uốn viền.
+  Khi độ mờ bằng 0, mép kính dùng ảnh nền và tâm dock trong trực tiếp.
+  Khi tăng độ mờ, viền lấy mẫu lớp nền mờ của Windows nếu máy hỗ trợ.
+  Nền Đặc ẩn các thanh chỉnh và giữ giá trị đã chọn.
 • Mở lại ngay trong lúc bảng đang đóng để đảo chiều chuyển động.
 • Bản 3.6.2 chỉ phóng phần lưới ứng dụng, giữ thanh tìm kiếm và hàng nút
   dưới ở kích thước gốc. Khi quay lại, danh sách khôi phục vị trí cuộn.
-• Chọn Cài đặt dock → Giao diện → Liquid Glass. Kéo Sắc độ để chỉnh độ
+• Chọn Cài đặt dock → Giao diện → Liquid Glass. Kéo Độ trong để chỉnh độ
   đậm. Chọn Đặc để tắt kính. Windows cần bật hiệu ứng trong suốt.
 • Mở Start, chọn một nhóm. Dùng mũi tên quay lại để về đúng vị trí cũ.
   Đổi sang Danh sách để xem ứng dụng không chia nhóm.

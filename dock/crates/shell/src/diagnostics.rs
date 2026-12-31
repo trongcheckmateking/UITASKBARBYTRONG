@@ -183,6 +183,22 @@ pub fn run(gfx:&Rc<Gfx>, st:&mut State, file:&str) -> Result<()> {
     }
     if !motion.reduced && look.transparency { p.note("PASS continuous pointer light and two lens direction reversals")?; }
     screen.magnify(None,motion);
+    if look.transparency {
+        for (blur, depth) in [(10u8,0u8), (40,32), (100,100)] {
+            st.cfg.look.set_blur(blur);
+            st.cfg.look.lens_strength=Some(depth);
+            screen.restyle(st,motion,false,None)?;
+            screen.refresh(st,motion,&shown,topic::ALL)?;
+            p.wait(&mut screen,80)?;
+            let rail=screen.surface(slot).ok_or_else(Error::from_thread)?;
+            let refracting=rail.glass.refracting();
+            p.note(&format!("Live glass blur={blur} refraction={depth} edge_visual={refracting}"))?;
+            check(depth!=0 || !refracting)?;
+        }
+        st.cfg.look.set_blur(40);
+        st.cfg.look.lens_strength=Some(32);
+        screen.restyle(st,motion,false,None)?;
+    }
     screen.lift(st,Island::Status,true,motion);
     p.wait(&mut screen,160)?;
     screen.lift(st,Island::Status,false,motion);

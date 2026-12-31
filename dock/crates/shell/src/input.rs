@@ -660,7 +660,29 @@ impl App {
                     self.dirty |= topic::MEDIA;
                 }
             }
-            Slide::Tint => self.set(|c| c.look.tint = 0.3 + 0.65 * v),
+            Slide::Clarity | Slide::Frost | Slide::Refraction => {
+                if !v.is_finite() { return; }
+                let value=(v.clamp(0.,1.)*100.).round() as u8;
+                let look=&mut self.st.cfg.look;
+                let source=look.glass;
+                match s {
+                    Slide::Clarity if value!=look.clarity() => look.tint=0.95-0.65*(value as f32/100.),
+                    Slide::Frost if value!=look.blur() => look.set_blur(value),
+                    Slide::Refraction if value!=look.lens() => look.lens_strength=Some(value),
+                    _ => return,
+                }
+                // Keep the slider under the pointer. Batch expensive brush work
+                // and save only after an idle period, not once per pointer event.
+                self.unsaved.config=true;
+                self.later(Tick::Save,400);
+                if source!=look.glass { self.wallpaper(); }
+                if matches!(s,Slide::Clarity) {
+                    let old=self.st.pal;
+                    self.st.pal=smooth_core::color::Palette::material(old.dark,old.accent,self.st.cfg.look.tint,old.liquid);
+                }
+                self.after(Tick::Restyle,48);
+                self.dirty |= topic::VIEW;
+            },
             Slide::IconSize => self.set(|c| c.bar.icon_size = (Bar::ICON_SIZE_MIN + (Bar::ICON_SIZE_MAX - Bar::ICON_SIZE_MIN) * v).round()),
         }
     }

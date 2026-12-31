@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.2 build 1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.2 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
@@ -352,12 +353,12 @@ impl Overlay {
         });
         self.style = GlassStyle::new(&self.gfx, backdrop, self.scale, Self::shadow(st))?;
         self.style.through = through;
+        self.style.blur=st.cfg.look.blur() as f32 / 100.;
         if wall.is_none() || solid { self.wall = None; }
         if st.pal.liquid && !solid && (!through || wall.is_some()) {
-            use smooth_core::config::Refraction;
-            let depth = match st.cfg.look.refraction {
-                Refraction::Off => 0., Refraction::Soft => 0.34, Refraction::Strong => 0.64,
-            };
+            let amount=st.cfg.look.lens() as f32 / 100.;
+            // A shallow optical displacement at typical settings, up to 13 DIPs.
+            let depth=0.60*amount;
             // Unsupported effects may fall back to tinted glass.
             let _ = self.style.refraction(&self.gfx, self.scale, depth);
         }

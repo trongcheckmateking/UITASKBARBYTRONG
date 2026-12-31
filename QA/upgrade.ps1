@@ -78,10 +78,10 @@ function SeedLogin {
 }
 function SeedLinks {
  foreach($link in $links){
-    $q=$shell.CreateShortcut($link);$q.TargetPath=$old;$q.WorkingDirectory=$src
-    $q.Description='Keep description';$q.IconLocation="$old,0";$q.Save()
+    if ($link -eq $links[1]) {[ShortcutInfo]::Save($link,$old,$dir,'--restore')}
+    else {[ShortcutInfo]::Save($link,$old,$src,'')}
+    if (!(Test-Path -LiteralPath $link) -or [ShortcutInfo]::new($link).TargetPath -ne $old){ throw 'Invalid source link' }
  }
- $q=$shell.CreateShortcut($links[1]);$q.Arguments='--restore';$q.WorkingDirectory=$dir;$q.Save()
  $q=$shell.CreateShortcut($ignore);$q.TargetPath="$env:SystemRoot\System32\notepad.exe";$q.Save()
 }
 Add-Type -TypeDefinition @'
@@ -105,9 +105,24 @@ interface ILinkW {
  void GetShowCmd(out int cmd);
  void SetShowCmd(int cmd);
  void GetIconLocation([Out,MarshalAs(UnmanagedType.LPWStr)] StringBuilder value,int length,out int index);
+ void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string value,int index);
+ void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string value,int reserved);
+ void Resolve(IntPtr w,uint flags);
+ void SetPath([MarshalAs(UnmanagedType.LPWStr)] string value);
 }
 public class ShortcutInfo {
     public string TargetPath, Description, WorkingDirectory, Arguments, IconLocation;
+    public static void Save(string name,string target,string wd,string args) {
+        object obj=Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046")));
+        var link=(ILinkW)obj;
+        link.SetPath(target);
+        link.SetWorkingDirectory(wd);
+        link.SetDescription("Keep description");
+        link.SetIconLocation(target,0);
+        link.SetArguments(args);
+        ((IPersistFile)obj).Save(name,true);
+        Marshal.FinalReleaseComObject(obj);
+    }
     public ShortcutInfo(string name) {
         object obj=Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046")));
         ((IPersistFile)obj).Load(name,0);

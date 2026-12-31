@@ -9,7 +9,7 @@ body:before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradi
 .light{color-scheme:light;--ink:#111c34;--soft:#404d69;--faint:#55647d;--accent:#1b51a5;--line:#1f31502a;--panel:linear-gradient(155deg,#f4f9ffed,#e0e7f6e8);--card:#ffffff82;--base:#22385814;--chosen:#fff;--glow:#356be019}
 body.liquid{--panel:linear-gradient(158deg,rgb(38 55 79 / var(--tint)),rgb(10 19 32 / calc(var(--tint) + .1)));--line:#e7f0ff42;--card:#ffffff14;--base:#0002}
 body.light.liquid{--panel:linear-gradient(158deg,rgb(255 255 255 / calc(var(--tint) + .1)),rgb(221 237 255 / calc(var(--tint) + .17)));--card:#fff4;--line:#fff8}
-.liquid main{box-shadow:inset 0 1px 1px #ffffff94,inset 0 0 var(--rim,8px) #c9e7ff42,inset 0 -1px 1px #ffffff4d,0 0 0 1px #ccdfff36,0 22px 64px #040b2369;backdrop-filter:blur(16px) saturate(1.24)}
+.liquid main{box-shadow:inset 0 1px 1px #ffffff94,inset 0 0 var(--rim,8px) #c9e7ff42,inset 0 -1px 1px #ffffff4d,0 0 0 1px #ccdfff36,0 22px 64px #040b2369;backdrop-filter:blur(var(--fog,16px)) saturate(1.24)}
 body.clear main{backdrop-filter:none}
 body.solid{--panel:#171e31}body.solid.light{--panel:#eef3fc}
 .wrapper{width:min(900px,100%);min-width:0}
@@ -56,6 +56,11 @@ footer{margin:12px auto 0;max-width:max-content;gap:15px;padding:6px 8px 6px 16p
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 body::after{content:'';position:fixed;inset:0;pointer-events:none;background:#ff8620;opacity:var(--warmth,0);z-index:500}
 @media(prefers-reduced-motion:no-preference){body:not(.still)::after{transition:opacity .24s ease}}
+body.wall::before{background-position:60% center;background-size:150% auto}
+.glass-level>div{display:flex;align-items:center;gap:8px;width:min(50%,290px);min-width:0}
+.glass-level input[type=range]{min-width:0;flex:1;max-width:none}
+.glass-level output{width:42px;text-align:right;font-variant-numeric:tabular-nums}
+body.solid main{backdrop-filter:none}
 </style>
 <div class="wrapper">
 <main>
@@ -748,81 +753,12 @@ const pages=[
    [
     "toggle",
     "Liquid Glass",
-    "Chọn nền Trong để nhìn xuyên qua dock",
-    true,
-    "Liquid Glass"
-   ],
-   [
-    "pick",
-    "Khúc xạ",
-    "Uốn nền dọc viền kính",
-    [
-     [
-      "Tắt",
-      false
-     ],
-     [
-      "Nhẹ",
-      true
-     ],
-     [
-      "Rõ",
-      false
-     ]
-    ],
-    "Khúc xạ"
-   ],
-   [
-    "pick",
-    "Chủ đề",
-    "",
-    [
-     [
-      "Tối",
-      false
-     ],
-     [
-      "Sáng",
-      false
-     ],
-     [
-      "Như Windows",
-      true
-     ]
-    ],
-    "Chủ đề"
-   ],
-   [
-    "pick",
-    "Nền",
-    "Trong cho thấy cả cửa sổ phía sau",
-    [
-     [
-      "Mờ",
-      false
-     ],
-     [
-      "Hình nền",
-      false
-     ],
-     [
-      "Đặc",
-      false
-     ],
-     [
-      "Trong",
-      true
-     ]
-    ],
-    "Nền"
-   ],
-   [
-    "row",
-    "Sắc độ",
-    "Độ đậm của màu kính",
-    230.0,
-    "Sắc độ"
-   ],
+    "Kéo Độ mờ về 0 để nhìn xuyên qua dock", true, "Liquid Glass"],
+["pick", "Nền", "", [["Trực tiếp", true], ["Ảnh nền", false], ["Đặc", false]], "Nền"],
+["glass", "Độ trong", "", 62, "Độ trong"],
+["glass", "Độ mờ", "", 40, "Độ mờ"],
+["glass", "Khúc xạ", "", 32, "Khúc xạ"],
+["pick", "Chủ đề", "", [["Tối", false], ["Sáng", false], ["Như Windows", true]], "Chủ đề"],
    [
     "row",
     "Màu nhấn",
@@ -1669,13 +1605,15 @@ pages.forEach(([name,slug],i)=>{
 })
 function sync(){
  document.body.style.setProperty('--warmth',memory.get('Ánh sáng đêm')?[.07,.13,.2][memory.get('Độ ấm')??1]:0)
- document.body.classList.toggle('liquid',memory.get('Liquid Glass')??true)
- document.body.classList.toggle('clear',(memory.get('Nền')??3)===3)
- document.body.style.setProperty('--tint',.122+.648*Math.pow((memory.get('Sắc độ')??20)/100,1.5))
- const strength=memory.get('Khúc xạ')??1
- document.body.style.setProperty('--rim',strength===0?'0px':strength===1?'8px':'18px')
- const optics=document.querySelector('[aria-label="Khúc xạ"]')
- if(optics)optics.closest('.row').style.display=(memory.get('Liquid Glass')??true)?'':'none'
+ const source=memory.get('Nền')??0,liquid=(memory.get('Liquid Glass')??true)&&source!==2
+ document.body.classList.toggle('liquid',liquid)
+ document.body.classList.toggle('clear',(memory.get('Độ mờ')??40)===0)
+ document.body.classList.toggle('wall',source===1)
+ document.body.style.setProperty('--tint',.122+.648*Math.pow(1-(memory.get('Độ trong')??62)/100,1.5))
+ document.body.style.setProperty('--fog',(memory.get('Độ mờ')??40)*.4+'px')
+ document.body.style.setProperty('--rim',(memory.get('Khúc xạ')??32)*.22+'px')
+ document.querySelectorAll('.glass-level').forEach(el=>el.style.display=source===2||(!liquid&&el.dataset.key==='Khúc xạ')?'none':'')
+ if($('#liquid'))$('#liquid').setAttribute('aria-checked',liquid)
  document.body.classList.toggle('still',memory.get('Bật hiệu ứng')===false)
  document.body.classList.toggle('light',memory.get('Chủ đề')===1)
  document.body.classList.toggle('solid',memory.get('Nền')===2)
@@ -1692,10 +1630,10 @@ function addRow(r){
    el.setAttribute('aria-checked',val(r));txt(el,'i','')
    if(id==='Liquid Glass')el.id='liquid'
    el.onclick=()=>{
-     memory.set(id,!val(r))
-     if(id==='Liquid Glass'&&val(r)&&[0,2].includes(memory.get('Nền'))){
-       memory.set('Nền',3)
-       content.querySelectorAll('[aria-label="Nền"] button').forEach((b,i)=>b.setAttribute('aria-pressed',i===3))
+     memory.set(id,id==='Liquid Glass'&&memory.get('Nền')===2?true:!val(r))
+     if(id==='Liquid Glass'&&val(r)&&memory.get('Nền')===2){
+       memory.set('Nền',0)
+       content.querySelectorAll('[aria-label="Nền"] button').forEach((b,i)=>b.setAttribute('aria-pressed',i===0))
      }
      el.setAttribute('aria-checked',val(r));sync()
    }
@@ -1705,8 +1643,6 @@ function addRow(r){
     if(id==='Căn dock'&&memory.get('Vị trí dock')>=2)s=['Trên','Giữa','Dưới'][i]
     const btn=txt(list,'button',s);btn.setAttribute('aria-pressed',val(r)===i)
     btn.onclick=()=>{
-      if(id==='Nền'&&i===3){memory.set('Liquid Glass',true);$('#liquid')?.setAttribute('aria-checked',true)}
-      if(id==='Nền'&&i===2){memory.set('Liquid Glass',false);$('#liquid')?.setAttribute('aria-checked',false)}
       memory.set(id,i);[...list.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));sync()
       if(id==='Vị trí dock') {
        const align=content.querySelector('[aria-label="Căn dock"]')
@@ -1714,6 +1650,11 @@ function addRow(r){
       }
     }
    })
+ }else if(kind==='glass'){
+   el.classList.add('glass-level'); el.dataset.key=id
+   const control=txt(el,'div',''),f=txt(control,'input',''),out=txt(control,'output','')
+   f.type='range';f.setAttribute('aria-label',title);f.min=0;f.max=100;f.value=memory.get(id)??info
+   out.value=f.value+'%'; f.oninput=()=>{memory.set(id,Number(f.value));out.value=f.value+'%';sync()}
  }else if(kind==='row'&&(info===250||info===230)){
    const f=txt(el,'input','');f.type='range';f.setAttribute('aria-label',title)
    f.value=memory.get(id)??45;f.oninput=()=>{memory.set(id,Number(f.value));sync()}

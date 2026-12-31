@@ -53,6 +53,7 @@ pub struct GlassStyle {
     pub shadow_reach: f32,
     /// True per-pixel transparency, independent of host backdrop blur.
     pub through: bool,
+    pub blur: f32,
     lens: Vec<EdgeBrush>,
 }
 
@@ -68,7 +69,7 @@ impl GlassStyle {
         let nine = gfx.compositor.CreateNineGridBrush()?;
         nine.SetInsets(inset)?;
         nine.SetSource(layer.brush())?;
-        Ok(GlassStyle { backdrop, shadow: nine, shadow_reach: reach, through: false, lens: Vec::new() })
+        Ok(GlassStyle { backdrop, shadow: nine, shadow_reach: reach, through: false, blur: 0.40, lens: Vec::new() })
     }
 }
 
@@ -330,6 +331,15 @@ impl Glass {
         }
         let p = &palette;
         let source = if frost { &Backdrop::Live } else { &s.backdrop };
+        let blur=s.blur.clamp(0.,1.);
+        let sigma=s.shadow_reach * (0.71 * blur * blur);
+        // Keep a reading floor only on the settings surface. The rest of
+        // the dock can transition all the way to a clear centre.
+        let sigma=if frost { (sigma + s.shadow_reach*0.21).min(50.) } else { sigma.min(50.) };
+        let blend=if !frost && matches!(source,Backdrop::Live) {
+            (blur*3.5).min(1.)
+        } else { 1. };
+        self.backdrop.SetOpacity(blend)?;
         if let Some(layer) = self.lens.take() {
             self.tint.Parent()?.Children()?.Remove(&layer)?;
         }
@@ -346,8 +356,8 @@ impl Glass {
                     let behind = c.CreateHostBackdropBrush()?;
                     let src = CompositionEffectSourceParameter::Create(h!("behind"))?;
                     let input = src.cast::<IGraphicsEffectSource>()?;
-                    let diffuse = if frost {
-                        Effect::blur(input, (s.shadow_reach * 0.27).clamp(7., 18.)).cast::<IGraphicsEffectSource>()?
+                    let diffuse = if sigma>0.25 {
+                        Effect::blur(input, sigma).cast::<IGraphicsEffectSource>()?
                     } else { input };
                     let fx = Effect::saturation(diffuse, if p.liquid { 1.24 } else if p.dark { 1.55 } else { 1.35 });
                     let brush = c.CreateEffectFactory(&fx)?.CreateBrush()?;
@@ -359,7 +369,17 @@ impl Glass {
                     self.backdrop.SetBrush(&c.CreateColorBrushWithColor(ui_color(p.solid))?)?;
                 }
             }
-            Backdrop::Wallpaper(b, ..) => self.backdrop.SetBrush(b)?,
+            Backdrop::Wallpaper(b, ..) => {
+                let apply=|| -> Result<()> {
+                    if sigma<0.25 { return self.backdrop.SetBrush(b); }
+                    let src=CompositionEffectSourceParameter::Create(h!("wall"))?;
+                    let fx=Effect::blur(src.cast::<IGraphicsEffectSource>()?,sigma);
+                    let brush=c.CreateEffectFactory(&fx)?.CreateBrush()?;
+                    brush.SetSourceParameter(h!("wall"),b)?;
+                    self.backdrop.SetBrush(&brush)
+                };
+                if apply().is_err() { self.backdrop.SetBrush(b)?; }
+            },
             Backdrop::Solid => self.backdrop.SetBrush(&c.CreateColorBrushWithColor(ui_color(p.solid))?)?,
         }
         if let Some(f) = &*self.frost.borrow() {
