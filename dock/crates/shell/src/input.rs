@@ -673,9 +673,10 @@ impl App {
                 }
                 // Keep the slider under the pointer. Batch expensive brush work
                 // and save only after an idle period, not once per pointer event.
+                let source_changed = source != look.glass;
                 self.unsaved.config=true;
                 self.later(Tick::Save,400);
-                if source!=look.glass { self.wallpaper(); }
+                if source_changed { self.wallpaper(); }
                 if matches!(s,Slide::Clarity) {
                     let old=self.st.pal;
                     self.st.pal=smooth_core::color::Palette::material(old.dark,old.accent,self.st.cfg.look.tint,old.liquid);
