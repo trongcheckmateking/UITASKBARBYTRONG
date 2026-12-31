@@ -43,6 +43,8 @@ enum Act {
     SECTION_FIRST,
     SECTION_LAST = SECTION_FIRST + 3,
     RESET_SECTION,
+    PANEL_CLEAR, PANEL_SOFT, PANEL_OPAQUE,
+    OPEN_TRANSPARENCY,
     CMD_MAX
 };
 struct RectHit {
@@ -55,6 +57,8 @@ struct RectHit {
 struct View {
     Options o;
     bool quick = false, controls = false;
+    int panelTint = 0;
+    bool transparency = true;
     int section = 0;
     float cursor = 0, target = 0;
     Focus timer;
@@ -139,10 +143,23 @@ template <class Painter> void panel(Painter &p, View &v) {
         if (v.focus == id)
             p.rect(x - 2, y - 2, w + 4, h + 4, r + 2, 0, c, 1.5f);
     };
-    p.rect(0, 0, WIDTH, HEIGHT, 0, 0xff10111b);
+    // Only the material is translucent. Foreground text and controls
+    // retain their original opacity and independent hit regions.
+    const bool liquid = v.o.theme == 0 && v.transparency && v.panelTint != 2;
+    const U boxBg = liquid ? 0x76121c30 : 0xff1c1e2c;
+    const U dim = liquid ? 0xffe3ebfc : 0xffafb5cd;
+    const U muted = liquid ? 0xffd1dbf1 : 0xff9399b3;
+    if (liquid) {
+        p.rect(.5f, .5f, WIDTH - 1, HEIGHT - 1, 22,
+               v.panelTint == 0 ? 0x70101a2d : 0xbb0b1425, 0x99ecf6ff, 1.f);
+        p.line(25, 1.2f, WIDTH * .60f, 1.2f, 1.1f, 0x70ffffff);
+        p.line(WIDTH * .62f, HEIGHT - 1.3f, WIDTH - 26, HEIGHT - 1.3f, 1.1f, 0x49c4e7ff);
+    } else {
+        p.rect(0, 0, WIDTH, HEIGHT, 0, 0xff10111b);
+    }
     p.logo(20, 14, 33);
     p.txt(L"Lưu Ly", 60, 11, 72, 38, 19, white, 0, true);
-    p.txt(L"3.6.1", 129, 15, 39, 33, 10.5f, muted, 0, true);
+    p.txt(L"3.6.2", 129, 15, 39, 33, 10.5f, muted, 0, true);
     p.rect(169, 12, 266, 37, 13, boxBg, 0x25ffffff);
     const wchar_t *pages[] = {L"Nhanh", L"Giao diện", L"Thanh tác vụ"};
     const int left[] = {173, 243, 328, 431};
@@ -159,7 +176,16 @@ template <class Painter> void panel(Painter &p, View &v) {
     reg(EXIT_APP, 483, 11, 39, 36, 10);
     p.line(497, 24, 508, 35, 1.4f, dim);
     p.line(508, 24, 497, 35, 1.4f, dim);
-    p.photo(22, 60, 500, 222, 19);
+    if (liquid) {
+        // This window shows what is really underneath, not the sample mountain.
+        p.rect(22, 60, 500, 222, 19, 0x0cddf5ff, 0x31ffffff, 1.f);
+        const float tagY = v.o.top ? 244.f : 71.f;
+        const float tagX = v.o.top == 2 ? 78.f : 36.f;
+        p.rect(tagX, tagY, 108, 24, 12, 0x8c0c1628, 0x39ffffff, .7f);
+        p.txt(L"Nền trực tiếp", tagX, tagY, 108, 24, 11.5f, white, 1, true);
+    } else {
+        p.photo(22, 60, 500, 222, 19);
+    }
     p.rect(22, 60, 500, 222, 19, 0, 0x35ffffff, 1);
     if (v.o.widget) {
         int y = v.o.top ? 105 : 83;
@@ -314,7 +340,7 @@ template <class Painter> void panel(Painter &p, View &v) {
         auto choose = [&](int y, const wchar_t *label, int active, const wchar_t **names, const int *ids, int count) {
             p.rect(22, y, 500, 46, 13, boxBg, 0x19ffffff);
             p.txt(label, 35, y, 125, 46, 13, edit ? white : dim, 0, true);
-            p.rect(163, y + 6, 352, 34, 10, 0xff121420);
+            p.rect(163, y + 6, 352, 34, 10, liquid ? 0x61101728 : 0xff121420);
             float w = 346.f / count;
             for (int i = 0; i < count; ++i) {
                 float x = 166 + w * i;
@@ -348,9 +374,9 @@ template <class Painter> void panel(Painter &p, View &v) {
               24, 533, 494, 28, 12, muted, 1);
     } else if (!v.controls) {
         p.txt(L"Chủ đề", 24, 293, 180, 33, 15, white, 0, true);
-        const wchar_t *desc[] = {L"Khúc xạ từ ảnh nền  ·  Viền động", L"Kính đen  ·  Phản hồi nhanh",
+        const wchar_t *desc[] = {L"Nền trong  ·  Khúc xạ ở viền", L"Kính đen  ·  Phản hồi nhanh",
                                  L"Kính sáng  ·  Chậm rãi", L"Nền đặc  ·  Ít hiệu ứng"};
-        p.txt(desc[v.o.theme], 190, 293, 330, 33, 12, dim, 2);
+        p.txt(v.mode ? L"Dừng dock để đổi chủ đề" : desc[v.o.theme], 190, 293, 330, 33, 12, dim, 2);
         for (int i = 0; i < 4; i++) {
             int x = 22 + i * 127;
             bool sel = v.o.theme == i;
@@ -365,7 +391,7 @@ template <class Painter> void panel(Painter &p, View &v) {
         auto strip = [&](int x, int w, const wchar_t *label, int start, int total, int active,
                          const wchar_t **names) {
             p.txt(label, x + 2, 390, w, 31, 13, dim, 0, true);
-            p.rect(x, 424, w, 40, 12, 0xff1b1d2b, 0x14ffffff, .9f);
+            p.rect(x, 424, w, 40, 12, liquid ? 0x77111b30 : 0xff1b1d2b, 0x14ffffff, .9f);
             float bw = float(w - 8) / total;
             for (int i = 0; i < total; i++) {
                 float left = x + 4 + bw * i;
@@ -384,8 +410,26 @@ template <class Painter> void panel(Painter &p, View &v) {
             reg(id, x, y, 245, 40, 10, enabled);
         };
         toggle(277, 424, L"Phóng to khi rê chuột", v.o.bounce(), MAGNIFY, edit && v.o.theme != 3);
-        p.txt(L"Độ trong và màu ấm nằm trong Cài đặt dock → Giao diện.",
-              22, 472, 500, 36, 12, dim, 0);
+        if (v.o.theme == 0 && v.transparency) {
+            p.txt(L"Nền cửa sổ Lưu Ly", 25, 474, 240, 36, 13.5f, white, 0, true);
+            p.rect(277, 473, 245, 38, 12, boxBg, 0x25ffffff);
+            const wchar_t *levels[] = {L"Trong", L"Dịu", L"Đặc"};
+            for (int i = 0; i < 3; ++i) {
+                float x = 281.f + i * 79.f;
+                bool selected = i == v.panelTint;
+                if (selected) p.rect(x, 477, 79, 30, 9, c);
+                p.txt(levels[i], x, 477, 79, 30, 12.5f, selected ? ink : dim, 1, true);
+                reg(PANEL_CLEAR+i, x, 477, 79, 30, 9, !v.busy);
+            }
+        } else if (v.o.theme == 0) {
+            p.txt(L"Windows đang tắt hiệu ứng trong suốt", 24, 472, 298, 36, 12, dim, 0);
+            p.rect(329, 473, 193, 36, 10, boxBg, 0x25ffffff);
+            p.txt(L"Mở cài đặt màu", 329, 473, 193, 36, 12.5f, c, 1, true);
+            reg(OPEN_TRANSPARENCY, 329, 473, 193, 36, 10);
+        } else {
+            p.txt(L"Chọn Liquid Glass để nhìn xuyên qua cửa sổ và dock.",
+                  22, 472, 500, 36, 12, dim, 0);
+        }
         toggle(22, 520, L"Đồng hồ trên desktop", v.o.widget, CLOCK, !v.busy);
         p.rect(277, 522, 245, 36, 10, boxBg, 0x20ffffff, 1);
         p.txt(v.wall ? L"Khôi phục hình nền" : L"Đặt hình nền núi tuyết", 277, 522, 245, 36, 13, c, 1, true);

@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.2 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
 // Lưu Ly Desktop 3.4.2 · modified 2026-12-30. See LUULY.md.
@@ -1250,7 +1251,7 @@ impl App {
         !self.st.look.transparency || self.st.cfg.look.glass == Glass::Solid
     }
     fn wallpaper_glass(&self) -> bool {
-        self.st.cfg.look.glass == Glass::Wallpaper || (self.st.cfg.look.glass == Glass::Live && !util::win11())
+        matches!(self.st.cfg.look.glass, Glass::Wallpaper | Glass::Clear) || (self.st.cfg.look.glass == Glass::Live && !util::win11())
     }
     pub fn restyle(&mut self) {
         let solid = self.solid();

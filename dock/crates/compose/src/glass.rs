@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.2 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.0 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.5.0 · modified 2026-12-30. See LUULY.md.
@@ -49,6 +50,8 @@ pub struct GlassStyle {
     pub backdrop: Backdrop,
     pub shadow: CompositionNineGridBrush,
     pub shadow_reach: f32,
+    /// True per-pixel transparency, independent of host backdrop blur.
+    pub through: bool,
     lens: Vec<EdgeBrush>,
 }
 
@@ -64,7 +67,7 @@ impl GlassStyle {
         let nine = gfx.compositor.CreateNineGridBrush()?;
         nine.SetInsets(inset)?;
         nine.SetSource(layer.brush())?;
-        Ok(GlassStyle { backdrop, shadow: nine, shadow_reach: reach, lens: Vec::new() })
+        Ok(GlassStyle { backdrop, shadow: nine, shadow_reach: reach, through: false, lens: Vec::new() })
     }
 }
 
@@ -110,7 +113,9 @@ fn shadow_pixels(n: u32, reach: f32, corner: f32, strength: f32) -> Vec<u8> {
             // A wide soft fall-off plus a tight contact shadow.
             let soft = (1.0 - (d / reach + 0.12).clamp(0.0, 1.0)).powi(3) * 0.62;
             let tight = (1.0 - (d / (reach * 0.22)).clamp(0.0, 1.0)).powi(2) * 0.30;
-            let a = ((soft + tight) * strength).clamp(0.0, 1.0);
+            // Do not fill a transparent window with the opaque interior of its shadow.
+            let outside = ((d + 1.0) * 0.75).clamp(0.0, 1.0);
+            let a = ((soft + tight) * strength * outside).clamp(0.0, 1.0);
             out.extend_from_slice(&[0, 0, 0, (a * 255.0).round() as u8]);
         }
     }
@@ -292,6 +297,10 @@ impl Glass {
                 b.StartAnimation(h!("Offset"), &expr(format!("Vector2({dx} - ({x}) * {xx}, {dy} - ({y}) * {yy})"))?)?;
                 masked.SetSource(&b)?;
             }
+            if style.through {
+                // The edge must still transmit the window beneath it.
+                v.SetOpacity(0.55)?;
+            }
             v.SetBrush(&masked)?;
             layer.Children()?.InsertAtTop(&v)?;
         }
@@ -305,7 +314,13 @@ impl Glass {
             self.tint.Parent()?.Children()?.Remove(&layer)?;
         }
         let c = &self.gfx.compositor;
+        self.backdrop.SetIsVisible(!s.through)?;
         match &s.backdrop {
+            _ if s.through => {
+                // In particular, never substitute an opaque host brush when
+                // the user chooses Clear and the wallpaper has not loaded.
+                self.backdrop.SetBrush(&c.CreateColorBrushWithColor(ui_color(Color::WHITE.alpha(0.)))?)?;
+            }
             Backdrop::Live => {
                 if let Ok(behind) = c.CreateHostBackdropBrush() {
                     // Raw blur washes colours out; put some life back.
@@ -322,7 +337,7 @@ impl Glass {
             Backdrop::Solid => self.backdrop.SetBrush(&c.CreateColorBrushWithColor(ui_color(p.solid))?)?,
         }
         if let Some(f) = &*self.frost.borrow() {
-            let live = matches!(s.backdrop, Backdrop::Live);
+            let live = !s.through && matches!(s.backdrop, Backdrop::Live);
             if live {
                 let src = CompositionEffectSourceParameter::Create(h!("below"))?;
                 let brush = c.CreateEffectFactory(&Effect::blur(src.cast::<IGraphicsEffectSource>()?, s.shadow_reach * 0.6))?.CreateBrush()?;

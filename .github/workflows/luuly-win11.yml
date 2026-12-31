@@ -150,7 +150,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Portable-x64
-          path: dist/LuuLy-Desktop-3.6.1-Win11-x64.zip
+          path: dist/LuuLy-Desktop-3.6.2-Win11-x64.zip
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
@@ -180,6 +180,10 @@ jobs:
           $env:TEMP=(New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/portable-qa").FullName
           & cmd.exe /d /c 'Kiem-tra-Win11.cmd --quiet'
           $qa=$LASTEXITCODE
+          $panel=Start-Process .\LuuLy.exe -ArgumentList '--check-glass' -Wait -PassThru
+          if ($panel.ExitCode) {throw "Layered panel check failed ($($panel.ExitCode))"}
+          Copy-Item "panel-*.png" $tmp
+          Write-Host "PASS 3 layered panel tint levels and system-off fallback at 4 DPI scales"
           $out=Get-ChildItem -Path $env:TEMP -Directory -Filter 'LuuLy-QA-*' | Select-Object -First 1
           if ($out) { Copy-Item -Path "$out/*.txt" -Destination $tmp }
           $env:SMOOTH_HOME=(New-Item -ItemType Directory -Path "$env:TEMP/test-profile").FullName

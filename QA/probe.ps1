@@ -19,5 +19,5 @@ foreach ($k in '1.25','1') {
   if (!$p.WaitForExit(60000)) {$p.Kill();throw 'Timed out waiting for diagnostic process'}
   Get-Content -LiteralPath $report
   if ($p.ExitCode -or !(Select-String -Quiet -Path $report -Pattern 'PASS 16 group')) {throw "Start navigation probe failed ($($p.ExitCode))"}
-  if (@(Get-ChildItem -Path qa-output -Filter "actual-$k-*.png").Count -ne 25) {throw "Wrong number of test images"}
+  if (@(Get-ChildItem -Path qa-output -Filter "actual-$k-*.png").Count -ne 29) {throw "Wrong number of test images"}
 }

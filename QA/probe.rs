@@ -201,6 +201,28 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
         p.wait(&mut screen,450)?;
         mark(&mut p,&screen,label)?;
     }
+    // New Clear profile. Hold the optical input fixed while only changing
+    // the actual layer underneath. Opaque or faux-glass centres fail this.
+    st.cfg.look.glass=smooth_core::config::Glass::Clear;
+    for (bg,label) in [(&image,"clear-wall"),(&grid,"clear-grid")] {
+        wall.paint(display.w as f32,display.h as f32,1.,|q|q.image(bg,q.area(),0.,1.))?;
+        screen.restyle(st,motion,false,Some(bg))?;
+        screen.refresh(st,motion,&shown,topic::ALL)?;
+        p.wait(&mut screen,400)?;
+        mark(&mut p,&screen,label)?;
+    }
+    screen.restyle(st,motion,false,Some(&image))?;
+    screen.refresh(st,motion,&shown,topic::ALL)?;
+    for (v,label) in [(0u8,"clear-black"),(255,"clear-white")] {
+        let pixels=[v,v,v,255].repeat((display.w*display.h) as usize);
+        let flat=smooth_compose::Bitmap::new(display.w as u32,display.h as u32,pixels);
+        wall.paint(display.w as f32,display.h as f32,1.,|q|q.image(&flat,q.area(),0.,1.))?;
+        p.wait(&mut screen,450)?;
+        mark(&mut p,&screen,label)?;
+    }
+    wall.paint(display.w as f32,display.h as f32,1.,|q|q.image(&image,q.area(),0.,1.))?;
+    st.cfg.look.glass=smooth_core::config::Glass::Live;
+    p.note("PASS clear test cases, constant lens texture and changing underlay")?;
     // Feed the live backdrop visual a known pattern in this diagnostic
     // build only. A host backdrop is absent from isolated visual captures.
     for mode in ["off","strong"] {
@@ -237,6 +259,7 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
     #[cfg(luuly35)] check(!screen.surface(Slot::Pop).unwrap().glass.refracting())?;
     p.note("PASS solid fallback, wallpaper and lens target")?;
     shown.panel = None;
+    st.cfg.look.glass=smooth_core::config::Glass::Clear;
     check(!st.cfg.bar.side_grid)?;
     st.tasks = (1..=5).map(|i|smooth_core::tasks::Task {id:format!("App {i}"),windows:vec![],pinned:true}).collect();
     st.cfg.bar.order.push(Island::ShowDesktop);
@@ -247,6 +270,16 @@ pub fn start_probe(gfx: &Rc<Gfx>, st: &mut State, file: &str, scale: f32) -> Res
         p.wait(&mut screen,650)?;
         let path=std::path::Path::new(file).with_file_name(format!("dock-{scale}-{rail}.png"));
         get_png(&item.borrow(),&device,&path,0,0,display.w as usize,display.h as usize,&gfx.compositor)?;
+    }
+    let dock=screen.island(Island::Apps).ok_or_else(Error::from_thread)?;
+    let dock=crate::surface::px(dock,screen.scale);
+    for (v,name) in [(0u8,"black"),(255,"white")] {
+        let pixels=[v,v,v,255].repeat((display.w*display.h) as usize);
+        let flat=smooth_compose::Bitmap::new(display.w as u32,display.h as u32,pixels);
+        wall.paint(display.w as f32,display.h as f32,1.,|q|q.image(&flat,q.area(),0.,1.))?;
+        p.wait(&mut screen,420)?;
+        let path=std::path::Path::new(file).with_file_name(format!("rail-{scale}-{name}.png"));
+        get_png(&item.borrow(),&device,&path,dock.x as usize,dock.y as usize,dock.w as usize,dock.h as usize,&gfx.compositor)?;
     }
     updates.sort_unstable();sample.sort_unstable();
     let n=sample.len();

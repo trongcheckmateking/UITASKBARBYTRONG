@@ -1,4 +1,4 @@
-# Lưu Ly Dock 3.6.1
+# Lưu Ly Dock 3.6.2
 
 Modified version of the supplied Smooth 0.6.0 sources by the Lưu Ly Desktop project, 2026-12-29. GNU GPL v3 only. See LICENSE. Upstream credits are retained.
 
@@ -241,6 +241,14 @@ changes. Restoring a deep scroll starts directly at the visible strips.
 The optional reflection animates the existing gradient brush. No desktop
 capture is included in the distributed engine. The QA branch uses a
 separate Windows 11 VM fixture to inspect its own synthetic panel.
+
+## 3.6.2 · 2026-12-31
+
+- New Clear material renders through the composition surface into the desktop.
+  The central shadow is masked out. A cached wallpaper texture supplies edge
+  displacement only, without reading the contents of other windows.
+- LuuLy.exe now uses a cached premultiplied BGRA surface, with three panel
+  tint levels. It checks for a previous copy before raising its window.
 
 ## 3.6.1 · 2026-12-31
 

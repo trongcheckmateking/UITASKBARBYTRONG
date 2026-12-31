@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lưu Ly 3.6.1 · Cài đặt</title>
+<title>Lưu Ly 3.6.2 · Cài đặt</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#f6f8ff;--soft:#c3cde1;--faint:#a3b2ce;--accent:#adcaff;--line:#eef5ff21;--panel:linear-gradient(145deg,#19253beb,#101420e8);--card:#eef4ff0d;--base:#0c111f99;--chosen:#d9e5ff29;--glow:#a9ccff21}
@@ -58,7 +58,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;background:#ff
 </style>
 <div class="wrapper">
 <main>
-<aside><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>Lưu Ly<small>3.6.1</small></div><nav aria-label="Danh mục"></nav></aside>
+<aside><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>Lưu Ly<small>3.6.2</small></div><nav aria-label="Danh mục"></nav></aside>
 <section><header><h1>Cài đặt nhanh</h1><div class="search"><input aria-label="Tìm cài đặt" placeholder="Tìm cài đặt" spellcheck="false" maxlength="80"><kbd>Ctrl + F</kbd><button id="clear" aria-label="Xóa tìm kiếm" hidden></button></div></header>
 <div id="scroll"><div id="content"></div></div></section>
 </main><footer><span>Mô phỏng · Chỉ thay đổi trong bản xem thử</span><button id="reset">Đặt lại</button></footer></div>
@@ -794,19 +794,23 @@ const pages=[
    [
     "pick",
     "Nền",
-    "Hình nền nhẹ máy hơn",
+    "Trong cho thấy cả cửa sổ phía sau",
     [
      [
-      "Làm mờ trực tiếp",
-      true
+      "Mờ",
+      false
      ],
      [
       "Hình nền",
       false
      ],
      [
-      "Màu đặc",
+      "Đặc",
       false
+     ],
+     [
+      "Trong",
+      true
      ]
     ],
     "Nền"
@@ -1618,7 +1622,7 @@ const pages=[
    ],
    [
     "note",
-    "Lưu Ly Dock 3.6.1 · Smooth 0.6.0"
+    "Lưu Ly Dock 3.6.2 · Smooth 0.6.0"
    ],
    [
     "note",
@@ -1699,6 +1703,7 @@ function addRow(r){
     if(id==='Căn dock'&&memory.get('Vị trí dock')>=2)s=['Trên','Giữa','Dưới'][i]
     const btn=txt(list,'button',s);btn.setAttribute('aria-pressed',val(r)===i)
     btn.onclick=()=>{
+      if(id==='Nền'&&i===3){memory.set('Liquid Glass',true);$('#liquid')?.setAttribute('aria-checked',true)}
       if(id==='Nền'&&i===2){memory.set('Liquid Glass',false);$('#liquid')?.setAttribute('aria-checked',false)}
       memory.set(id,i);[...list.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));sync()
       if(id==='Vị trí dock') {
