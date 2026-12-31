@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   unit:
+    if: "!contains(github.event.head_commit.message, '[switch]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -18,7 +19,7 @@ jobs:
           cd dock
           cargo +1.93.1 test --locked -p smooth-core -p smooth-motion -p smooth-shapes
   start:
-    if: "!contains(github.event.head_commit.message, '[portable]')"
+    if: "!contains(github.event.head_commit.message, '[portable]') && !contains(github.event.head_commit.message, '[switch]')"
     strategy:
       fail-fast: false
       matrix:
@@ -197,3 +198,24 @@ jobs:
           name: Verification-Win11
           path: verification/
           retention-days: 7
+
+  switch:
+    if: contains(github.event.head_commit.message, '[switch]')
+    runs-on: windows-11-arm
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Portable-x64
+          path: archive
+          github-token: ${{ github.token }}
+          run-id: 52924826140
+      - name: Exercise the actual 3.6.2 controller in two directories
+        shell: pwsh
+        run: ./QA/switch.ps1
