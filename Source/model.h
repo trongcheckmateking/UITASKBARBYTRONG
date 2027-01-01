@@ -22,6 +22,7 @@ static constexpr int FULLSCREEN_HIDE = 42, MOVE_DOCK = 43, PREF_COUNT = 44;
 static constexpr int quickPrefs[] = {FULLSCREEN_HIDE, MOVE_DOCK};
 struct Options {
     int align = 0, theme = 0, size = 1, top = 0, widget = 0, zoom = 1, autohide = 0, minutes = 1;
+    int customIconSize = 0;
     int tools[PREF_COUNT] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
                              0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1};
     bool bounce() const {
@@ -204,7 +205,7 @@ static int profile(char *buf, size_t cap, const Options &o) {
     }
     return snprintf(
         buf, cap,
-        "# Luu Ly Desktop 3.6.3 | modified Smooth 0.6.0\n"
+        "# Luu Ly Desktop 3.6.4 | modified Smooth 0.6.0\n"
         "[general]\nlanguage = \"vi\"\nname = \"\"\nsize = \"normal\"\n"
         "replace_taskbar = true\nwin_key = true\nalt_tab = false\nmedia_keys = false\nclips_key = false\n"
         "clock = \"h24\"\nweek_starts_monday = true\nwelcomed = true\nupdates = false\n\n"

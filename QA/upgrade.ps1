@@ -10,7 +10,12 @@ function Entry($key) { (Get-ItemProperty -LiteralPath $key -Name LuuLyDesktop -E
 if ((Test-Path $profileDir) -or (Entry $reg) -or (Entry $approved) -or (Get-Process LuuLy,smooth -ErrorAction SilentlyContinue)) {throw 'Requires empty profile'}
 $previous=Get-Item legacy/*.zip
 $release=Get-Item current/*.zip
-if ((Get-FileHash -LiteralPath $previous.FullName).Hash -ne 'ddcff731d65b96e6e3a2181d636e1b7a4255211ba01393a0d41ae9065896c81b'){ throw 'Incorrect original 3.5.0 archive' }
+$oldSha=(Get-FileHash -LiteralPath $previous.FullName).Hash
+$prior = switch ($oldSha) {
+ 'ddcff731d65b96e6e3a2181d636e1b7a4255211ba01393a0d41ae9065896c81b' { '3.5.0' }
+ '565b05a8b1d32e02b455f0baf7bf9789967752dcafb4f2e3bd4212aea272360e' { '3.6.3.0' }
+ default { throw 'Unexpected previous package checksum' }
+}
 Write-Host "New SHA256 $((Get-FileHash -LiteralPath $release.FullName).Hash)"
 $dir=Join-Path $env:RUNNER_TEMP 'Luu Ly native test'
 Expand-Archive -LiteralPath $previous.FullName -DestinationPath "$dir\old"
@@ -19,14 +24,14 @@ $src="$dir\old\LuuLy"
 $dst="$dir\Mới & (1)\LuuLy"
 $old="$src\LuuLy.exe"
 $new="$dst\LuuLy.exe"
-if ((Get-Item $old).VersionInfo.FileVersion -ne '3.5.0' -or (Get-Item $new).VersionInfo.FileVersion -ne '3.6.3.0') { throw 'Unexpected file versions' }
+if ((Get-Item $old).VersionInfo.FileVersion -ne $prior -or (Get-Item $new).VersionInfo.FileVersion -ne '3.6.4.0') { throw 'Unexpected file versions' }
 foreach($folder in @($src,$dst)){
  foreach($row in (Get-Content -LiteralPath "$folder\SHA256SUMS.txt")){
     $hash,$path=$row -split '  '
     if ((Get-FileHash -LiteralPath "$folder\$path").Hash -ne $hash) {throw "Wrong hash for $path"}
  }
 }
-Write-Host 'PASS original 3.5.0 and native 3.6.3.0 executable checks'
+Write-Host "PASS original $prior and native 3.6.4.0 executable checks"
 Add-Type -Name Win -Namespace LL -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("user32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode)] public static extern System.IntPtr FindWindow(string cls,string title);
 [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr hwnd);
@@ -159,16 +164,16 @@ try {
  SeedLinks
  Set-Content -Encoding unicode -LiteralPath "$profileDir\settings.ini" -Value "[LuuLy]`nnotice3=1`nmode=1`nwidget=1`nquickPage=0`nfocus=2`n"
  $first=Start-Process -FilePath $old -WorkingDirectory $src -PassThru
- WaitFor '3.5.0 visible before update' { (Live $old) -and [LL.Win]::IsWindowVisible((Panel)) }
+ WaitFor "$prior visible before update" { (Live $old) -and [LL.Win]::IsWindowVisible((Panel)) }
  Start-Sleep -Milliseconds 350
  ClickPanel 136 635
- WaitFor '3.5.0 trial dock started' { DockIs $src }
+ WaitFor "$prior trial dock started" { DockIs $src }
  Start-Sleep -Milliseconds 1400
  [void][LL.Win]::PostMessage((Panel),16,0,0)
  Start-Sleep -Milliseconds 300
  if ($first.HasExited) {throw 'Old controller exited when closing its window'}
  $next=Start-Process -FilePath $new -WorkingDirectory $dst -PassThru
- WaitFor '3.5.0 -> 3.6.3.0 without prompt, no duplicate instance' { $first.HasExited -and (Live $new) -and [LL.Win]::IsWindowVisible((Panel)) -and @(Get-Process LuuLy).Count -eq 1 } 40
+ WaitFor "$prior -> 3.6.4.0 without prompt, no duplicate instance" { $first.HasExited -and (Live $new) -and [LL.Win]::IsWindowVisible((Panel)) -and @(Get-Process LuuLy).Count -eq 1 } 40
  WaitFor 'Trial dock resumed under new path' { (DockIs $dst) -and !(DockIs $src) }
  WaitFor 'Registered login now points at new folder' { (Entry $reg) -eq $newcmd }
  WaitFor 'Shortcut migration committed' { Migrated }
@@ -260,16 +265,39 @@ try {
  }
  Write-Host 'PASS native UIA slider endpoints, opacity, blur, edge refraction, solid, wallpaper and live'
 
+ # Change all three values through the running dock, not by editing TOML.
+ $titles=(FindControl 'Cuộn tiêu đề dài').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+ if ($titles.Current.ToggleState -eq [System.Windows.Automation.ToggleState]::On) { $titles.Toggle() }
+ Start-Sleep -Milliseconds 300
+ Choose 'Thanh tác vụ'
+ (GetLevel 'Kích thước biểu tượng ứng dụng').SetValue(18.75)
+ WaitFor '19 px icon size accepted' { (GetLevel 'Kích thước biểu tượng ứng dụng').Current.Value -eq 19 }
+ Choose 'Bảng chính'
+ Choose '90, Thời lượng'
+ function KeptSettings {
+   $s=Get-Content -Raw -LiteralPath "$profileDir\Dock\config.toml"
+   return $s -match 'icon_size\s*=\s*19(?:\.0)?\s' -and $s -match 'focus_minutes\s*=\s*90\b' -and $s -match 'marquee\s*=\s*false\b' -and $s -match 'glass_blur\s*=\s*40\b' -and $s -match 'lens_strength\s*=\s*32\b'
+ }
+ WaitFor 'Selected values saved before restart' { KeptSettings }
  Choose 'Giới thiệu'
  WaitFor 'Check for updates exposed in About' { FindControl 'Kiểm tra cập nhật, Cập nhật Lưu Ly, Kiểm tra bản Windows x64 trên GitHub' }
  Choose 'Kiểm tra cập nhật, Cập nhật Lưu Ly, Kiểm tra bản Windows x64 trên GitHub'
  WaitFor 'About opens controller for update without restarting dock' { [LL.Win]::IsWindowVisible((Panel)) -and (DockIs $dst) }
  EndPanel
+ Start-Process -FilePath $new
+ WaitFor 'Reopen controller for persisted preferences' { Live $new }
+ Start-Sleep -Milliseconds 600
+ ClickPanel 136 635
+ WaitFor 'Restart trial with changed preferences' { DockIs $dst }
+ Start-Sleep -Milliseconds 1600
+ if (!(KeptSettings)){throw 'Preferences lost on restart'}
+ Write-Host 'PASS restarted dock retained 19 px, 90 minutes, scrolling off, blur and refraction'
+ EndPanel
  Remove-ItemProperty -Path $reg -Name LuuLyDesktop
  Start-Process -FilePath $old
- WaitFor '3.5.0 stopped dock case' {Live $old}
+ WaitFor "$prior stopped dock case" {Live $old}
  Start-Process -FilePath $new
- WaitFor '3.6.3.0 starts without enabling automatic login' {Live $new}
+ WaitFor '3.6.4.0 starts without enabling automatic login' {Live $new}
  Start-Sleep -Seconds 1
  if ((Entry $reg) -or (DockIs $dst)) {throw 'Enabled disabled feature'}
  # Cover a Show request immediately followed by Quit. Show must never

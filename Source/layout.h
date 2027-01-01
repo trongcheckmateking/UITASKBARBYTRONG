@@ -163,7 +163,7 @@ template <class Painter> void panel(Painter &p, View &v) {
     }
     p.logo(20, 14, 33);
     p.txt(L"Lưu Ly", 60, 11, 72, 38, 19, white, 0, true);
-    p.txt(L"3.6.3", 129, 15, 39, 33, 10.5f, muted, 0, true);
+    p.txt(L"3.6.4", 129, 15, 39, 33, 10.5f, muted, 0, true);
     p.rect(169, 12, 266, 37, 13, boxBg, 0x25ffffff);
     const wchar_t *pages[] = {L"Nhanh", L"Giao diện", L"Thanh tác vụ"};
     const int left[] = {173, 243, 328, 431};
@@ -406,7 +406,10 @@ template <class Painter> void panel(Painter &p, View &v) {
             }
         };
         const wchar_t *sz[] = {L"Nhỏ", L"Vừa", L"Lớn"};
-        strip(22, 245, L"Kích thước biểu tượng", SMALL, 3, v.o.size, sz);
+        wchar_t sizeLabel[64] = L"Kích thước biểu tượng";
+        if (v.o.customIconSize)
+            swprintf(sizeLabel, 64, L"Kích thước biểu tượng · %d px", v.o.customIconSize);
+        strip(22, 245, sizeLabel, SMALL, 3, v.o.customIconSize ? -1 : v.o.size, sz);
         auto toggle = [&](int x, int y, const wchar_t *name, bool on, int id, bool enabled) {
             p.txt(name, x + 3, y, 195, 40, 13.5f, enabled ? white : muted, 0);
             p.rect(x + 202, y + 9, 40, 22, 11, on ? c : 0xff41455a);

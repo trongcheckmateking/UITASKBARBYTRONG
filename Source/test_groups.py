@@ -16,6 +16,9 @@ with sync_playwright() as pw:
         if os.environ.get("LL_CAPTURE") and w in (1280,390):
             p.screenshot(path=os.environ["LL_CAPTURE"]+str(w)+".png")
         assert not errors, errors
+        import re
+        version = re.search(r'^VERSION = "([^"]+)"', (Path(__file__).resolve().parents[1] / 'tools/build.py').read_text(), re.M).group(1)
+        assert version in p.title() and version in p.locator("footer").inner_text()
         assert p.locator("#page .card").count() == 9
         assert p.evaluate("list.scrollWidth <= list.clientWidth + 1"), w
         for i, n in [(1,72), (2,5), (8,4)]:

@@ -1,4 +1,4 @@
-name: Luu Ly Windows 11 updater QA
+name: Luu Ly Windows 11 regression suite
 on:
   push:
     branches: [qa/luuly-win11]
@@ -128,30 +128,11 @@ jobs:
     if: contains(github.event.head_commit.message, '[portable]') || contains(github.event.head_commit.message, '[full]')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    permissions:
-      actions: read
-      contents: read
     steps:
-      - name: Retrieve unchanged ZIP and updater probe from the original build
-        if: contains(github.event.head_commit.message, '[retest]')
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          gh api "repos/$GH_REPO/compare/cb201d00fda182d0c02bab15c55ec100d48e2a6e...$GITHUB_SHA" --jq '.files[].filename' > changes.txt
-          if grep -Ev '^QA/upgrade\.ps1$|^\.github/workflows/luuly-win11\.yml$' changes.txt; then exit 1; fi
-          gh run download 53008176040 -n Portable-x64 -D dist
-          gh run download 53008176040 -n Update-check -D probe
-          mv probe/check_update.exe .
-          echo '565b05a8b1d32e02b455f0baf7bf9789967752dcafb4f2e3bd4212aea272360e  dist/LuuLy-Desktop-3.6.3-Win11-x64.zip' | sha256sum -c -
       - uses: actions/checkout@v4
-        if: "!contains(github.event.head_commit.message, '[retest]')"
         with:
           persist-credentials: false
       - name: Install cross compiler and pinned toolchains
-        if: "!contains(github.event.head_commit.message, '[retest]')"
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64-posix
@@ -159,7 +140,6 @@ jobs:
           python3 -m pip install --target "$RUNNER_TEMP/zig" ziglang==0.13.0
           echo "$RUNNER_TEMP/zig/ziglang" >> "$GITHUB_PATH"
       - name: Build the portable desktop archive
-        if: "!contains(github.event.head_commit.message, '[retest]')"
         env:
           RUSTUP_TOOLCHAIN: 1.93.1
           WINDRES: x86_64-w64-mingw32-windres
@@ -168,6 +148,9 @@ jobs:
         run: |
           g++ -std=c++17 Source/test_release.cpp -o "$RUNNER_TEMP/release-test"
           "$RUNNER_TEMP/release-test"
+          g++ -std=c++17 -fsanitize=undefined -fno-sanitize-recover=all Source/check.cpp -o "$RUNNER_TEMP/check-controller"
+          "$RUNNER_TEMP/check-controller" >/dev/null
+          python3 Source/test_resident.py
           python3 tools/build.py
           sha256sum dist/*.zip
           cd Source
@@ -181,7 +164,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Portable-x64
-          path: dist/LuuLy-Desktop-3.6.3-Win11-x64.zip
+          path: dist/LuuLy-Desktop-3.6.4-Win11-x64.zip
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
@@ -206,7 +189,7 @@ jobs:
           $sum=(Get-FileHash -Algorithm SHA256 -LiteralPath $zip.FullName).Hash.ToLowerInvariant()
           $dest=New-Item -ItemType Directory -Path "Lưu Ly QA (1)"
           Copy-Item -LiteralPath $zip.FullName -Destination "$dest/package.zip"
-          $test=Start-Process test-tools/check_update.exe -ArgumentList "3.6.3",$zip.Length,$sum -WorkingDirectory $dest.FullName -NoNewWindow -Wait -PassThru
+          $test=Start-Process test-tools/check_update.exe -ArgumentList "3.6.4",$zip.Length,$sum -WorkingDirectory $dest.FullName -NoNewWindow -Wait -PassThru
           if ($test.ExitCode) {throw "Updater test failed ($($test.ExitCode))"}
       - name: Test the actual package on Windows 11
         shell: pwsh
@@ -243,29 +226,8 @@ jobs:
           path: verification/
           retention-days: 7
 
-  switch:
-    if: contains(github.event.head_commit.message, '[switch]')
-    runs-on: windows-11-arm
-    timeout-minutes: 6
-    permissions:
-      contents: read
-      actions: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: Portable-x64
-          path: archive
-          github-token: ${{ github.token }}
-          run-id: 52924826140
-      - name: Exercise the actual 3.6.2 controller in two directories
-        shell: pwsh
-        run: ./QA/switch.ps1
-
-  check_migration:
-    if: contains(github.event.head_commit.message, '[check-upgrade]')
+  upgrade:
+    needs: pack
     runs-on: windows-11-arm
     timeout-minutes: 8
     permissions:
@@ -279,19 +241,17 @@ jobs:
         with:
           name: Portable-x64
           path: current
-          github-token: ${{ github.token }}
-          run-id: 53004684688
       - uses: actions/download-artifact@v4
         with:
           name: Portable-x64
           path: legacy
           github-token: ${{ github.token }}
-          run-id: 52766969532
-      - name: Upgrade the original 3.5.0 package in a disposable desktop
+          run-id: 53105728057
+      - name: Upgrade the released 3.6.3 package in a disposable desktop
         shell: pwsh
         run: ./QA/upgrade.ps1
 
-  upgrade:
+  legacy350:
     needs: pack
     runs-on: windows-11-arm
     timeout-minutes: 8
@@ -315,3 +275,25 @@ jobs:
       - name: Upgrade the original 3.5.0 package in a disposable desktop
         shell: pwsh
         run: ./QA/upgrade.ps1
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise real Chrome tab events and offline previews
+        shell: bash
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install chromium --no-shell
+          export CHROME_FOR_TESTING="$(python3 -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          export CHROMIUM_PATH="$CHROME_FOR_TESTING"
+          python3 Source/test_browser.py
+          python3 Source/test_tab_motion.py
+          python3 Source/test_settings.py
+          python3 Source/test_groups.py
+          python3 Source/test_tabs.py
+          python3 Source/test_motion.py
+          python3 Source/test_preview.py

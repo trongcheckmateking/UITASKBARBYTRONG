@@ -13,8 +13,15 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(target.resolve().as_uri())
     assert not errors, errors
+    import re
+    version = re.search(r'^VERSION = "([^"]+)"', (Path(__file__).resolve().parents[1] / 'tools/build.py').read_text(), re.M).group(1)
+    assert version in page.title() and version in page.locator(".brand").inner_text()
     items = page.locator("nav button")
     assert items.count() == 14
+    items.last.click()
+    assert version in page.locator("#content").inner_text()
+    assert "Kiểm tra cập nhật" in page.locator("#content").inner_text()
+    items.first.click()
     if os.environ.get("LL_CAPTURE"):
         page.screenshot(path=os.environ["LL_CAPTURE"])
     for w,h in [(1140,806),(820,690),(595,750),(390,844)]:

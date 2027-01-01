@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.4 · modified 2027-01-01. See LUULY.md.
 // Lưu Ly Desktop 3.6.3 · modified 2027-01-01. See LUULY.md.
 // Lưu Ly Desktop 3.6.2 build 1 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.2 · modified 2026-12-31. See LUULY.md.
@@ -22,7 +23,7 @@ use smooth_core::usage::seats;
 use smooth_core::{rect, Rect};
 use std::rc::Rc;
 
-const DESKTOP_VERSION: &str = "3.6.3";
+const DESKTOP_VERSION: &str = "3.6.4";
 pub const W: f32 = 880.0;
 pub const H: f32 = 620.0;
 const NAV: f32 = 216.0;
