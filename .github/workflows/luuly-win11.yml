@@ -1,0 +1,193 @@
+name: Luu Ly Windows 11 regression suite
+on:
+  push:
+    branches: [qa/luuly-win11]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          rustup toolchain install 1.93.1 --profile minimal --no-self-update
+          cd dock
+          cargo +1.93.1 test --locked -p smooth-core -p smooth-motion -p smooth-shapes
+
+  pack:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[portable]') || contains(github.event.head_commit.message, '[full]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install cross compiler and pinned toolchains
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64-posix
+          rustup toolchain install 1.93.1 --profile minimal --target x86_64-pc-windows-gnu --no-self-update
+          python3 -m pip install --target "$RUNNER_TEMP/zig" ziglang==0.13.0
+          echo "$RUNNER_TEMP/zig/ziglang" >> "$GITHUB_PATH"
+      - name: Build the portable desktop archive
+        env:
+          RUSTUP_TOOLCHAIN: 1.93.1
+          WINDRES: x86_64-w64-mingw32-windres
+          RC_x86_64_pc_windows_gnu: x86_64-w64-mingw32-windres
+          AR_x86_64_pc_windows_gnu: x86_64-w64-mingw32-ar
+        run: |
+          g++ -std=c++17 Source/test_release.cpp -o "$RUNNER_TEMP/release-test"
+          "$RUNNER_TEMP/release-test"
+          g++ -std=c++17 -fsanitize=undefined -fno-sanitize-recover=all Source/check.cpp -o "$RUNNER_TEMP/check-controller"
+          "$RUNNER_TEMP/check-controller" >/dev/null
+          python3 Source/test_resident.py
+          python3 tools/build.py
+          sha256sum dist/*.zip
+          cd Source
+          $(sed -n 's/ -o .*//p' Build.cmd | sed 's/-Wl,--subsystem,windows //;s:main.cpp ll.res:../QA/check_update.cpp:' | head -1) -o ../check_update.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Update-check
+          path: check_update.exe
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Portable-x64
+          path: dist/LuuLy-Desktop-3.6.4-Win11-x64.zip
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+  smoke:
+    needs: pack
+    runs-on: windows-11-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Portable-x64
+          path: archive
+      - uses: actions/download-artifact@v4
+        with:
+          name: Update-check
+          path: test-tools
+      - name: Verify release states, SHA-256 and native ZIP extraction
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $zip=Get-Item archive/*.zip
+          $sum=(Get-FileHash -Algorithm SHA256 -LiteralPath $zip.FullName).Hash.ToLowerInvariant()
+          $dest=New-Item -ItemType Directory -Path "Lưu Ly QA (1)"
+          Copy-Item -LiteralPath $zip.FullName -Destination "$dest/package.zip"
+          $test=Start-Process test-tools/check_update.exe -ArgumentList "3.6.4",$zip.Length,$sum -WorkingDirectory $dest.FullName -NoNewWindow -Wait -PassThru
+          if ($test.ExitCode) {throw "Updater test failed ($($test.ExitCode))"}
+      - name: Test the actual package on Windows 11
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $os = Get-CimInstance Win32_OperatingSystem
+          Write-Host "$($os.Caption) $($os.Version) $env:RUNNER_ARCH"
+          if ($os.Caption -notmatch 'Windows 11') {throw 'Windows 11 required'}
+          $z=Get-Item archive/*.zip
+          $tmp=New-Item -ItemType Directory -Path verification
+          $sha=(Get-FileHash -Algorithm SHA256 -LiteralPath $z.FullName).Hash
+          "$sha  $($z.Name)" | Set-Content -Path "$tmp/sha.txt" -Encoding ascii
+          Write-Host "Portable ZIP SHA256 $sha"
+          Expand-Archive -LiteralPath $z.FullName -DestinationPath extracted
+          Set-Location extracted/LuuLy
+          $env:TEMP=(New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/portable-qa").FullName
+          & cmd.exe /d /c 'Kiem-tra-Win11.cmd --quiet'
+          $qa=$LASTEXITCODE
+          $panel=Start-Process .\LuuLy.exe -ArgumentList '--check-glass' -Wait -PassThru
+          if ($panel.ExitCode) {throw "Layered panel check failed ($($panel.ExitCode))"}
+          Copy-Item "panel-*.png" $tmp
+          Write-Host "PASS 3 layered panel tint levels and system-off fallback at 4 DPI scales"
+          $out=Get-ChildItem -Path $env:TEMP -Directory -Filter 'LuuLy-QA-*' | Select-Object -First 1
+          if ($out) { Copy-Item -Path "$out/*.txt" -Destination $tmp }
+          $env:SMOOTH_HOME=(New-Item -ItemType Directory -Path "$env:TEMP/test-profile").FullName
+          $p=Start-Process Engine/smooth.exe -ArgumentList '--render','ll-live','live.txt','vi' -Wait -PassThru
+          if (Test-Path live.txt) {Copy-Item live.txt $tmp;Get-Content live.txt}
+          if ($p.ExitCode -or !(Select-String -Quiet -Path live.txt -Pattern "PASS runtime sequence")) {throw "Packaged motion test failed"}
+          if ($qa) {throw "Packaged UI tests failed ($qa)"}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Verification-Win11
+          path: verification/
+          retention-days: 7
+
+  upgrade:
+    needs: pack
+    runs-on: windows-11-arm
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Portable-x64
+          path: current
+      - uses: actions/download-artifact@v4
+        with:
+          name: Portable-x64
+          path: legacy
+          github-token: ${{ github.token }}
+          run-id: 53105728057
+      - name: Upgrade the released 3.6.3 package in a disposable desktop
+        shell: pwsh
+        run: ./QA/upgrade.ps1
+
+  legacy350:
+    needs: pack
+    runs-on: windows-11-arm
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Portable-x64
+          path: current
+      - uses: actions/download-artifact@v4
+        with:
+          name: Portable-x64
+          path: legacy
+          github-token: ${{ github.token }}
+          run-id: 52766969532
+      - name: Upgrade the original 3.5.0 package in a disposable desktop
+        shell: pwsh
+        run: ./QA/upgrade.ps1
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise real Chrome tab events and offline previews
+        shell: bash
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install chromium --no-shell
+          export CHROME_FOR_TESTING="$(python3 -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          export CHROMIUM_PATH="$CHROME_FOR_TESTING"
+          python3 Source/test_browser.py
+          python3 Source/test_tab_motion.py
+          python3 Source/test_settings.py
+          python3 Source/test_groups.py
+          python3 Source/test_tabs.py
+          python3 Source/test_motion.py
+          python3 Source/test_preview.py

@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.4 · modified 2027-01-01. See LUULY.md.
 // Lưu Ly Desktop 3.6.3 · modified 2027-01-01. See LUULY.md.
 // Lưu Ly Desktop 3.6.3 · modified 2026-12-31. See LUULY.md.
 // Lưu Ly Desktop 3.6.1 · modified 2026-12-31. See LUULY.md.
@@ -15,7 +16,7 @@ fn main() {
     let mut r = winresource::WindowsResource::new();
     r.set_icon("res/smooth.ico")
         .set_manifest_file("res/smooth.manifest")
-        .set("ProductName", "Luu Ly Dock 3.6.3 / Smooth")
+        .set("ProductName", "Luu Ly Dock 3.6.4 / Smooth")
         .set("FileDescription", "Luu Ly Dock - modified Smooth 0.6.0")
         .set("CompanyName", "Smooth contributors")
         .set("OriginalFilename", "smooth.exe")

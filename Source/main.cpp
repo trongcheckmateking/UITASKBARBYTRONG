@@ -120,6 +120,12 @@ static bool initPaths() {
     if (get(L"appliedTheme", -1) < 0)
         num(L"appliedTheme", o.theme);
     o.size = clamp(get(L"size", 1), 0, 2);
+    if (!get(L"sizePending", 0)) {
+        if (FILE *f = _wfopen(conf, L"rb")) {
+            readIconSize(f, o);
+            fclose(f);
+        }
+    }
     o.align = clamp(get(L"dockAlign", 0), 0, 2);
     o.top = clamp(get(L"top", 0), 0, 3);
     o.widget = get(L"widget", 1) != 0;
@@ -171,7 +177,8 @@ static bool writeTheme() {
     // The first preset used to be Pha lê. Migrate its material once and
     // retain later changes to the individual dock controls on every restart.
     const bool upgradeGlass = v.o.theme == 0 && get(L"clearMaterial", 0) == 0;
-    bool ok = f && patchProfile(old, f, v.o, !presetChosen && !upgradeGlass && get(L"appliedTheme", v.o.theme) == v.o.theme);
+    bool ok = f && patchProfile(old, f, v.o, !presetChosen && !upgradeGlass && get(L"appliedTheme", v.o.theme) == v.o.theme,
+                                 get(L"sizePending", 0) != 0);
     if (old)
         fclose(old);
     if (f && fclose(f) != 0)
@@ -184,6 +191,7 @@ static bool writeTheme() {
         DeleteFileW(temp);
     else {
         presetChosen = false;
+        num(L"sizePending", 0);
         if (v.o.theme == 0) num(L"clearMaterial", 1);
         num(L"appliedTheme", v.o.theme);
     }
@@ -195,7 +203,7 @@ static HANDLE verifyEngine() {
         CreateFileW(engine, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (f == INVALID_HANDLE_VALUE)
         return NULL;
-    static const BYTE expected[] = {0x18, 0xab, 0xfb, 0xae, 0x06, 0x59, 0x00, 0xa2, 0x43, 0xc8, 0x67, 0xe7, 0x5d, 0xd0, 0x09, 0x84, 0xfc, 0x4e, 0xd0, 0x94, 0x5b, 0xcb, 0x04, 0x1f, 0x41, 0x1d, 0xc4, 0xc0, 0xb2, 0xec, 0x55, 0x4b};
+    static const BYTE expected[] = {0xf7, 0x6d, 0xcc, 0x95, 0xc3, 0x2e, 0xad, 0xb5, 0xdc, 0x64, 0x44, 0x23, 0x4f, 0xd1, 0x66, 0x7d, 0xd5, 0x55, 0x76, 0x41, 0xb7, 0x04, 0xe0, 0xdc, 0x1a, 0xbd, 0x91, 0xcc, 0xcb, 0x39, 0xcd, 0xe1};
     BCRYPT_ALG_HANDLE alg = NULL;
     BCRYPT_HASH_HANDLE hash = NULL;
     BYTE bytes[16384], sum[32];
@@ -245,7 +253,7 @@ static bool otherDock() {
 static HANDLE smooth(const wchar_t *args) {
     HANDLE lock = verifyEngine();
     if (!lock) {
-        alert(L"Thiếu tệp Lưu Ly Dock 3.6.3 hoặc nội dung đã thay đổi. Hãy kiểm tra lại thư mục Engine.");
+        alert(L"Thiếu tệp Lưu Ly Dock 3.6.4 hoặc nội dung đã thay đổi. Hãy kiểm tra lại thư mục Engine.");
         return NULL;
     }
     STARTUPINFOW si = {};
@@ -278,6 +286,8 @@ static void syncChoices() {
     FILE *f = _wfopen(conf, L"rb");
     if (!f)
         return;
+    readIconSize(f, v.o);
+    rewind(f);
     char line[8192];
     bool bar = false;
     int side = 0;
@@ -345,7 +355,7 @@ static void dock(int m, bool atLogin = false) {
                  L"hoặc Thoát hẳn để trả lại thanh cũ. Tiếp tục?"))
         return;
     if (m && !get(L"notice3", 0)) {
-        if (!confirm(L"Lưu Ly Dock 3.6.3 dùng mã Smooth đã sửa đổi. Tệp chưa ký số. Chỉ tiếp tục nếu bạn tin "
+        if (!confirm(L"Lưu Ly Dock 3.6.4 dùng mã Smooth đã sửa đổi. Tệp chưa ký số. Chỉ tiếp tục nếu bạn tin "
                      L"cậy nguồn tệp. Mở dock?"))
             return;
         num(L"notice3", 1);
@@ -987,9 +997,11 @@ static void act(int id) {
         presetChosen = true;
         motion();
         drawWidget();
-    } else if (id >= SMALL && id <= LARGE)
+    } else if (id >= SMALL && id <= LARGE) {
         v.o.size = id - SMALL;
-    else if (id >= ANCHOR_LEFT && id <= ANCHOR_RIGHT)
+        v.o.customIconSize = 0;
+        num(L"sizePending", 1);
+    } else if (id >= ANCHOR_LEFT && id <= ANCHOR_RIGHT)
         v.o.align = id == ANCHOR_LEFT ? 1 : id == ANCHOR_RIGHT ? 2 : 0;
     else if (id >= ABOVE && id <= RIGHT_EDGE)
         v.o.top = id == ABOVE ? 1 : id == BELOW ? 0 : id == LEFT_EDGE ? 2 : 3;
@@ -1038,7 +1050,7 @@ static bool trayIcon(HWND h, bool remove = false) {
     data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     data.uCallbackMessage = TRAY_EVENT;
     data.hIcon = icon;
-    wcscpy(data.szTip, L"Lưu Ly 3.6.3 • Nhấn để mở, chuột phải để thoát");
+    wcscpy(data.szTip, L"Lưu Ly 3.6.4 • Nhấn để mở, chuột phải để thoát");
     if (remove) {
         Shell_NotifyIconW(NIM_DELETE, &data);
         return trayReady = false;

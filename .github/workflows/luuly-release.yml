@@ -33,7 +33,7 @@ jobs:
           gh api "repos/$GH_REPO/actions/runs/$run" > result.json
           jq -e --arg sha "$commit" '.head_sha == $sha and .head_branch=="qa/luuly-win11" and .event=="push" and .conclusion=="success" and .path==".github/workflows/luuly-win11.yml"' result.json
           gh api "repos/$GH_REPO/actions/runs/$run/jobs" > jobs.json
-          for j in unit pack smoke upgrade; do
+          for j in unit pack smoke upgrade browser legacy350; do
             jq -e --arg name "$j" 'any(.jobs[]; .name == $name and .conclusion == "success")' jobs.json
           done
           fetch win-x64.txt > feed
@@ -122,3 +122,16 @@ jobs:
           $dst=New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\Cập nhật Lưu Ly"
           $p=Start-Process .\check_online.exe -ArgumentList $parts[1],$parts[2],$parts[3] -WorkingDirectory $dst.FullName -NoNewWindow -Wait -PassThru
           if ($p.ExitCode) {throw "Live update channel failed ($($p.ExitCode))"}
+  verify_previous:
+    needs: publish
+    runs-on: windows-11-arm
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check and download with the released 3.6.3 application
+        shell: pwsh
+        run: ./QA/previous.ps1

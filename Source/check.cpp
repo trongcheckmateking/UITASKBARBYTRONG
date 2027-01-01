@@ -210,6 +210,44 @@ int main() {
         }
     }
     fprintf(stderr, "PASS motion preferences: 16 toggle combinations with and without changing preset.\n");
+    for (int px = 16; px <= 32; ++px) {
+        for (int focus : {15, 25, 45, 50, 60, 90}) {
+            for (bool overrideSize : {false, true}) {
+                Options o;
+                char config[4096] = {}, patched[8192] = {}, expected[48];
+                assert(profile(config, sizeof(config), o)>0);
+                char *size = strstr(config, "icon_size = "), *duration = strstr(config, "focus_minutes = ");
+                char *marquee = strstr(config, "marquee = ");
+                assert(size && duration && marquee && marquee < size && size < duration);
+                FILE *in = tmpfile(), *out = tmpfile();
+                assert(in && out);
+                fwrite(config, 1, marquee - config, in);
+                fputs("marquee = false", in);
+                char *next = strchr(marquee, '\n');
+                fwrite(next, 1, size - next, in);
+                fprintf(in, "icon_size = %d.0", px);
+                next = strchr(size, '\n');
+                fwrite(next, 1, duration - next, in);
+                fprintf(in, "focus_minutes = %d%s", focus, strchr(duration, '\n'));
+                rewind(in);
+                readIconSize(in, o);
+                assert((o.customIconSize ? o.customIconSize : sizes[o.size]) == px);
+                rewind(in);
+                if (overrideSize) { o.size=2; o.customIconSize=0; }
+                assert(patchProfile(in, out, o, true, overrideSize));
+                rewind(out);
+                assert(fread(patched,1,sizeof(patched)-1,out)>0);
+                snprintf(expected,sizeof(expected),"icon_size = %d.0\n",overrideSize ? 32 : px);
+                assert(strstr(patched,expected));
+                snprintf(expected,sizeof(expected),"focus_minutes = %d\n",focus);
+                assert(strstr(patched,expected));
+                assert(strstr(patched,"marquee = false"));
+                fclose(in);
+                fclose(out);
+            }
+        }
+    }
+    fprintf(stderr, "PASS 204 dock size, focus, title scrolling and explicit override cases.\n");
     if (getenv("LL_MIGRATE_FROM") && getenv("LL_MIGRATE_TO")) {
         FILE *f = fopen(getenv("LL_MIGRATE_FROM"), "rb"), *out = fopen(getenv("LL_MIGRATE_TO"), "wb");
         assert(f && out);

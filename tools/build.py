@@ -14,7 +14,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = "x86_64-pc-windows-gnu"
-VERSION = "3.6.3"
+VERSION = "3.6.4"
 DIST = ROOT / "dist"
 
 
@@ -91,6 +91,10 @@ def copy_sources(out):
 
 def build(out):
     copy_sources(out)
+    for view in ("Cai-dat.html", "Nhom-ung-dung.html"):
+        html = (out / view).read_text(encoding="utf-8")
+        if f"<title>Lưu Ly {VERSION} ·" not in html:
+            raise ValueError(f"Version mismatch in {view}")
     for path, pkg, name, test in [
         ("Engine/smooth.exe", "smooth-shell", "smooth", False),
         ("QA/ShellTests.exe", "smooth-shell", "smooth", True),

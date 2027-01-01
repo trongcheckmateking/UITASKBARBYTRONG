@@ -1,3 +1,7 @@
+# Lưu Ly Desktop 3.6.4 · 2027-01-01
+
+The shell version labels and diagnostic heading were updated in shell/build.rs, shell/src/views/settings.rs and shell/src/diagnostics.rs. The controller now preserves the dock-specific icon size, marquee and focus preferences on restart.
+
 # Lưu Ly Desktop 3.6.3 · 2027-01-01
 
 The portable dock delegates updates to the Lưu Ly controller. The About page requests a check only. The upstream single-binary replacement flow is disabled in the desktop bundle. Changes in shell/src and shell/build.rs.

@@ -18,9 +18,36 @@ static void importQuickChoices(FILE *file, Options &o, bool fullscreen, bool dra
             o.tools[MOVE_DOCK] = !strcmp(value, "true");
     }
 }
+// A non-preset size belongs to the dock. Reflect the exact choice in the
+// controller without projecting it onto one of the three preset values.
+static void readIconSize(FILE *file, Options &o) {
+    char line[8192];
+    bool bar = false;
+    while (fgets(line, sizeof(line), file)) {
+        if (line[0] == '[') bar = !strncmp(line, "[bar]", 5);
+        if (!bar) continue;
+        char key[64] = {}, value[16] = {};
+        if (sscanf(line, "%63s = %15s", key, value) != 2 || strcmp(key, "icon_size")) continue;
+        for (int px = 16; px <= 32; ++px) {
+            char raw[16];
+            snprintf(raw, sizeof(raw), "%d.0", px);
+            if (strcmp(value, raw)) {
+                raw[2] = 0;
+                if (strcmp(value, raw)) continue;
+            }
+            o.customIconSize = px;
+            for (int i = 0; i < 3; ++i) if (sizes[i] == px) {
+                o.customIconSize = 0;
+                o.size = i;
+            }
+            return;
+        }
+    }
+}
 // Preserve Smooth's own settings, pin lists, sub-tables and the current session's data.
 // Update only scalar appearance fields written by Smooth's TOML serializer.
-static bool patchProfile(FILE *old, FILE *out, const Options &o, bool preserveMotion = true) {
+static bool patchProfile(FILE *old, FILE *out, const Options &o, bool preserveMotion = true,
+                         bool sizeChosen = false) {
     char generated[4096] = {};
     int l = profile(generated, sizeof(generated), o);
     if (l <= 0 || l >= (int)sizeof(generated))
@@ -127,6 +154,13 @@ static bool patchProfile(FILE *old, FILE *out, const Options &o, bool preserveMo
             size_t n = strlen(f.key);
             if (strncmp(s, f.key, n) != 0 || s[n + strspn(s + n, " \t")] != '=')
                 continue;
+            // The dock accepts 16–32 px and its own focus duration. Only a
+            // deliberate preset click can replace the live icon-size slider.
+            if (upgraded && ((!sizeChosen && !strcmp(f.key, "icon_size")) ||
+                             !strcmp(f.key, "focus_minutes") || !strcmp(f.key, "marquee"))) {
+                f.done = true;
+                break;
+            }
             // Keep the dock's own motion settings when the controller starts it again.
             // Selecting a different preset explicitly applies that preset's curve and speed.
             if (upgraded && preserveMotion && (!strcmp(f.key, "style") || !strcmp(f.key, "speed") || !strcmp(f.key, "glass") || !strcmp(f.key, "tint") || !strcmp(f.key, "theme") || !strcmp(f.key, "accent"))) {

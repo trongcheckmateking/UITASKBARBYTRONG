@@ -11,6 +11,7 @@ static Phase phase=Phase::Idle;
 static update_files::Transfer transfer;
 static HANDLE thread;
 static bool quiet=false, prompting=false;
+static LONG lastPercent=-1;
 static wchar_t text[140]={}, label[44]={};
 
 static void showStatus(const wchar_t *info, const wchar_t *button=L"Cập nhật") {
@@ -29,6 +30,7 @@ static void start(bool download,bool automatic=false) {
     if (thread || closing || v.busy) return;
     quiet=automatic;
     phase=download ? Phase::Downloading : Phase::Checking;
+    lastPercent=-1;
     transfer.cancel=transfer.percent=0;
     thread=CreateThread(nullptr,0,run,download ? &transfer : nullptr,0,nullptr);
     if (!thread) {
@@ -60,9 +62,11 @@ static void poll() {
     if (WaitForSingleObject(thread,0)!=WAIT_OBJECT_0) {
         if (phase==Phase::Downloading && !transfer.stopped()) {
             LONG value=InterlockedCompareExchange(&transfer.percent,0,0);
+            if (value==lastPercent) return;
+            lastPercent=value;
             if (value<100) swprintf(text,140,L"Đang tải bản mới · %ld%%",value);
             else wcscpy(text,L"Đang kiểm tra và giải nén…");
-            if (v.updateStatus!=text || value>0) showStatus(text,L"Hủy tải");
+            showStatus(text,L"Hủy tải");
         }
         return;
     }

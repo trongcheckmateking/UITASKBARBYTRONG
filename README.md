@@ -1,4 +1,12 @@
-# Lưu Ly Desktop 3.6.3
+# Lưu Ly Desktop 3.6.4
+
+## Bản vá 3.6.4
+
+Nếu đang dùng 3.6.3, bấm Cập nhật → Tải bản mới → Mở bản mới. Nếu dùng bản cũ hơn, giải nén toàn bộ ZIP vào thư mục mới rồi mở LuuLy.exe.
+
+- Giữ kích thước biểu tượng đã kéo, thời lượng tập trung của dock và lựa chọn cuộn tiêu đề dài khi dừng rồi mở lại.
+- Chọn Nhỏ, Vừa hoặc Lớn trên bảng chính khi dock đang dừng để thay thế kích thước tùy chỉnh. Bộ đếm của đồng hồ desktop hoạt động độc lập với bộ đếm trên dock.
+- Đồng bộ số phiên bản trên bản xem thử. Chỉ vẽ lại tiến độ tải khi phần trăm thay đổi.
 
 ## Cập nhật từ trong ứng dụng
 
@@ -19,16 +27,16 @@ Thanh tác vụ và trình khởi chạy cho Windows 11 x64. Có thể thử doc
 
 Các tệp chạy chưa ký số. Dùng tài khoản thông thường và giữ nguyên các biện pháp bảo vệ trên máy. Xem [hướng dẫn chi tiết](Huong-dan.txt) và [quy trình kiểm thử Windows](Kiem-thu.txt).
 
-## Chuyển từ bản cũ sang 3.6.3
+## Chuyển từ bản cũ sang 3.6.4
 
-Giải nén toàn bộ ZIP vào một thư mục riêng trên máy và mở **LuuLy.exe**. Không cần chạy tệp lệnh. Trong Thuộc tính → Chi tiết, phiên bản tệp là **3.6.3.0**. Chỉ mở bản mới từ tài khoản Windows đang dùng Lưu Ly. Giữ thư mục cũ đến khi kiểm tra xong.
+Giải nén toàn bộ ZIP vào một thư mục riêng trên máy và mở **LuuLy.exe**. Không cần chạy tệp lệnh. Trong Thuộc tính → Chi tiết, phiên bản tệp là **3.6.4.0**. Chỉ mở bản mới từ tài khoản Windows đang dùng Lưu Ly. Giữ thư mục cũ đến khi kiểm tra xong.
 
 - Khi nhận diện được một bản Lưu Ly thấp hơn, bản mới kiểm tra tệp dock và ảnh nền, yêu cầu phiên cũ thoát rồi đọc lại cấu hình. Nếu đã chạy dock, Lưu Ly mở lại ở chế độ trước đó. Không ép dừng tiến trình khi quá thời gian chờ.
 - Lưu Ly cập nhật các tệp .lnk trỏ thẳng tới bản cũ đã xác minh trên Desktop, trong Programs của Start và thư mục lối tắt ghim taskbar của người dùng hiện tại. Giữ tên, tham số và biểu tượng tùy chỉnh. Nếu Windows lưu ghim riêng hoặc vẫn mở vị trí cũ, bỏ ghim rồi ghim lại từ thư mục mới.
 - Mục đăng nhập LuuLyDesktop đã có được đổi đường dẫn. Nếu trước đó tắt hoặc chưa đăng ký, chương trình giữ nguyên. Bật thủ công trong **Cài đặt dock → Cài đặt nhanh → Khởi động cùng Windows** nếu muốn.
 - Lối tắt dùng tệp lệnh, đường dẫn mạng, bản đã bị xóa và lối tắt dùng chung của máy nằm ngoài phạm vi cập nhật.
 
-## Dùng các tính năng trong 3.6.3
+## Dùng các tính năng trong 3.6.4
 
 - **Dock trái và phải** dùng một cột khi cài mới và khi nâng cấp. Wi‑Fi và loa ở hàng trên, biểu tượng pin và phần trăm ở hàng dưới nếu máy có pin. Bấm cụm này để mở Điều khiển nhanh. Cuộn trên loa để đổi âm lượng theo tùy chọn chuột. Nhấn **…** để xem các ứng dụng chưa vừa màn hình. Muốn dùng hai cột, bật **Cài đặt dock → Thanh tác vụ → Dock dọc hai cột**.
 - Trong **Start**, bấm một biểu tượng nhỏ để mở thẳng ứng dụng. Bấm viền, tên, số lượng hoặc khoảng trống trong ô để mở cả nhóm. Chuột phải trên biểu tượng mở menu của ứng dụng.
@@ -119,7 +127,7 @@ rustup target add x86_64-pc-windows-gnu
 python tools/build.py
 ```
 
-Trên Linux có thể dùng `python3`. Đặt `WINDRES` và `RC_x86_64_pc_windows_gnu` thành `x86_64-w64-mingw32-windres` nếu cần. Bản dựng dùng Cargo.lock và sinh **dist/LuuLy-Desktop-3.6.3-Win11-x64.zip**. Script cập nhật mã SHA-256 của dock trong bản sao mã nguồn điều khiển, biên dịch hai chương trình kiểm thử Windows, kiểm tra định dạng x64 và đóng gói cùng mã nguồn. Hãy giữ LuuLy.exe và Engine/smooth.exe cùng phiên bản.
+Trên Linux có thể dùng `python3`. Đặt `WINDRES` và `RC_x86_64_pc_windows_gnu` thành `x86_64-w64-mingw32-windres` nếu cần. Bản dựng dùng Cargo.lock và sinh **dist/LuuLy-Desktop-3.6.4-Win11-x64.zip**. Script cập nhật mã SHA-256 của dock trong bản sao mã nguồn điều khiển, biên dịch hai chương trình kiểm thử Windows, kiểm tra định dạng x64 và đóng gói cùng mã nguồn. Hãy giữ LuuLy.exe và Engine/smooth.exe cùng phiên bản.
 
 ### Kiểm thử
 
