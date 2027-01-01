@@ -316,8 +316,15 @@ try {
  [byte[]]$disabled=3,0,0,0,0,0,0,0,0,0,0,0
  New-ItemProperty -Path $approved -Name LuuLyDesktop -Value $disabled -PropertyType Binary -Force|Out-Null
  SeedLinks
+ # Recreate a profile last used by the old path. Never open a .lnk while
+ # the migration worker might still have an exclusive handle on it.
+ $iniPath=Join-Path $profileDir 'settings.ini'
+ $iniText=Get-Content -LiteralPath $iniPath -Raw -Encoding unicode
+ $iniText.Replace("upgradedPath=$new","upgradedPath=$old") | Set-Content -LiteralPath $iniPath -Encoding unicode -NoNewline
+ if (Migrated) {throw 'Stale migration marker'}
  Start-Process -FilePath $new
- WaitFor 'Offline migration after closing old copy' { (Live $new) -and ((Entry $reg) -eq $newcmd) -and ([ShortcutInfo]::new($links[0]).TargetPath -eq $new) }
+ WaitFor 'Offline migration after closing old copy' { (Live $new) -and ((Entry $reg) -eq $newcmd) -and (Migrated) }
+ CheckLinks
  if (((Entry $approved) -join ',') -ne ($disabled -join ',')){throw 'Reactivated disabled auto-start'}
  Write-Host 'PASS disabled StartupApproved bytes unchanged'
  EndPanel
