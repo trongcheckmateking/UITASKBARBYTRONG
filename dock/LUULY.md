@@ -1,3 +1,7 @@
+# Lưu Ly Desktop 3.6.3 · 2027-01-01
+
+The portable dock delegates updates to the Lưu Ly controller. The About page requests a check only. The upstream single-binary replacement flow is disabled in the desktop bundle. Changes in shell/src and shell/build.rs.
+
 # Lưu Ly Desktop 3.6.2 build 1 · 2026-12-31
 
 This build updates the settings and about labels, applies a separate reading material, reuses a compositor light animation, smooths pointer magnification and extends the Windows interaction check. Modified sources are in compose/src and shell/src.

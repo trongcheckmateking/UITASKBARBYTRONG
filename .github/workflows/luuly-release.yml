@@ -1,0 +1,124 @@
+name: Luu Ly stable release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - updates/win-x64.txt
+      - .github/workflows/luuly-release.yml
+permissions: {}
+concurrency: luuly-publish
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Validate the pinned QA run and fetch its exact artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          fetch() {
+            gh api "repos/$GH_REPO/contents/updates/$1?ref=$GITHUB_SHA" --jq .content | base64 -d
+          }
+          fetch qa-run.txt > qa
+          read -r run commit < qa
+          [[ "$run" =~ ^[0-9]+$ && "$commit" =~ ^[a-f0-9]{40}$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$run" > result.json
+          jq -e --arg sha "$commit" '.head_sha == $sha and .head_branch=="qa/luuly-win11" and .event=="push" and .conclusion=="success" and .path==".github/workflows/luuly-win11.yml"' result.json
+          gh api "repos/$GH_REPO/actions/runs/$run/jobs" > jobs.json
+          for j in unit pack smoke upgrade; do
+            jq -e --arg name "$j" 'any(.jobs[]; .name == $name and .conclusion == "success")' jobs.json
+          done
+          fetch win-x64.txt > feed
+          read -r product version size digest < feed
+          [[ "$product" == LuuLy-Win11-x64 && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$size" =~ ^[0-9]+$ && "$size" -gt 0 && "$size" -le 67108864 && "$digest" =~ ^[a-f0-9]{64}$ ]]
+          archive="LuuLy-Desktop-$version-Win11-x64.zip"
+          gh run download "$run" --name Portable-x64 --dir pkg
+          test "$(stat -c%s "pkg/$archive")" = "$size"
+          echo "$digest  pkg/$archive" | sha256sum -c -
+          python3 - "pkg/$archive" <<'PY'
+          import pathlib, stat, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              members=z.infolist()
+              assert 0<len(members)<2000 and sum(f.file_size for f in members)<300*1024**2
+              names=set()
+              for f in members:
+                  p=pathlib.PurePosixPath(f.filename)
+                  assert not p.is_absolute() and p.parts[0]=="LuuLy" and ".." not in p.parts
+                  assert not stat.S_ISLNK(f.external_attr>>16) and not f.is_dir()
+                  assert not any(c in f.filename for c in (":","\\","\r","\n"))
+                  assert all(t and t[-1] not in " ." for t in p.parts)
+                  assert f.filename.casefold() not in names
+                  names.add(f.filename.casefold())
+              assert {"luuly/luuly.exe","luuly/engine/smooth.exe","luuly/art/alpenglow.png"}<=names
+              assert z.testzip() is None
+          PY
+      - name: Publish a stable Windows x64 release without replacing existing tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r product version size digest < feed
+          file="LuuLy-Desktop-$version-Win11-x64.zip"
+          tag="v$version"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh api "repos/$GH_REPO/contents/updates/notes.md?ref=$GITHUB_SHA" --jq .content | base64 -d > notes.md
+            printf '\nSHA-256  `%s`\n' "$digest" >> notes.md
+            gh release create "$tag" "pkg/$file" --target "$GITHUB_SHA" --title "Lưu Ly Desktop $version · Windows 11 x64" --notes-file notes.md
+          fi
+          url="https://github.com/$GH_REPO/releases/download/$tag/$file"
+          curl --proto '=https' --proto-redir '=https' -fLsS --retry 5 --retry-all-errors -o public.zip "$url"
+          echo "$digest  public.zip" | sha256sum -c -
+          cmp public.zip "pkg/$file"
+          echo "PASS public release $url"
+          gh release view "$tag" --json url,tagName,isDraft,isPrerelease,assets --jq '{url,tagName,isDraft,isPrerelease,assets:[.assets[].name]}'
+  build_probe:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the independent Windows probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --target "$RUNNER_TEMP/zig" ziglang==0.13.0
+          export PATH="$RUNNER_TEMP/zig/ziglang:$PATH"
+          cd Source
+          $(sed -n 's/ -o .*//p' Build.cmd | sed 's/-Wl,--subsystem,windows //;s:main.cpp ll.res:../QA/check_online.cpp:' | head -1) -o ../check_online.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: online-check
+          path: |
+            check_online.exe
+            updates/win-x64.txt
+          retention-days: 3
+  verify_windows:
+    needs: build_probe
+    runs-on: windows-11-arm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: online-check
+      - name: Follow the published channel using Lưu Ly's actual Windows code
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $parts = (Get-Content -LiteralPath updates/win-x64.txt -Raw).Trim().Split(" ")
+          $dst=New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\Cập nhật Lưu Ly"
+          $p=Start-Process .\check_online.exe -ArgumentList $parts[1],$parts[2],$parts[3] -WorkingDirectory $dst.FullName -NoNewWindow -Wait -PassThru
+          if ($p.ExitCode) {throw "Live update channel failed ($($p.ExitCode))"}

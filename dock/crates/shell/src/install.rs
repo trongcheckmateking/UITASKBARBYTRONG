@@ -1,3 +1,4 @@
+// Lưu Ly Desktop 3.6.3 · modified 2027-01-01. See LUULY.md.
 // Lưu Ly Desktop 3.2 · modified 2026-12-29. See LUULY.md.
 //! Everything written outside the data folder: starting with Windows, the installed copy, and
 //! the connection to Claude Code. All of it belongs to the current user and can be undone.
@@ -34,6 +35,10 @@ fn wrong(m: impl std::fmt::Display) -> Error {
 
 // Portable bundle: the controller owns both the dock and the tray icon.
 // Keep a separately installed Smooth user's login preference independent.
+pub fn desktop_bundle() -> bool {
+    std::env::var_os("SMOOTH_HOME").is_some()
+        && exe().parent().and_then(Path::parent).is_some_and(|p| p.join("LuuLy.exe").is_file())
+}
 fn startup_command() -> (&'static str, String) {
     let engine = exe();
     if std::env::var_os("SMOOTH_HOME").is_some() {

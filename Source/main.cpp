@@ -195,7 +195,7 @@ static HANDLE verifyEngine() {
         CreateFileW(engine, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (f == INVALID_HANDLE_VALUE)
         return NULL;
-    static const BYTE expected[] = {0x2b, 0x73, 0x57, 0xb9, 0xd5, 0xc0, 0xb9, 0xf8, 0xbe, 0x55, 0x02, 0x39, 0x68, 0x42, 0x0b, 0x6e, 0x34, 0x4b, 0xc1, 0x5f, 0x95, 0x6c, 0xd2, 0x30, 0x81, 0x74, 0xe9, 0xcc, 0xc5, 0xb7, 0xeb, 0x58};
+    static const BYTE expected[] = {0x18, 0xab, 0xfb, 0xae, 0x06, 0x59, 0x00, 0xa2, 0x43, 0xc8, 0x67, 0xe7, 0x5d, 0xd0, 0x09, 0x84, 0xfc, 0x4e, 0xd0, 0x94, 0x5b, 0xcb, 0x04, 0x1f, 0x41, 0x1d, 0xc4, 0xc0, 0xb2, 0xec, 0x55, 0x4b};
     BCRYPT_ALG_HANDLE alg = NULL;
     BCRYPT_HASH_HANDLE hash = NULL;
     BYTE bytes[16384], sum[32];
@@ -245,7 +245,7 @@ static bool otherDock() {
 static HANDLE smooth(const wchar_t *args) {
     HANDLE lock = verifyEngine();
     if (!lock) {
-        alert(L"Thiếu tệp Lưu Ly Dock 3.6.2 hoặc nội dung đã thay đổi. Hãy kiểm tra lại thư mục Engine.");
+        alert(L"Thiếu tệp Lưu Ly Dock 3.6.3 hoặc nội dung đã thay đổi. Hãy kiểm tra lại thư mục Engine.");
         return NULL;
     }
     STARTUPINFOW si = {};
@@ -345,7 +345,7 @@ static void dock(int m, bool atLogin = false) {
                  L"hoặc Thoát hẳn để trả lại thanh cũ. Tiếp tục?"))
         return;
     if (m && !get(L"notice3", 0)) {
-        if (!confirm(L"Lưu Ly Dock 3.6.2 dùng mã Smooth đã sửa đổi. Tệp chưa ký số. Chỉ tiếp tục nếu bạn tin "
+        if (!confirm(L"Lưu Ly Dock 3.6.3 dùng mã Smooth đã sửa đổi. Tệp chưa ký số. Chỉ tiếp tục nếu bạn tin "
                      L"cậy nguồn tệp. Mở dock?"))
             return;
         num(L"notice3", 1);
@@ -872,7 +872,13 @@ static void motion() {
         paint();
     }
 }
+#include "upgrade.h"
+#include "updates.h"
 static void act(int id) {
+    if (id == UPDATE_APP) {
+        updates::click();
+        return;
+    }
     if (id == PAGE_QUICK || id == PAGE_STYLE || id == PAGE_DOCK || id == MINIATURE) {
         v.quick = id == PAGE_QUICK;
         v.controls = id == PAGE_DOCK || id == MINIATURE;
@@ -1032,7 +1038,7 @@ static bool trayIcon(HWND h, bool remove = false) {
     data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     data.uCallbackMessage = TRAY_EVENT;
     data.hIcon = icon;
-    wcscpy(data.szTip, L"Lưu Ly 3.6.2 • Bản dựng 1 • Nhấn để mở, chuột phải để thoát");
+    wcscpy(data.szTip, L"Lưu Ly 3.6.3 • Nhấn để mở, chuột phải để thoát");
     if (remove) {
         Shell_NotifyIconW(NIM_DELETE, &data);
         return trayReady = false;
@@ -1051,6 +1057,8 @@ static void trayMenu(HWND h) {
     AppendMenuW(menu, MF_STRING, 1, L"Mở Lưu Ly");
     if (v.mode && !v.busy)
         AppendMenuW(menu, MF_STRING, 2, L"Cài đặt dock");
+    AppendMenuW(menu, MF_STRING, 4, v.updateReady ? L"Xem bản cập nhật" : L"Kiểm tra cập nhật");
+    AppendMenuW(menu, MF_STRING | (get(L"dailyUpdate",0) ? MF_CHECKED : 0), 5, L"Tự kiểm tra mỗi ngày");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, 3, L"Thoát hẳn");
     SetMenuDefaultItem(menu, 1, FALSE);
@@ -1067,8 +1075,13 @@ static void trayMenu(HWND h) {
         act(SETTINGS);
     else if (choice == 3)
         PostMessageW(h, QUIT_ALL_MSG, 0, 0);
+    else if (choice == 4)
+        updates::show();
+    else if (choice == 5) {
+        num(L"dailyUpdate", !get(L"dailyUpdate", 0));
+        updates::daily();
+    }
 }
-#include "upgrade.h"
 
 // Only honor a background launch for this user's explicit login command.
 static bool loginEnabled() {
@@ -1091,6 +1104,9 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     }
     auto hit = [&]() { return v.at(GET_X_LPARAM(lp) / scale, GET_Y_LPARAM(lp) / scale); };
     switch (msg) {
+    case updates::requested:
+        updates::show();
+        return 0;
     case upgrade::migrated:
         if (wp && !closing)
             alert(L"Đã mở Lưu Ly mới. Một số lối tắt hoặc mục khởi động chưa cập nhật được. "
@@ -1192,6 +1208,14 @@ static LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             act(v.focus);
         return 0;
     case WM_TIMER:
+        if (wp == updates::pollTimer) {
+            updates::poll();
+            return 0;
+        }
+        if (wp == updates::dailyTimer) {
+            updates::daily();
+            return 0;
+        }
         if (wp == 1) {
             if (tick()) {
                 drawWidget();
@@ -1535,12 +1559,14 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR args, int) {
     }
     if (foreground) upgrade::afterOpen(mainWnd);
     transfer.reset();
+    SetTimer(mainWnd, updates::dailyTimer, 15000, nullptr);
     updateTimer();
     MSG m;
     while (GetMessageW(&m, NULL, 0, 0) > 0) {
         TranslateMessage(&m);
         DispatchMessageW(&m);
     }
+    updates::stop();
     upgrade::finish();
     resting.reset();
     surface.reset();
