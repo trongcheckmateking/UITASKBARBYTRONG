@@ -156,7 +156,8 @@ function CheckLinks {
 }
 function DockIs($base) { return @(Get-Process smooth -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$base\Engine\smooth.exe" }).Count -eq 1 }
 function Migrated {
- return (Test-Path "$profileDir\settings.ini") -and ((Get-Content -Raw -Encoding unicode -LiteralPath "$profileDir\settings.ini") -like '*upgradedPath=*')
+ # 3.6.3 may have already written its own path before the new worker starts.
+ return (Test-Path "$profileDir\settings.ini") -and ((Get-Content -Encoding unicode -LiteralPath "$profileDir\settings.ini") -contains "upgradedPath=$new")
 }
 try {
  foreach ($folder in @($profileDir,$desk,$menu,$pinned,$reg,$approved)) {if (!(Test-Path $folder)) {New-Item -Path $folder -ItemType Directory -Force | Out-Null}}
