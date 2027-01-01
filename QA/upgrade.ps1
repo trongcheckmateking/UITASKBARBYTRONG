@@ -261,8 +261,8 @@ try {
  Write-Host 'PASS native UIA slider endpoints, opacity, blur, edge refraction, solid, wallpaper and live'
 
  Choose 'Giới thiệu'
- WaitFor 'Check for updates exposed in About' { FindControl 'Kiểm tra cập nhật, Cập nhật Lưu Ly' }
- Choose 'Kiểm tra cập nhật, Cập nhật Lưu Ly'
+ WaitFor 'Check for updates exposed in About' { FindControl 'Kiểm tra cập nhật, Cập nhật Lưu Ly, Kiểm tra bản Windows x64 trên GitHub' }
+ Choose 'Kiểm tra cập nhật, Cập nhật Lưu Ly, Kiểm tra bản Windows x64 trên GitHub'
  WaitFor 'About opens controller for update without restarting dock' { [LL.Win]::IsWindowVisible((Panel)) -and (DockIs $dst) }
  EndPanel
  Remove-ItemProperty -Path $reg -Name LuuLyDesktop

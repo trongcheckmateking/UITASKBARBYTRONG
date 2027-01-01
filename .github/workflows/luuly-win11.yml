@@ -128,11 +128,30 @@ jobs:
     if: contains(github.event.head_commit.message, '[portable]') || contains(github.event.head_commit.message, '[full]')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
     steps:
+      - name: Retrieve unchanged ZIP and updater probe from the original build
+        if: contains(github.event.head_commit.message, '[retest]')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/compare/cb201d00fda182d0c02bab15c55ec100d48e2a6e...$GITHUB_SHA" --jq '.files[].filename' > changes.txt
+          if grep -Ev '^QA/upgrade\.ps1$|^\.github/workflows/luuly-win11\.yml$' changes.txt; then exit 1; fi
+          gh run download 53008176040 -n Portable-x64 -D dist
+          gh run download 53008176040 -n Update-check -D probe
+          mv probe/check_update.exe .
+          echo '565b05a8b1d32e02b455f0baf7bf9789967752dcafb4f2e3bd4212aea272360e  dist/LuuLy-Desktop-3.6.3-Win11-x64.zip' | sha256sum -c -
       - uses: actions/checkout@v4
+        if: "!contains(github.event.head_commit.message, '[retest]')"
         with:
           persist-credentials: false
       - name: Install cross compiler and pinned toolchains
+        if: "!contains(github.event.head_commit.message, '[retest]')"
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64-posix
@@ -140,6 +159,7 @@ jobs:
           python3 -m pip install --target "$RUNNER_TEMP/zig" ziglang==0.13.0
           echo "$RUNNER_TEMP/zig/ziglang" >> "$GITHUB_PATH"
       - name: Build the portable desktop archive
+        if: "!contains(github.event.head_commit.message, '[retest]')"
         env:
           RUSTUP_TOOLCHAIN: 1.93.1
           WINDRES: x86_64-w64-mingw32-windres
